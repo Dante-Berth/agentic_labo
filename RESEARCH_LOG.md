@@ -199,3 +199,71 @@ the failure as it actually happens and the entire reason a counting gate is need
 because the failure it catches exits 0, writes four complete episodes and warns once in 2424 lines.
 Gates B (bit-identical repeat) and C (the dose arrived) are not written, `results/` cannot read a
 finished run, and no MCP server exists.
+
+---
+
+## 2026-12-29 — Gates B and C built; two OpenMP threads break the repeat
+
+**Ran.** `backend/gates.py` extended with gate B (the repeat is bit-identical) and gate C (the
+dose arrived), `results/microenvironment.py` written to read the substrate field, then four runs
+of the stock configuration on PhysiCell 1.14.2 (branch `main`, commit `d5a7016a`, seed 5 pinned by
+the XML, `max_time` cut to 60 simulated minutes, 6.3-7.0 s of wall clock each, this laptop).
+
+**Measured.**
+
+| Gate | Case | Files identical | Provenance-only | Differing | Verdict |
+|---|---|---|---|---|---|
+| B | one thread, twice | 164 / 220 | 56 | **0** | passed |
+| B | one thread vs two | 70 / 220 | 36 | **114** | refused |
+
+| Gate | Case | `drug_1` peak | Voxels reached | Verdict |
+|---|---|---|---|---|
+| C | no injection, 20 frames | **0** | 0 / 3969 | refused |
+| C | `<initial_condition>` 0.4 | 0.0199 | 3969 / 3969 | passed |
+
+n = 1 per case: these are deterministic configuration outcomes, not seeded measurements.
+
+**A raw byte comparison would have refused every honest repeat.** 56 of 220 files differ between
+two runs of one seed: 28 XML on `<current_runtime>`, `<created>` and `<last_modified>`, 28 SVG on
+their wall-clock footer. Every `.mat`, `.txt` and `.csv` is byte-identical, so the model output
+was already reproducible and the gate's whole difficulty was in not hiding anything else. It
+removes those four things and compares every other suffix verbatim, and it counts provenance-only
+matches apart from identical ones, so a canonicalisation that quietly widened shows up as that
+count rising.
+
+**Two traps in the canonicalisation, both found by reading real output rather than assuming it.**
+`<current_runtime units="sec">0.324645</current_runtime>` carries an attribute, so a regex closing
+the tag after the element name matches nothing, silently, and every repeat then looks like a real
+difference. And the SVG holds **two** time strings: line 16 is simulated time
+(`Current time: 0 days, 1 hours, and 0.02 minutes`) and line 1220 is the wall-clock footer.
+Stripping both would let a run of the wrong duration compare equal. The pattern is anchored to a
+whole line and requires the `minutes, and <number> seconds` tail, which the simulated line lacks.
+
+**The thread count is part of the result.** One thread against two, same configuration and same
+seed, gives 114 differing files with `final_cells.mat` among them. A number cannot be read across
+a change of it. This also exposed a defect in `run_once`: it set `OMP_NUM_THREADS` and nothing
+else, while `main.cpp:91` and `:123` call `omp_set_num_threads(PhysiCell_settings.omp_num_threads)`
+after loading the settings, once at startup and again at every episode reset. A run asked for at
+`threads=8` against the stock XML ran on **one** thread and wrote 8 into its record — a thread
+count that would have exonerated exactly the result gate B's own refusal message tells the reader
+to suspect. The count is now written into the prepared XML, and a settings file that declares no
+`<omp_num_threads>`, or declares it twice, is refused.
+
+**Gate C needed no sabotage to fail.** `drug_1` has `diffusion_coefficient = 0` and its Dirichlet
+condition is disabled, so nothing enters at the wall and nothing moves once inside: direct voxel
+injection is the only route in, and the bare engine with no control loop writes the substrate as
+zero in every voxel of every frame however much dose a controller believes it commanded. The
+passing case raises the initial condition to 0.4 and reads 3969/3969 voxels at a peak of 0.0199,
+decayed from 0.4 at 5e-2 over the hour — uniform, because with `D = 0` a uniform start stays
+uniform.
+
+**Reading fixed beforehand.** Each gate had to be shown refusing before being shown to pass, on
+the real binary and not only on fixtures. Held: 20 unit tests for gates B and C with every refusal
+written before its passing case, 12 for the reader, and 5 integration tests. 224 unit tests pass
+in 3.4 s with no PhysiCell; the 5 integration tests are deselected without `PHYSICELL_ROOT`.
+
+**Verdict:** All three gates now exist and each has been shown refusing against the real binary
+before passing. Gate B needs a canonicalisation, measured rather than assumed — 56 of 220 files
+differ on provenance alone — and two OpenMP threads at one seed break the repeat on 114 of 220
+files, so the thread count is an experimental condition. `results/` reads the microenvironment
+matrix only; there is no cell reader, no batch runner and no MCP server.

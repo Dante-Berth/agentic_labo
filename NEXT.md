@@ -30,19 +30,22 @@ written by `physicell_config.save_xml` runs on the vroom fork. Pin the versions 
 **Gate:** a generated XML plus rules CSV runs on vroom, or the adapter needed is small and named.
 If neither, the engine coupling is reconsidered ([CLOSED #4](CLOSED.md) re-open condition).
 
-### Step 2 — Execution layer · **one run and gate A done; batch, gates B and C open**
+### Step 2 — Execution layer · **one run and all three gates done; batch open**
 
 Done: `config.py` (the only reader of the environment, records branch and commit),
 `backend/run.py` (one working directory per run, the ruleset `<folder>` rewritten to `./config`,
-the engine executed with that directory as cwd, `run.json` written for a void run as well as a
-passing one) and `backend/gates.py` (gate A). Gate A was shown failing on nine broken inputs
-before being shown to pass, and the premise was measured on the real binary: the wrong working
-directory exits **0**, adds **0 of 6** rules and writes four complete episodes
-([log L156](RESEARCH_LOG.md#L156)).
+the engine executed with that directory as cwd, the thread count written into the XML because that
+is the one the engine obeys, `run.json` written for a void run as well as a passing one),
+`backend/gates.py` (gates A, B and C) and `results/microenvironment.py` (the substrate field).
+Each gate was shown refusing against the real binary before it was shown to pass: the wrong
+working directory exits **0**, adds **0 of 6** rules and writes four complete episodes
+([log L156](RESEARCH_LOG.md#L156)); one thread against two at one seed gives **114 of 220**
+differing files; `drug_1` sits at zero in all 3969 voxels of a run with no injection
+([log L205](RESEARCH_LOG.md#L205)).
 
 Still open in this step: `taskset` per core, batch, retry with a fresh seed, `retries.log`,
-`cost.csv`, and gates B (bit-identical repeat) and C (the dose arrived) from
-[docs/PROTOCOL.md](docs/PROTOCOL.md). Expose as MCP tools `physicell_build`,
+`cost.csv`, and a reader for the cell output (`*_cells.mat`), which every spatial summary needs.
+Expose as MCP tools `physicell_build`,
 `physicell_smoke_run`, `physicell_batch`, `physicell_summarize` — last, not first.
 
 The pattern already exists and is not generic: `PhysiCell_cold/exploration/immune_gym/gates.py`
@@ -52,7 +55,10 @@ interpreter path, the core list and the model. This step extracts that skeleton,
 invent it.
 
 **Gate:** each of the three gates fails on a deliberately broken input, in a test whose name
-states the invariant. A gate that has never failed has never been tested.
+states the invariant. A gate that has never failed has never been tested. **Held** — and two of
+the three failed on an input that was not broken at all: the wrong working directory and the
+absence of a control loop are both ordinary configurations. The gate for what is left of this step
+is a batch whose per-run cost and retries are readable after it ends, not only during it.
 
 ### Step 3 — Calibration layer · **to write, this is the contribution**
 

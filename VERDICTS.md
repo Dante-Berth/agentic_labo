@@ -10,6 +10,8 @@ second time by accident.
 
 | Date | Question | Verdict |
 |---|---|---|
+| 2026-12-29 | Is the OpenMP thread count a performance setting or an experimental condition? | **A condition** — one thread against two, same configuration and seed: **114 of 220** output files differ, `final_cells.mat` among them. And the count the engine obeys is `<omp_num_threads>` in the XML, not `OMP_NUM_THREADS` (`main.cpp:91`) ([log L205](RESEARCH_LOG.md#L205)) |
+| 2026-12-29 | Can a repeat be gated by comparing bytes? | **Not raw** — 56 of 220 files differ between two runs of one seed, all on provenance (3 XML timestamps, the SVG wall-clock footer); every `.mat`, `.txt` and `.csv` is byte-identical ([log L205](RESEARCH_LOG.md#L205)) |
 | 2026-12-29 | Does a wrong working directory fail loudly? | **No** — measured on PhysiCell 1.14.2: exit **0**, **0 of 6** rules added, 4 complete episodes written, one warning on line 223 of 2424. Gate A must count, not test for a file ([log L156](RESEARCH_LOG.md#L156)) |
 | 2026-12-29 | Is the M2 → tumor IGF axis sourceable? | The **rule** is, in three tumor types, with a feedback the model lacks; the **rate** is not — no kinetics in any record read ([log L51](RESEARCH_LOG.md#L51)) |
 | 2026-12-29 | Does the cold model's `dt_diffusion = 0.1` hold? | `OPEN` — never confirmed; the paired test exists and has not been run to a conclusion ([log L40](RESEARCH_LOG.md#L40)) |
