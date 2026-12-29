@@ -14,33 +14,64 @@ for, **calibrate for the decision**, is one case among several: a calibration th
 is not the same as a calibration that keeps the ranking of policies. Build the instrument so that
 it serves any model; do not wire that study's assumptions into it.
 
-## Reading order
+## The four rules to know before acting
 
-1. [LAWS.md](LAWS.md) — the cheapest gate. Most proposals die there in ten lines.
-2. [docs/UPSTREAM.md](docs/UPSTREAM.md) — what exists outside and refuses to do what we need.
-   **Read it before writing a tool**: duplicating UQ-PhysiCell or PhysiCell-Studio is a bug.
-3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the layers and the purity rule.
-4. [docs/PROTOCOL.md](docs/PROTOCOL.md) — register, run, gate, log.
+The other six laws constrain a *conclusion*, not an action: read [LAWS.md](LAWS.md) whole before
+writing a verdict, not before reading a file. These four prevent failures that are silent and
+cannot be detected afterwards.
 
-## Find things cheaply
+- **L2 — A run whose rules did not load is an untreated run.** Compare the engine's loaded-rule
+  count to the CSV row count. The file existing proves nothing.
+- **L1 — A speedup counts only with its correctness check, the thread count and n.** Write the
+  check before timing anything.
+- **L3 — Five seeds, mean ± sd, a ±1 sd band on every curve.** Never a gate from one seed, never
+  a number without n and its unit.
+- **L7 — A number from one model series is not a comparison for another.**
 
-- **"What is settled", "did we test X"** means [VERDICTS.md](VERDICTS.md): one line per question
-  with a link into the log. Grep it before proposing anything.
-- **"Why was X dropped"** means `grep -n '^## ' CLOSED.md`. A closure names its re-open
-  condition when one is reserved; without one, do not re-litigate.
-- **"The plan", "what next"** means [NEXT.md](NEXT.md). It holds only the plans in force.
-- **"What was found"** means [RESEARCH_LOG.md](RESEARCH_LOG.md), append-only. Open it at a
-  linked line (`sed -n 'Nn,+40p'`), never whole.
-- **"How fast is it", "which dt"** means the skill `/accelerate-physicell-model`: the ladder of
-  techniques, the measured gain of each, and the correctness check each one needs.
-- **"How do I build a model"** means `/physicell-model-building`, and the reference models it
-  names in `ref_models/grammar_samples`.
-- **"How do I train"** means `/physigym-rl`.
-- **"How do I calibrate"** means `/calibrate`: summaries first, then the method, then the
-  identifiability gate before any RL.
-- **"Add a tool to the server"** means `/mcp-tooling`.
-- **A number in the thesis**: it lives in the PhD repository, not here. Cite it, do not copy it
-  without its source.
+Plus two standing bans: **never weaken the drug penalty** (`w_dose` and the reward formula stay
+fixed unless the owner approves; a global reward scale is fine) and **never push**.
+
+## Only the main session writes the registers
+
+**The main session is the only writer of [LAWS.md](LAWS.md), [CLOSED.md](CLOSED.md),
+[VERDICTS.md](VERDICTS.md), [RESEARCH_LOG.md](RESEARCH_LOG.md), [PREREG.md](PREREG.md),
+[NEXT.md](NEXT.md) and any shared index such as `reports/README.md`, and it is the only one that
+commits.** A subagent returns the text it would have written — a draft registration, a verdict
+line, a log entry — inside its report, and writes only files it alone owns: its own
+`experiments/<date>_<id>/`, its own worktree, its own `part_<n>.tex`.
+
+This is stated here because this file is loaded into every session in the project while a skill
+is loaded only when invoked: a rule that lives only in `/sprint` loses to this file by default.
+
+## Route by task, then read only what the row names
+
+Read nothing from this table until you know which row you are in. Numbers live where they were
+measured: cite the row's file, never copy the number into a second file.
+
+| Task | Read, in this order |
+|---|---|
+| Anything at all | the four rules above. Nothing else is mandatory. |
+| "Is this settled?", "did we test X?" | [VERDICTS.md](VERDICTS.md), 24 lines; then the linked log lines |
+| "Why was X dropped?" | `grep -n '^## ' CLOSED.md`, that entry only. No reserved re-open condition means do not re-litigate |
+| "The plan", "what next?" | [NEXT.md](NEXT.md) — only the plans in force |
+| "What was found?" | [RESEARCH_LOG.md](RESEARCH_LOG.md), append-only, opened at a linked line, never whole |
+| Propose an experiment | [LAWS.md](LAWS.md) whole, then `/prereg` |
+| Run a batch | [docs/PROTOCOL.md](docs/PROTOCOL.md) §3, the three gates; the registration must already be open |
+| Build or change a model | `/physicell-model-building`; `/source-a-parameter` for each new constant |
+| Make it faster | `/accelerate-physicell-model`, then L1 |
+| Train a policy | `/physigym-rl`; the reward formula is frozen |
+| Calibrate | L4 and L8; [docs/INVENTORY.md](docs/INVENTORY.md) — nothing exists yet, the scaffold is the PhD's `sa_driver.py` |
+| Write code in `agentic_labo/` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the purity boundary; [.claude/rules/code_philosophy.md](.claude/rules/code_philosophy.md) |
+| Choose a library for a hot path | [.claude/rules/performance.md](.claude/rules/performance.md) — stage 2 is the unprofiled one |
+| Write a tool or an MCP server | [docs/UPSTREAM.md](docs/UPSTREAM.md) first: duplicating UQ-PhysiCell or PhysiCell-Studio is a bug |
+| Dig one lead | `/dig` |
+| Put the claim in a paper or a slide | [docs/PRIOR_ART.md](docs/PRIOR_ART.md) — the mechanism is not novel outside biology |
+| Report a result | `/rapport-cours`, then `/report-detailed` |
+| End a session that produced a number | `/logentry`, unasked, same turn, then one line. Never push |
+| Read a vendored skill | [.claude/skills/VENDORED.md](.claude/skills/VENDORED.md) — five carry PhD paths that are wrong here |
+
+**A number in the thesis** lives in the PhD repository, not here. Cite it; do not copy it without
+its source.
 
 ## Precedence ladder
 
@@ -54,21 +85,24 @@ A law contradicting a logged result is a bug in the law.
 
 ## Architecture in one paragraph
 
-`domain/`, `summaries/` and `explore/` are **pure**: no I/O, no subprocess, no environment read.
-Everything that touches the world sits in `backend/` (subprocesses), `results/` (output readers)
-and `config.py` (environment). That is what lets the whole suite run with no PhysiCell, no C++
-toolchain and no GPU. Authoring operations return a new model and never mutate their argument,
-so a rejected edit cannot leave a session corrupt. The dependency runs one way: `backend/` may
-import `domain/`; `domain/` may import nothing of ours.
+`domain/` and `summaries/` are **pure**: no I/O, no subprocess, no environment read. That is what
+lets the whole suite run with no PhysiCell, no C++ toolchain and no GPU. Everything that touches
+the world will sit in `backend/` (subprocesses), `results/` (output readers) and `config.py`
+(environment). **Those three do not exist yet: today the repository cannot run a simulation, and
+nothing under `agentic_labo/` calls `subprocess` or reads an environment variable.** Writing them
+is the next task, ahead of any further protocol text. The dependency will run one way: `backend/`
+may import `domain/`; `domain/` may import nothing of ours. Authoring operations return a new
+model and never mutate their argument, so a rejected edit cannot leave a session corrupt.
 
 ## Standing rules
 
-- **Session protocol.** `/prereg` before any run that will be read as evidence; `/logentry` at
-  the end of any session that produced a result or ruled out a direction; `/sprint` when the
-  owner asks to iterate with several agents at once.
+- **Session protocol.** The main session runs `/prereg` before any run that will be read as
+  evidence, `/logentry` at the end of any session that produced a result or excluded a direction,
+  and `/sprint` when the owner asks to iterate with several agents at once. A subagent runs
+  neither: it returns the draft entry in its report.
 - **Log without being asked.** When a turn produces a result (a number from a run, a gate, a
-  calibration score) run `/logentry` and commit in the same turn, then say so in one line. Do
-  not ask "log it?". Answers with no new number are not logged. **Never push.**
+  calibration score) the main session runs `/logentry` and commits in the same turn, then says so
+  in one line. Do not ask "log it?". Answers with no new number are not logged. **Never push.**
 - **The gates are not optional.** Before any batch: the rules loaded (a wrong cwd loads zero
   rules with no warning, so a treated run becomes an untreated run); a repeat run is
   bit-identical; the dose is added or set as the experiment intends. [LAW L2](LAWS.md).
