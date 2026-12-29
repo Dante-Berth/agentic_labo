@@ -10,11 +10,11 @@ second time by accident.
 
 | Date | Question | Verdict |
 |---|---|---|
-| 2026-12-29 | Is the M2 → tumor IGF axis sourceable? | The **rule** is, in three tumor types, with a feedback the model lacks; the **rate** is not — no kinetics in any record read ([log](RESEARCH_LOG.md)) |
-| 2026-12-29 | Does the cold model's `dt_diffusion = 0.1` hold? | `OPEN` — never confirmed; the paired test exists and has not been run to a conclusion ([log](RESEARCH_LOG.md)) |
-| 2026-12-29 | Which vroom accelerations does `cold-model` carry? | `OPEN` — the two trees have not been compared ([log](RESEARCH_LOG.md)) |
-| 2026-12-29 | One PhysiCell checkout or four? | **One**, with `upstream` / `accelerated` / `<model>-model` branches; the speedup denominator becomes a branch name instead of a directory name ([log](RESEARCH_LOG.md)) |
-| 2026-12-29 | Is "posterior instead of point for RL training" novel? | **No** — BayesSim/NPDR/BayRn/DROPO already did it in robotics, DROPO with the point comparison and a misspecified arm; and Ghosh et al. give counterexamples. Open: the ABM regime ([prior art](docs/PRIOR_ART.md), [log](RESEARCH_LOG.md)) |
+| 2026-12-29 | Is the M2 → tumor IGF axis sourceable? | The **rule** is, in three tumor types, with a feedback the model lacks; the **rate** is not — no kinetics in any record read ([log L51](RESEARCH_LOG.md#L51)) |
+| 2026-12-29 | Does the cold model's `dt_diffusion = 0.1` hold? | `OPEN` — never confirmed; the paired test exists and has not been run to a conclusion ([log L40](RESEARCH_LOG.md#L40)) |
+| 2026-12-29 | Which vroom accelerations does `cold-model` carry? | `OPEN` — the two trees have not been compared ([log L45](RESEARCH_LOG.md#L45)) |
+| 2026-12-29 | One PhysiCell checkout or four? | **One**, with `upstream` / `accelerated` / `<model>-model` branches; the speedup denominator becomes a branch name instead of a directory name ([log L89](RESEARCH_LOG.md#L89)) |
+| 2026-12-29 | Is "posterior instead of point for RL training" novel? | **No** — BayesSim/NPDR/BayRn/DROPO already did it in robotics, DROPO with the point comparison and a misspecified arm; and Ghosh et al. give counterexamples. Open: the ABM regime ([prior art](docs/PRIOR_ART.md), [log L118](RESEARCH_LOG.md#L118)) |
 | 2026-12-29 | Does any model-parameter calibration code exist in the PhD? | **No** — no CMA-ES, BO, ABC, `scipy.optimize`, optuna or skopt anywhere; `calib.py` calibrates the SAC critic, not the model. Two IC generators and five spatial summaries do exist ([inventory](docs/INVENTORY.md)) |
 
 ## Promoted from here

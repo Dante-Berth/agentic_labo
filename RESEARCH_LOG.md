@@ -57,9 +57,13 @@ was the rule with no citation at all.
 **Measured, about the search tool.** PubMed joins terms with AND, so an added term can empty the
 result set with no error: `tumor-associated macrophages IGF-1 secretion tumor proliferation`
 returned 15; `macrophage polarization kinetics time course M1 M2 hours` and `macrophage
-repolarization kinetics single-cell` each returned 0. Four terms worked, six did not. bioRxiv has
-**no keyword search** — date range and subject category only — so it cannot answer "is there a
-preprint about X" at all.
+repolarization kinetics single-cell` each returned 0. *(Corrected in the same session: this
+paragraph first read "four terms worked, six did not", which the three queries above contradict —
+the query that returned 15 is the longest, and a four-word one returned 0. Term count did not
+decide it. What separates them is entity words, which appear in abstracts, from method words
+(`kinetics`, `time course`, `single-cell`), which authors rarely write.)* bioRxiv has **no keyword
+search** — date range and subject category only — so it cannot answer "is there a preprint about X"
+at all.
 
 **Found, according to PubMed.** TAMs and myofibroblasts are the main in vivo source of IGF-1 and
 IGF-2 and drive chemoresistance through insulin/IGF receptors; 72% of patient biopsies showed

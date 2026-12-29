@@ -45,9 +45,14 @@ macrophage polarization kinetics time course M1 M2 hours           ->  0 results
 macrophage repolarization kinetics single-cell                     ->  0 results
 ```
 
-Four terms worked. Six returned nothing, and so did four narrow ones. **At most about five terms,
-and join alternatives with OR rather than stacking them.** The tool echoes the query translation
-on an empty result; read it, because it shows which term killed the search.
+Read the three queries again before generalizing: the one that returned 15 is the **longest** of
+the three, and a four-word one returned nothing. Term count did not decide it. **What decided it
+is whether the terms name entities** — a molecule, a cell type, a tissue — **or a method**:
+`IGF-1`, `tumor-associated macrophages` and `secretion` appear in abstracts; `kinetics`,
+`time course` and `single-cell` are how the work was done, and authors rarely write them. Name the
+entities, join alternatives with OR rather than stacking them, and drop every method word first
+when a search comes back empty. The tool echoes the query translation on an empty result; read it,
+because it shows which term killed the search.
 
 Useful field tags: `[Title]`, `[Author]`, `[Journal]`, `[MeSH Terms]`, `[Publication Type]`. To
 verify a citation you already have, search its DOI, or its first author plus year plus journal.

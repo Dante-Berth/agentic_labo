@@ -99,13 +99,18 @@ export PHYSIGYM_ROOT=~/Documents/Git/PhysiGym
 | `reports/<date>/<name>/` | LaTeX reports, French and English twins |
 | `.claude/skills/`, `.claude/agents/` | the skills and agents that make the loop work |
 
-## Read first, in this order
+## What to read, by what you are doing
 
-1. [LAWS.md](LAWS.md) — ten lines, and most ideas stop there.
-2. [docs/UPSTREAM.md](docs/UPSTREAM.md) — what already exists, what it refuses to do, and
-   therefore what this repository is for. Read it before writing any code that duplicates a tool.
-3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the layers, the purity rule, the tool surface.
-4. [docs/PROTOCOL.md](docs/PROTOCOL.md) — how an experiment enters: register, run, gate, log.
+A human reading for the first time wants [LAWS.md](LAWS.md) — ten laws, and most ideas stop at one
+of them — then [docs/UPSTREAM.md](docs/UPSTREAM.md), which says what already exists elsewhere and
+what it refuses to do, and therefore what this repository is for.
+
+An agent reads [CLAUDE.md](CLAUDE.md) instead, which routes by task: four unconditional rules, then
+one row per thing you might be about to do, each naming only the files that task needs. That file
+used to open with the same ordered list as above, and it cost 679 lines before the first useful
+tool call. The two documents left out of the list are [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+(the layers and the purity rule, for whoever writes code here) and
+[docs/PROTOCOL.md](docs/PROTOCOL.md) (register, run, gate, log, for whoever runs a batch).
 
 ## Standing with the thesis
 
