@@ -4,7 +4,7 @@ The plans in force, and only those. A step that is done leaves this file and its
 [RESEARCH_LOG.md](RESEARCH_LOG.md). An abandoned plan goes to [CLOSED.md](CLOSED.md) with its
 reason. This file stays about one screen.
 
-Created 2026-12-29, from `idea_research/8_agentic_calibration_lab.md` in the PhD repository.
+Created 2026-12-29, from an earlier design note of the owner's.
 
 ---
 
@@ -14,8 +14,8 @@ Created 2026-12-29, from `idea_research/8_agentic_calibration_lab.md` in the PhD
 
 Read `marcorusc/mcp-biomodelling-servers` (not read; only the parent repository's README,
 CHANGELOG and ROADMAP were) and `heberlr/UQ_PhysiCell` (not read). Decide whether to reuse the
-upstream specialists or keep the PhD's own agents and add servers only. Default: keep ours,
-because they already target the vroom fork.
+upstream specialists or keep this repository's own agents and add servers only. Default: keep
+ours, because they already target the engine as it is used here.
 
 **Gate:** [docs/UPSTREAM.md](docs/UPSTREAM.md) names, for each layer, the tool that owns it and
 the reason we add anything at all.
@@ -115,8 +115,8 @@ of training trajectories.
 Known risks: the policy exploits the learned model's errors; the data must come from varied
 policies, not only random ones.
 
-This contradicts the PhD decision of 2026-12-08 (ABM only, no surrogate), which stays in force
-there. Keep the two settings separate; never import a conclusion from one into the other.
+This contradicts a decision taken in an earlier project (agent-based model only, no surrogate),
+which stays in force there. Keep the two settings separate; never import a conclusion from one into the other.
 [LAWS.md, "Not laws"](LAWS.md).
 
 ---
@@ -125,7 +125,7 @@ there. Keep the two settings separate; never import a conclusion from one into t
 
 | Decision | Why it is the owner's |
 |---|---|
-| Does this belong in the thesis, or is it a separate paper? | The directors (Rachelson, Pancaldi, François-Lavet) have not been asked. The manuscript comes first. |
+| Does this belong in the owner's parent write-up, or is it a separate paper? | The supervisors have not been asked. That project comes first. |
 | Contact upstream? | Outward-facing. The proposal would be an issue describing the executor and calibration modules, then small pull requests. Not done. |
 | Real biopsies or synthetic twin first? | Fixes the order of the steps. The recommendation is the synthetic twin, because it depends on no external data access. |
 | Licence of anything linked to upstream code | `physicell-settings` and the agentic system are both GPL-3.0; this repository's `LICENSE` is the Unlicense. Reading a generated XML is not linking; `import physicell_config` is. The plan imports it, so this has to be settled before the first release. |
@@ -140,5 +140,5 @@ Two claims this repository depends on and has not measured. Both are blocked by
 
 | Claim | State | What would settle it |
 |---|---|---|
-| The cold model's `dt_diffusion = 0.1` | a working value, never confirmed | `immune_gym/dt_stat.py 0.01 0.05 0.1`, 12 pairs, run to a conclusion. On the thesis model 0.05 held at 160 paired seeds — a different model, so it does not carry. |
+| A larger model's `dt_diffusion = 0.1` | a working value, inherited, never confirmed on that model | a paired study at 0.01, 0.05 and 0.1 run to a conclusion. Elsewhere 0.05 held at 160 paired replicates — a different model, so it does not carry ([L1](LAWS.md), [L7](LAWS.md)). |
 | Which accelerations `cold-model` (`d546d2d5`) inherited from vroom `main` (`516fb300`) | untested | `git diff 516fb300 d546d2d5 -- BioFVM/ core/` and a paired steps/s measurement on the same model. Cheaper once the trees are one repository with branches (decided 2026-12-29, [INTEGRATION.md](docs/INTEGRATION.md)): the diff is then a `merge-base`. |

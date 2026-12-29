@@ -25,8 +25,8 @@ One folder per experiment, `experiments/<date>_<id>/`, containing `DESIGN.md`, t
 the analysis. The script takes the seeds and the conditions as arguments; nothing is edited
 between runs. A condition changed by editing a script is a condition that cannot be reproduced.
 
-Placement matters more than it looks: one process per pinned core, one thread per process. The
-PhD's asynchronous-stepping gain was measured at 1.06, 1.12 and 1.33 for 2, 4 and 8 workers on
+Placement matters more than it looks: one process per pinned core, one thread per process. An
+asynchronous-stepping gain was measured at 1.06, 1.12 and 1.33 for 2, 4 and 8 workers on
 performance cores with one thread each — an earlier 4.1% figure was thread-confounded, i.e. the
 machine, not the method, produced it.
 
@@ -53,7 +53,7 @@ count of the CSV that was written. Equal, or the run is void. Not "the file exis
 The same seed, run twice, must give the same output. When it does not, every difference measured
 afterwards is partly noise of unknown size.
 
-*Check:* two runs at one seed, compared field by field. The PhD's bridge measurement is the model
+*Check:* two runs at one seed, compared field by field. An earlier bridge measurement is the model
 for the readout: cell counts matched for 510 simulated minutes, and because a bit-identical
 standalone control existed alongside, a divergence of 1e-15 was readable as a real event rather
 than lost in tolerance. Without the control, that number means nothing.

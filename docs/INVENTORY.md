@@ -1,8 +1,9 @@
-# What already exists in the PhD trees
+# What already exists in the inherited trees
 
 Read this before writing anything in `domain/` or `summaries/` (or `explore/`, which is planned). Most of what this
-repository needs is already written somewhere in `~/Documents/Git/{phd,PhysiCell_vroom_vroom,PhysiCell_cold}`
-— written once per experiment, hard-coded to that experiment, and never generalised. The job is
+repository needs is already written somewhere in the owner's neighbouring trees (the paths below
+are literal, because an agent has to open them) — written once per experiment, hard-coded to that
+experiment, and never generalised. The job is
 extraction, not invention.
 
 Established 2026-12-29 by a read-only inventory of the three trees (48 tool calls, no run). Paths

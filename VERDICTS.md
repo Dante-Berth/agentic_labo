@@ -19,7 +19,7 @@ second time by accident.
 | 2026-12-29 | Which vroom accelerations does `cold-model` carry? | `OPEN` — the two trees have not been compared ([log L45](RESEARCH_LOG.md#L45)) |
 | 2026-12-29 | One PhysiCell checkout or four? | **One**, with `upstream` / `accelerated` / `<model>-model` branches; the speedup denominator becomes a branch name instead of a directory name ([log L89](RESEARCH_LOG.md#L89)) |
 | 2026-12-29 | Is "posterior instead of point for RL training" novel? | **No** — BayesSim/NPDR/BayRn/DROPO already did it in robotics, DROPO with the point comparison and a misspecified arm; and Ghosh et al. give counterexamples. Open: the ABM regime ([prior art](docs/PRIOR_ART.md), [log L118](RESEARCH_LOG.md#L118)) |
-| 2026-12-29 | Does any model-parameter calibration code exist in the PhD? | **No** — no CMA-ES, BO, ABC, `scipy.optimize`, optuna or skopt anywhere; `calib.py` calibrates the SAC critic, not the model. Two IC generators and five spatial summaries do exist ([inventory](docs/INVENTORY.md)) |
+| 2026-12-29 | Does any model-parameter calibration code exist in the trees this repository inherits from? | **No** — no CMA-ES, BO, ABC, `scipy.optimize`, optuna or skopt anywhere; the one file named for calibration calibrates a critic, not the model. Two IC generators and five spatial summaries do exist ([inventory](docs/INVENTORY.md)) |
 
 ## Promoted from here
 

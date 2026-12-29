@@ -29,7 +29,7 @@ step 1 of [NEXT.md](../NEXT.md) turns it into one.
 **What it does.** `PhysiCellConfig` carries `.domain`, `.substrates`, `.cell_types`,
 `.cell_rules`, `.initial_conditions`, `.physiboss` and `.roadrunner`. It writes the configuration
 with `save_xml(path)`, reads an existing one back with `PhysiCellConfig.from_xml(path)` — which is
-what makes an existing PhD model importable rather than retypable — and checks itself with
+what makes an existing model importable rather than retypable — and checks itself with
 `validate()`. The rules go out separately: `cell_rules.generate_csv(path)` writes the v3 CSV, and
 `add_ruleset(name, folder, filename)` registers it in the XML. Two calls, two files, and
 forgetting the second is exactly the failure [LAW L2](../LAWS.md) exists for.
@@ -38,8 +38,8 @@ forgetting the second is exactly the failure [LAW L2](../LAWS.md) exists for.
 
 - **It does not generate `cells.csv`.** The documentation says to provide one in the format the
   PhysiCell project expects. So the initial condition — the thing whose distance to real tissue
-  the PhD measured at 1.27 against a null of 0.19 — is outside its scope entirely. That is this
-  repository's first contribution, and the generator already exists in the PhD code.
+  was measured at 1.27 against a null of 0.19 — is outside its scope entirely. That is this
+  repository's first contribution, and a generator for it already exists in an inherited tree.
 - **Its geometry helpers write XML that stock PhysiCell does not read.** Treat their output as a
   specification of intent, not as something the engine will honour. Anything geometric goes
   through `cells.csv`.
@@ -85,18 +85,17 @@ is measured on a small model the three-method comparison cannot be scheduled hon
 
 ## 4. The engine, and the speed claims attached to it
 
-The accelerated BioFVM solver (the PhD's vroom fork, `PhysiCell_vroom_vroom` `main` at `516fb300`;
-here, the `accelerated` branch — see [INTEGRATION.md](INTEGRATION.md)) measured on the thesis
-model: **4.0x** against pristine PhysiCell 1.14.2 (19.9 against 4.99 gym steps/s, one pinned
+The accelerated BioFVM solver (the fork at `516fb300`; here, the `accelerated` branch — see
+[INTEGRATION.md](INTEGRATION.md)) measured on one reference model: **4.0x** against pristine PhysiCell 1.14.2 (19.9 against 4.99 gym steps/s, one pinned
 P-core, 2026-12-16), 4.2x at twelve environments. Across 17 upstream sample projects at one
 thread: BioFVM alone 2.52x geometric mean, the full fork 3.05x — and a fibre-mechanics project
 gains nothing at all. The gain is model-dependent. Profile first.
 
-The cold-to-hot model sits in a worktree, `PhysiCell_cold`, branch `cold-model`, at `d546d2d5`.
-**Which of those accelerations it inherited is untested** — the two trees were never compared,
-which is the concrete reason this repository assumes one fork with branches instead. Its
-`dt_diffusion` is 0.1, a working value never confirmed; on the thesis model 0.05 was validated at
-160 paired seeds, which is a different model and does not carry. Both are open in
+A second model sits in a worktree at `d546d2d5`. **Which of those accelerations it inherited is
+untested** — the two trees were never compared, which is the concrete reason this repository
+assumes one fork with branches instead. Its `dt_diffusion` is 0.1, a working value inherited and
+never confirmed on it; elsewhere 0.05 was validated at 160 paired replicates, which is a different
+model and does not carry. Both are open in
 [NEXT.md](../NEXT.md) and neither may be quoted as a speedup until [L1](../LAWS.md) is satisfied.
 
 ## 5. PhysiGym — the decision layer

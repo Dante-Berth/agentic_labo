@@ -62,7 +62,7 @@ and are absent from a clone: git stores no empty directory, and
 
 Why the rule is written as a boundary rather than a preference: the moment a summary function
 reads a file path, the only way to test it is to have PhysiCell installed, and the suite stops
-running on a laptop. That has happened in the PhD repository and it cost more than the discipline
+running on a laptop. That has happened before, in a neighbouring repository, and it cost more than the discipline
 does.
 
 ## The tool surface

@@ -33,7 +33,7 @@ Any text that does is wrong, and a reviewer who knows DROPO will say so in one l
 | *Dynamics Randomization Revisited*, [arXiv:2011.02404](https://arxiv.org/abs/2011.02404) | Broad randomisation produces conservative, low-amplitude actions with little real robustness gain. |
 
 The third row is the dangerous one here, because this project's reward **pays for acting less**
-(the PhD measured the reward as optimal at dose 0 while dose 0.4 cures). See
+(on one such objective the reward was measured as optimal at dose 0 although dose 0.4 cures). See
 [L10](../LAWS.md) — an advantage in return that disappears at matched dose was conservatism, not
 robustness.
 
