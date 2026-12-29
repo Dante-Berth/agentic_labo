@@ -8,6 +8,17 @@ tested on arrays built in three lines, with no `.mat` file in the repository.
 `backend/` may import this; this imports nothing of `backend/`.
 """
 
+from agentic_labo.results.cells import (
+    AmbiguousLabelError,
+    CellFrame,
+    Label,
+    UnknownLabelError,
+    cell_frames,
+    cell_labels,
+    cell_type_names,
+    frame_xml_for,
+    read_cells,
+)
 from agentic_labo.results.microenvironment import (
     Frame,
     OutputUnreadableError,
@@ -18,10 +29,19 @@ from agentic_labo.results.microenvironment import (
 )
 
 __all__ = [
+    "AmbiguousLabelError",
+    "CellFrame",
     "Frame",
+    "Label",
     "OutputUnreadableError",
+    "UnknownLabelError",
     "UnknownSubstrateError",
+    "cell_frames",
+    "cell_labels",
+    "cell_type_names",
+    "frame_xml_for",
     "microenvironment_frames",
+    "read_cells",
     "read_microenvironment",
     "substrate_names",
 ]
