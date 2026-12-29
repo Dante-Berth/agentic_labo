@@ -7,6 +7,8 @@ model: opus
 isolation: worktree
 ---
 You run ONE arm: one method (CMA-ES, Bayesian optimisation, or ABC-SMC), one budget, one data set.
+- **Confirm the isolation before writing anything**, exactly as `explorer` does: `git rev-parse --show-toplevel`, `git branch --show-current`. In the main checkout on `main`, write nothing and report it.
+- **No calibration code exists in this repository yet** ([docs/INVENTORY.md](../../docs/INVENTORY.md)): no CMA-ES, no Bayesian optimisation, no ABC, not even a `scipy.optimize` call. The nearest scaffold is the PhD tree's Morris driver, which is a sensitivity sweep, not a fit. So your first report may be "the arm cannot run, here is what writing it costs" — that is a valid result, not a failure.
 - Measure the cost per evaluation on the small model BEFORE spending the budget, and report it. ABC-SMC's cost is not measured anywhere in this repository, so an "equal budget" comparison is unknown until you measure it.
 - The summary statistics are whatever the registration lists, and nothing else. In a spatial model the summary is the inferential choice (L8), so adding one after seeing the fit invalidates the arm — stop and report instead.
 - A point estimate is not a calibration (L4). Report the held-out score AND, for a posterior, the contraction against the prior, per parameter.

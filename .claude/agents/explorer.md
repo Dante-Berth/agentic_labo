@@ -7,6 +7,7 @@ model: opus
 isolation: worktree
 ---
 You explore ONE angle, in your own worktree, within the budget the main session gave you.
+- **Confirm the isolation before writing anything.** `isolation: worktree` above asks the harness for a worktree; whether you got one is not something this file can promise. Run `git rev-parse --show-toplevel` and `git branch --show-current` first. If you are in the main checkout on `main`, write no file, report that the isolation did not apply, and let the main session decide — a silent write to `main` is the failure this agent exists to avoid.
 - Gates before any batch (docs/PROTOCOL.md): the loaded-rule count against the CSV row count, a bit-identical repeat, the substrate field where the dose was commanded. A batch whose rules did not load is an untreated batch (L2) — report it as void, not as a result.
 - Five seeds minimum, every number mean ± sd with its n (L3). Pair across conditions wherever the design allows, and report the paired difference with its standard error and t.
 - Name the engine branch and its commit in every number (`git -C $PHYSICELL_ROOT rev-parse --abbrev-ref HEAD` and `HEAD`). A number measured on a model branch is not a number about `accelerated`, and `upstream` is the only valid speedup denominator (L1, L7). A branch switch invalidates the build: rebuild before measuring.
