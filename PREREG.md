@@ -35,6 +35,61 @@ lists it as one.
 
 ---
 
-*No registration yet. The first one is R1, the synthetic-twin protocol of*
-*[NEXT.md](NEXT.md) step 4: it must be registered before the truth model is run even once,*
-*because knowing the truth's behaviour contaminates the choice of summary.*
+## R1 — The synthetic twin: does calibration beat drawing from the prior? (registered 2026-12-29, status: open)
+
+**Hypothesis.** On a known truth observed through noisy pseudo-biopsies, a search at a fixed
+budget recovers the tumor cycle rate, and does **not** recover the tumor-tumor adhesion.
+
+**Success.** On the rate, the relative error |θ̂ − θ|/θ, mean ± 1 sd over 5 replicates, is below
+**half** the control's mean error, and the two ±1 sd intervals do not overlap.
+
+**Kill.** The search does not beat the control on the rate. The observation set or the budget is
+then wrong, and no second calibration method is compared until that is fixed.
+
+**Control.** The **first prior draw** of each replicate, evaluated and kept. It is a draw from the
+prior at a budget of one, it costs nothing extra because the search spends it anyway, and it is
+exactly the question "is this better than guessing".
+
+**Power.** 5 replicates, each with its own measurement-noise draw and its own search seed. The
+truth is one parameter point and the engine is deterministic given its seed, so the replicate unit
+is **the noise draw plus the search seed**, not the simulation. With n = 5 the registered criterion
+(a factor 2 in the mean, with disjoint ±1 sd intervals) is what this design can see; a 20%
+difference is not.
+
+**Reads.** Recovered θ̂ per replicate for both parameters; the relative error of each against the
+truth; the same two errors for the control; the discrepancy of the best point; the number of engine
+calls spent; the wall time. Nothing else. The per-time residuals, the trajectory shape and anything
+read from a frame other than the four biopsy frames are exploratory.
+
+**Override.** Nothing.
+
+### What was fixed before the truth was run, and what was known
+
+The forward model is the stock reference model on PhysiCell 1.14.2, at the horizon **720 min**,
+with pseudo-biopsies at **180, 360, 540 and 720 min**. t = 0 is not read: the initial condition is
+fixed, so every run reports 228 tumor cells there and it carries no information.
+
+- **θ1** = the tumor cycle `phase_transition_rate`, prior U[1.0e-3, 4.0e-3] /min, **truth 2.5e-3**.
+- **θ2** = the tumor `cell_cell_adhesion_strength`, prior U[0.1, 2.0] µm/min, **truth 1.0**.
+- **Observation** = tumor count (lognormal noise, 10%) and radius of gyration (additive noise,
+  sd 1.0 µm) at each of the four times, compared through
+  [`summaries/discrepancy.py`](agentic_labo/summaries/discrepancy.py).
+- **Budget** = 40 engine calls per replicate per method, declared here and recorded in `cost.csv`.
+
+Both truth values differ from the stock file (3e-4 and 0.4), so "the stock configuration" is not
+the answer.
+
+Known before registering, from a feasibility probe of 6 parameter points at this horizon — a probe
+of the cost and the range, not of the truth point, which has not been run:
+
+- The engine **aborts** (`std::bad_alloc`) above roughly 3400 agents. That is why the prior on the
+  rate stops at 4.0e-3, which reached 2611 cells at 720 min; 6.0e-3 aborted before 720.
+- One engine call runs **4 bit-identical episodes** (`main.cpp:49`), so three quarters of every
+  call is waste and only `episode00000000` is read. A call costs 40–155 s, rising with the count.
+- Adhesion is not silent on the count: 0.4 → 2.0 cut the final count by **22%** (1435 → 1125). It
+  moves the radius of gyration by about **1 µm**, which is the declared noise, and it moves it
+  **non-monotonically** between 0.1 and 0.4 (18.75 against 19.54 µm).
+
+The prediction that θ2 is not recovered comes from those last two lines. It is registered as a
+prediction and not as a finding, and the failure mode it describes — a parameter the data cannot
+constrain, named rather than silently fixed — is what [L4](LAWS.md) asks for.
