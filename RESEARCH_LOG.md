@@ -47,3 +47,35 @@ on anything in this repository, and none of them transfers by assumption.
 
 **Verdict:** The repository starts with two unmeasured speed claims in its own dependency, both
 of which [LAWS.md](LAWS.md) L1 forbids relying on until a correctness check passes.
+
+## 2026-12-29 — The IGF rule is sourceable; the IGF rate is not
+
+**Ran.** Three PubMed searches through the connector, then metadata on four records. No
+simulation. The thesis TME model has its rules grounded and its parameters undefended, and IGF
+was the rule with no citation at all.
+
+**Measured, about the search tool.** PubMed joins terms with AND, so an added term can empty the
+result set with no error: `tumor-associated macrophages IGF-1 secretion tumor proliferation`
+returned 15; `macrophage polarization kinetics time course M1 M2 hours` and `macrophage
+repolarization kinetics single-cell` each returned 0. Four terms worked, six did not. bioRxiv has
+**no keyword search** — date range and subject category only — so it cannot answer "is there a
+preprint about X" at all.
+
+**Found, according to PubMed.** TAMs and myofibroblasts are the main in vivo source of IGF-1 and
+IGF-2 and drive chemoresistance through insulin/IGF receptors; 72% of patient biopsies showed
+activated receptors, correlated with CD163⁺ TAM infiltration, and IGF blockade sensitized
+pancreatic tumors to gemcitabine in vivo (Ireland et al., *Cancer Res* 2016,
+[10.1158/0008-5472.CAN-16-1201](https://doi.org/10.1158/0008-5472.CAN-16-1201)). The same axis
+holds in ovarian cancer (Liu et al., *Oncol Rep* 2018,
+[10.3892/or.2017.6148](https://doi.org/10.3892/or.2017.6148)) and in lung cancer, where IGF-1
+also promotes M2 polarization via GRP78 — so M2 → IGF → M2 is a **loop**, which the model does not
+have (Zhang et al., *Cell Mol Life Sci* 2021,
+[10.1007/s00018-021-03997-2](https://doi.org/10.1007/s00018-021-03997-2)).
+
+**Not found.** No secretion rate, no diffusion coefficient, no time constant, in any of the four
+records read. The searches that aimed at kinetics returned nothing.
+
+**Verdict:** The IGF rule is grounded in three tumor types and now citable; the IGF rate stays
+`chosen`, and a sensitivity measurement over its range is what would make the manuscript sentence
+honest. A missing feedback — IGF onto M2 polarization — was found that the model does not
+represent.
