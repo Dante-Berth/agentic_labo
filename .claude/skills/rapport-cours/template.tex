@@ -1,0 +1,121 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[french]{cours}   % [english] for the English twin; cours.sty sits next to this file
+
+\title{<Sujet, dit simplement>\\[2pt]\large <ce qu'est ce document : un cours court, un rapport de lot, ...>}
+\author{Alexandre Bertin}
+\date{<jour mois année> (<statut : lot~N en cours, final, ...>)}
+
+\begin{document}\sloppy
+\maketitle
+
+% --- front matter: abstract (<= 150 words), how-to box, contents ------------------------------------------
+\begin{resume}
+<Contexte (1 phrase). Problème (1--2). Ce que fait le document (1). Résultats, avec leurs chiffres (2--3). Statut et prochaine échéance (1).>
+\end{resume}
+
+\begin{modeemploi}
+<N> questions, <N> familles :
+\begin{itemize}[leftmargin=*]
+  \item \textbf{A. <question A> ?} <clés ou objets> (section~\ref{sec:A}).
+  \item \textbf{B. <question B> ?} <...> (section~\ref{sec:B}).
+\end{itemize}
+\textbf{Cinq minutes seulement ? Lire la conclusion (section~\ref{sec:concl}) et ses <N> points.}
+
+\smallskip
+\legendecouleurs
+\end{modeemploi}
+
+\tableofcontents
+
+%==========================================================================
+\section{Introduction}
+\label{sec:intro}
+\paragraph{Contexte.} <où l'on est, en une ou deux phrases, avec la référence de la méthode \citep{...}>
+\paragraph{Problème.} <la question, et pourquoi la réponse évidente ne suffit pas>
+\paragraph{Travaux liés.} <chaque idée reprise ici, avec sa source \citep{...}>
+\paragraph{Contributions.}
+\begin{enumerate}[label=(\arabic*)]
+  \item <contribution, section~\ref{...}>
+\end{enumerate}
+\paragraph{Plan.} <une phrase par section, avec \ref>
+
+%==========================================================================
+\section{<Famille A : question posée en titre> ?}
+\label{sec:A}
+
+\begin{idee}{<nom simple>}
+<La question en mots. Ce que l'on calcule. Par exemple, <nombres vérifiables à la main>.>
+{\footnotesize (Détails : annexe, définition~\ref{def:a}.)}
+\begin{center}\includegraphics[width=0.5\linewidth]{fig_ex_<nom>}\\[-2pt]{\scriptsize Dessin inventé.}\end{center}
+\end{idee}
+
+\begin{resultat}{<affirmation courte>}
+<une ou deux phrases simples> {\footnotesize (Détails : annexe, propriété~\ref{prop:a}.)}
+\end{resultat}
+
+% figure right after what it illustrates; symbols only in the image, words in the caption
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_<nom>}
+\caption{<ce que montre la figure ; « données synthétiques » si c'est le cas>}
+\label{fig:<nom>}
+\end{figure}
+
+
+%==========================================================================
+\section{Conclusion}
+\label{sec:concl}
+<Synthèse : ce que le document a défini et ce qui est établi, en 3 phrases.>
+
+\begin{retenir}{Les <N> points à avoir compris}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.6em,itemsep=4pt]
+  \item \textbf{<affirmation en gras>.} <une phrase qui la justifie ou la chiffre>
+\end{enumerate}
+\end{retenir}
+
+\paragraph{Limites.} <ce que ce travail ne peut pas établir>
+\paragraph{Suite.} (1)~<...> (2)~<...>
+
+\bibliographystyle{plainnat}
+\bibliography{<refs>}
+
+\appendix
+\section{Glossaire}
+\begin{center}\small
+\begin{tabular}{@{}l p{10.0cm} l@{}}
+\toprule
+symbole & sens & unité\\
+\midrule
+$<x>$ & <sens> & <unité>\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Définitions, preuves et mesures détaillées}
+\label{sec:details}
+\begin{defi}[label=def:a]{<nom de l'objet>}
+\[
+\cadre{<formule>}
+\]
+<symboles et unités>
+\end{defi}
+\lire{<ce que la valeur veut dire, cas limites>}
+
+\begin{prop}[label=prop:a]{<énoncé court de la propriété>}
+<énoncé complet>
+\end{prop}
+\begin{demo}[prop:a]{<titre court de la preuve>}
+\hyp{<hypothèses, ou « aucune : identité algébrique »>}
+<preuve pas à pas> \hfill$\square$
+\end{demo}
+\piege{<la mauvaise lecture la plus probable, et pourquoi>}
+
+\begin{mesure}{<quoi>, <n runs / graines / épisodes>, <source>, <date>}
+<valeurs mesurées ; dire ce qui est estimé>
+\end{mesure}
+
+\section{État au <date> : <ce qui date>}
+\label{sec:etat}
+Cette annexe date : elle sera remplacée par <...>. Le corps du document ne dépend pas d'elle.
+
+\end{document}
