@@ -1,9 +1,13 @@
 ---
 name: physigym-rl
-description: Build, run and debug reinforcement learning on PhysiCell with PhysiGym (gymnasium env, ModelPhysiCellEnv hooks, action and observation modes, SAC training, vectorized workers) on the vroom fork. Use whenever an env, reward, observation, action space or training script is written or changed, e.g. the hot reward and the observation ablation of idea 2.
+description: Build, run and debug reinforcement learning on PhysiCell with PhysiGym (gymnasium env, ModelPhysiCellEnv hooks, action and observation modes, SAC training, vectorized workers). Use whenever an env, reward, observation, action space or training script is written or changed.
 ---
 
-# PhysiGym and RL on the vroom fork
+# PhysiGym and RL on PhysiCell
+
+The engine is **PhysiCell**; the `accelerated` branch only makes it faster and changes no result.
+The PhD paths below name a separate fork checkout, which is where this was measured, not where to
+work now — see [docs/INTEGRATION.md](../../../docs/INTEGRATION.md).
 
 Reference code, all working:
 - Package: `~/Documents/Git/PhysiGym/physigym/` (`custom_modules/physigym/physigym/envs/physicell_core.py` is the base class, `extending/` is the C++ to Python bridge).

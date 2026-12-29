@@ -1,9 +1,14 @@
 ---
 name: accelerate-physicell-model
-description: How to make a PhysiCell model run faster on the vroom fork (BioFVM SoA/LOD solver, mechanics pre-filter, dt_diffusion check, thread placement, one process per core, optional GPU), with the measured gains and the correctness check each one needs. Use before changing a solver, a dt, a build flag or a thread setting, and when a model feels slow.
+description: How to make a PhysiCell model run faster (the accelerated branch's BioFVM SoA/LOD solver, mechanics pre-filter, dt_diffusion check, thread placement, one process per core, optional GPU), with the measured gains and the correctness check each one needs. Use before changing a solver, a dt, a build flag or a thread setting, and when a model feels slow.
 ---
 
-# Accelerating a PhysiCell model on the vroom fork
+# Accelerating a PhysiCell model
+
+Speed is the **only** thing this skill is about. The `accelerated` branch of PhysiCell — what the
+PhD calls the vroom fork — changes no result: it is the same model format, the same rules, the
+same substrates. If a speed change moves a number, that is a bug, which is why every item below
+carries its correctness check.
 
 Rule of the repo: a speedup counts only if the results match the reference. Time nothing before you have a check.
 All numbers below come from `BENCHMARKS.md` and `exploration/perf_bench/REPORT.md` (i7-13800H, median of 3 or more runs, one pinned P-core unless stated). Read those two files for tables, commits and reproduction scripts.

@@ -1,12 +1,18 @@
 ---
 name: physicell-model-building
-description: Build, validate and improve a PhysiCell model on the vroom fork (PhysiCell_vroom_vroom) - cell types, substrates, rules, layout, speed, calibration. Use whenever a new PhysiCell model or config is created or changed, e.g. the cold-tumor models of idea 2.
+description: Build, validate and improve a PhysiCell model - cell types, substrates, rules, layout, speed, calibration. Use whenever a new PhysiCell model or config is created or changed.
 ---
 
-# Building a PhysiCell model on the vroom fork
+# Building a PhysiCell model
 
-Everything runs in the fork (`/home/disc/a.bertin/Documents/Git/PhysiCell_vroom_vroom`) or a git worktree of it
-(`../PhysiCell_cold`, branch `cold-model`). Never touch the fork's main, the stations or lot 6.
+The engine is **PhysiCell**. Everything here applies to it whatever branch is checked out:
+`upstream` (pristine 1.14.2), `accelerated` (the speed work, what the PhD calls the vroom fork)
+or a `<model>-model` branch. The branch changes how fast a run goes, never what the model is.
+`PHYSICELL_ROOT` names the repository; see [docs/INTEGRATION.md](../../../docs/INTEGRATION.md).
+
+In the PhD tree this work happened in a separate `PhysiCell_vroom_vroom` checkout with a
+`PhysiCell_cold` worktree. Read those paths as where a thing was measured, not as where to work
+now. Never touch the PhD stations or a running batch.
 
 ## Loop
 

@@ -11,7 +11,7 @@ line that states an absence says how the absence was established, because "I did
 | Model definition | `physicell-settings` (marcorusc) | the cell layout; running anything |
 | Agent orchestration | `marcorusc/agentic_system` + `mcp-biomodelling-servers` | running PhysiCell; calibrating a spatial model |
 | Uncertainty | `heberlr/UQ_PhysiCell` | choosing the summary; calibrating anything by itself |
-| Engine | PhysiCell, and the vroom fork | model-specific speed; guaranteeing a dt |
+| Engine | PhysiCell (its `accelerated` branch is the same engine, only faster) | model-specific speed; guaranteeing a dt |
 | RL environment | PhysiGym | calibration; everything upstream of the model |
 
 ---

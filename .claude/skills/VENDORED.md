@@ -7,11 +7,16 @@ and retyping them would lose the provenance without gaining anything.
 
 | Skill | Copied from | State here |
 |---|---|---|
-| `accelerate-physicell-model` | phd, byte-identical to the `PhysiCell_cold` copy | paths point at the PhD tree |
-| `physicell-model-building` | phd, byte-identical to the `PhysiCell_cold` copy | paths point at the PhD tree |
-| `physigym-rl` | phd, byte-identical to the `PhysiCell_cold` copy | paths point at the PhD tree |
-| `rapport-cours` | phd (with `cours.sty`, `template.tex`, the figures template) | writes into `reports/<date>/<name>/`, which exists here |
+| `accelerate-physicell-model` | phd | **header rewritten**, body byte-identical; paths point at the PhD tree |
+| `physicell-model-building` | phd | **header rewritten**, body byte-identical; paths point at the PhD tree |
+| `physigym-rl` | phd | **header rewritten**, body byte-identical; paths point at the PhD tree |
+| `rapport-cours` | phd (with `cours.sty`, `template.tex`, the figures template) | writes into `reports/<date>/<name>/`, which does **not** exist yet |
 | `report-detailed` | phd | companion of the above |
+
+The three headers were rewritten because their `description:` said "on the vroom fork", and that
+one line is what an agent reads when it selects a skill — so every routed agent was being told the
+fork is the engine. The engine is PhysiCell; the fork is its `accelerated` branch and brings only
+speed. Every measured number in the bodies is untouched.
 
 ## What is stale in them, and what to do about it
 
