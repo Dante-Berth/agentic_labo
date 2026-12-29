@@ -87,12 +87,12 @@ A law contradicting a logged result is a bug in the law.
 
 `domain/` and `summaries/` are **pure**: no I/O, no subprocess, no environment read. That is what
 lets the whole suite run with no PhysiCell, no C++ toolchain and no GPU. Everything that touches
-the world will sit in `backend/` (subprocesses), `results/` (output readers) and `config.py`
-(environment). **Those three do not exist yet: today the repository cannot run a simulation, and
-nothing under `agentic_labo/` calls `subprocess` or reads an environment variable.** Writing them
-is the next task, ahead of any further protocol text. The dependency will run one way: `backend/`
-may import `domain/`; `domain/` may import nothing of ours. Authoring operations return a new
-model and never mutate their argument, so a rejected edit cannot leave a session corrupt.
+the world sits in `backend/` (one run: build its directory, execute the engine in it, gate the
+result), `config.py` (the only reader of the environment) and `results/` (output readers,
+**planned, not written**). So the repository can execute a run and refuse a void one, and it still
+cannot read what a finished run produced. The dependency runs one way: `backend/` may import
+`domain/`; `domain/` may import nothing of ours. Authoring operations return a new model and never
+mutate their argument, so a rejected edit cannot leave a session corrupt.
 
 ## Standing rules
 

@@ -2,17 +2,22 @@
 
 One paragraph, then the detail. **`domain/` and `summaries/` are pure**: they take data structures
 and return data structures, they read no file, start no process and consult no clock. **`backend/`,
-`results/` and `config.py` will touch the world**: they write directories, launch PhysiCell, parse
-its output and read the environment. A test of the pure half needs no PhysiCell, no C++ toolchain
-and no GPU, which is why the whole suite runs on a laptop in seconds and why it is run before every
+`results/` and `config.py` touch the world**: they write directories, launch PhysiCell, parse its
+output and read the environment. A test of the pure half needs no PhysiCell, no C++ toolchain and
+no GPU, which is why the whole suite runs on a laptop in seconds and why it is run before every
 commit.
 
-**State, measured today: the pure half is all there is.** Nothing under `agentic_labo/` calls
-`subprocess`, reads an environment variable or launches anything, so this repository cannot yet run
-a simulation. Every row marked *planned* below is a plan, and the tool surface further down is a
-target, not an interface. Read this paragraph before believing a passing test suite means a working
-laboratory: the tests cover geometry and arithmetic, which is exactly the half that cannot fail at
-2 a.m. on a cluster.
+**State: one run, gated. No reading of what it produced.** `config.py` resolves the engine, its
+branch and its commit; `backend/run.py` builds a run directory, executes the engine inside it and
+applies gate A; `backend/gates.py` holds gate A. Gates B and C are not written, `results/` is not
+written, and no MCP server exists. So a run can be launched and a void run refused, and nothing
+here yet turns a finished run into a number. Every row marked *planned* below is a plan, and the
+tool surface further down is a target, not an interface.
+
+The tests of the impure half run against a stand-in that mirrors `parse_csv_rules_v3` rather than
+against PhysiCell, so they too need no toolchain. What they cannot cover is the engine's own
+behaviour: gate A is tested against what the engine's source *says* it prints at 1.14.2, which is
+one version's worth of fidelity and must be re-read when the engine moves.
 
 ## The five layers
 
@@ -46,12 +51,12 @@ and are absent from a clone: git stores no empty directory, and
 |---|---|---|---|
 | `agentic_labo/domain/` | yes | `paired.py`, `layout.py` | the model as data: parameter sets, bounds, the layout geometry, the rules table, the paired reading. No I/O. |
 | `agentic_labo/summaries/` | yes | `spatial.py` | PhysiCell output → numbers. Contact fraction, radius of gyration, anisotropy, nearest distances. One function per summary, each with the units in its docstring. |
-| `agentic_labo/tests/` | — | 132 tests | names state the invariant, not the function under test. |
+| `agentic_labo/tests/` | — | 191 tests | names state the invariant, not the function under test. |
 | `agentic_labo/explore/` | yes | planned | the search itself: CMA-ES, the acquisition function, the ABC-SMC kernel. Takes an objective as an argument, never builds one. |
 | `agentic_labo/calib/` | no | planned | the calibration studies: a method, a budget, a model, a data set. One folder per study. |
-| `agentic_labo/backend/` | no | planned | build, run, batch, `taskset` placement, retry, `retries.log`, `cost.csv`. |
+| `agentic_labo/backend/` | no | `gates.py`, `run.py` | one run and its gates. Batch, `taskset` placement, retry, `retries.log` and `cost.csv` are planned. |
 | `agentic_labo/results/` | no | planned | reads a run directory, caches, writes tables and figures. |
-| `agentic_labo/config.py` | no | planned | the only reader of `PHYSICELL_ROOT`, `PHYSIGYM_ROOT` and the rest. Nothing else reads the environment. |
+| `agentic_labo/config.py` | no | written | the only reader of `PHYSICELL_ROOT` and `PHYSIGYM_ROOT`. Resolves the branch and commit of the engine, and raises instead of guessing a path. |
 
 Why the rule is written as a boundary rather than a preference: the moment a summary function
 reads a file path, the only way to test it is to have PhysiCell installed, and the suite stops
@@ -64,7 +69,7 @@ does.
 and it is deliberately the *last* thing to write, because a tool surface over a layer that cannot
 run is eleven names and no behaviour. The order is: `config.py`, then `backend/run.py` with gate A,
 then the run-directory contract, then a `results/` reader — and only then the first tool, which
-wraps something already proven from a shell.
+wraps something already proven from a shell. The first three are done; `results/` is next.
 
 One prefix, `physicell_`, one verb per tool, and each tool does one thing that a human could have
 done by hand.
