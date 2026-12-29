@@ -7,13 +7,13 @@ output and read the environment. A test of the pure half needs no PhysiCell, no 
 no GPU, which is why the whole suite runs on a laptop in seconds and why it is run before every
 commit.
 
-**State: one run, gated by all three gates, and its microenvironment readable.** `config.py`
+**State: one run, gated by all three gates, and both its outputs readable.** `config.py`
 resolves the engine, its branch and its commit; `backend/run.py` builds a run directory and
 executes the engine inside it; `backend/gates.py` holds gates A, B and C; `results/` reads the
-microenvironment matrix. Each gate has been shown refusing against the real binary before it was
-shown passing. No batch runner, no summary of a cell output and no MCP server exists, so one run
-can be launched, read for a substrate field and refused — and nothing here yet turns a *set* of
-runs into a number. Every row marked *planned* below is a plan, and the tool surface further down
+microenvironment matrix and the cell output. Each gate has been shown refusing against the real
+binary before it was shown passing. No batch runner, no summary and no MCP server exists, so one
+run can be launched, read and refused — and nothing here yet turns a *set* of runs into a
+number. Every row marked *planned* below is a plan, and the tool surface further down
 is a target, not an interface.
 
 The tests of the impure half run against a stand-in that mirrors `parse_csv_rules_v3` rather than
@@ -53,11 +53,11 @@ and are absent from a clone: git stores no empty directory, and
 |---|---|---|---|
 | `agentic_labo/domain/` | yes | `paired.py`, `layout.py` | the model as data: parameter sets, bounds, the layout geometry, the rules table, the paired reading. No I/O. |
 | `agentic_labo/summaries/` | yes | `spatial.py` | PhysiCell output → numbers. Contact fraction, radius of gyration, anisotropy, nearest distances. One function per summary, each with the units in its docstring. |
-| `agentic_labo/tests/` | — | 224 tests + 5 integration | names state the invariant, not the function under test. The integration tests are deselected unless `PHYSICELL_ROOT` points at a build. |
+| `agentic_labo/tests/` | — | 247 tests + 6 integration | names state the invariant, not the function under test. The integration tests are deselected unless `PHYSICELL_ROOT` points at a build. |
 | `agentic_labo/explore/` | yes | planned | the search itself: CMA-ES, the acquisition function, the ABC-SMC kernel. Takes an objective as an argument, never builds one. |
 | `agentic_labo/calib/` | no | planned | the calibration studies: a method, a budget, a model, a data set. One folder per study. |
 | `agentic_labo/backend/` | no | `gates.py`, `run.py` | one run and its three gates. Batch, `taskset` placement, retry, `retries.log` and `cost.csv` are planned. |
-| `agentic_labo/results/` | no | `microenvironment.py` | reads a run's output. The cell reader, the cache and the tables are planned. A reader returns data, never a verdict. |
+| `agentic_labo/results/` | no | `microenvironment.py`, `cells.py` | reads a run's output. The cache and the tables are planned. A reader returns data, never a verdict. |
 | `agentic_labo/config.py` | no | written | the only reader of `PHYSICELL_ROOT` and `PHYSIGYM_ROOT`. Resolves the branch and commit of the engine, and raises instead of guessing a path. |
 
 Why the rule is written as a boundary rather than a preference: the moment a summary function
@@ -71,8 +71,8 @@ does.
 and it is deliberately the *last* thing to write, because a tool surface over a layer that cannot
 run is eleven names and no behaviour. The order is: `config.py`, then `backend/run.py` with gate A,
 then the run-directory contract, then a `results/` reader — and only then the first tool, which
-wraps something already proven from a shell. All four are done for the microenvironment; the cell
-output and the batch runner come before any tool.
+wraps something already proven from a shell. All four are done, for the microenvironment and for the cell
+output; the batch runner comes before any tool.
 
 One prefix, `physicell_`, one verb per tool, and each tool does one thing that a human could have
 done by hand.

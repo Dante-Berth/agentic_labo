@@ -36,7 +36,8 @@ Done: `config.py` (the only reader of the environment, records branch and commit
 `backend/run.py` (one working directory per run, the ruleset `<folder>` rewritten to `./config`,
 the engine executed with that directory as cwd, the thread count written into the XML because that
 is the one the engine obeys, `run.json` written for a void run as well as a passing one),
-`backend/gates.py` (gates A, B and C) and `results/microenvironment.py` (the substrate field).
+`backend/gates.py` (gates A, B and C), `results/microenvironment.py` (the substrate field) and
+`results/cells.py` (the cell frames, labels read from each frame's own XML).
 Each gate was shown refusing against the real binary before it was shown to pass: the wrong
 working directory exits **0**, adds **0 of 6** rules and writes four complete episodes
 ([log L156](RESEARCH_LOG.md#L156)); one thread against two at one seed gives **114 of 220**
@@ -44,7 +45,7 @@ differing files; `drug_1` sits at zero in all 3969 voxels of a run with no injec
 ([log L205](RESEARCH_LOG.md#L205)).
 
 Still open in this step: `taskset` per core, batch, retry with a fresh seed, `retries.log`,
-`cost.csv`, and a reader for the cell output (`*_cells.mat`), which every spatial summary needs.
+`cost.csv`.
 Expose as MCP tools `physicell_build`,
 `physicell_smoke_run`, `physicell_batch`, `physicell_summarize` — last, not first.
 
