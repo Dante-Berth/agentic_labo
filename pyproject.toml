@@ -17,6 +17,14 @@ dependencies = [
 model = ["physicell-settings>=0.7.0"]          # GPLv3 — see docs/UPSTREAM.md before shipping
 calib = ["cma>=3.3", "botorch>=0.11", "uq-physicell>=1.2.12"]
 report = ["matplotlib>=3.7"]
+
+# The test tools are a PEP 735 dependency group, NOT an extra. `uv sync` installs groups by
+# default and does NOT install extras, so putting pytest in `[project.optional-dependencies]`
+# made `uv sync && uv run pytest` silently fall through to whatever pytest was on PATH — on this
+# laptop, Python 3.10 and pytest 8.3.4, below the declared floor. Measured 2026-12-29 by a beta
+# test: `uv run python -c "import pytest"` raised ModuleNotFoundError while `uv run pytest`
+# reported 21 passed. Do not move these back under `[project.optional-dependencies]`.
+[dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [build-system]
