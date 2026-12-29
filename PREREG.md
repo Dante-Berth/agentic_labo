@@ -75,6 +75,12 @@ fixed, so every run reports 228 tumor cells there and it carries no information.
   sd 1.0 µm) at each of the four times, compared through
   [`summaries/discrepancy.py`](agentic_labo/summaries/discrepancy.py).
 - **Budget** = 40 engine calls per replicate per method, declared here and recorded in `cost.csv`.
+- **Common random numbers**: the truth and every evaluation run at the same simulation seed (5),
+  so the objective is a deterministic function of θ and the only stochastic part of a replicate is
+  its measurement-noise draw. A seed that changed with the evaluation would add simulation noise to
+  the objective, which is a harder problem and a different registration. *(Added 2026-12-29, after
+  R1 was first written and before the truth was run: the first version of R1 left the simulation
+  seed unstated, which is a specification missing, not a reading changed.)*
 
 Both truth values differ from the stock file (3e-4 and 0.4), so "the stock configuration" is not
 the answer.
