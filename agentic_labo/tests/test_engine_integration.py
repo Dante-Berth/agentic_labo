@@ -55,7 +55,13 @@ from agentic_labo.config import (
     engine,
 )
 from agentic_labo.results import (
+    AmbiguousLabelError,
+    cell_frames,
+    cell_labels,
+    cell_type_names,
+    frame_xml_for,
     microenvironment_frames,
+    read_cells,
     read_microenvironment,
     substrate_names,
 )
@@ -286,3 +292,44 @@ def test_gate_c_refuses_a_run_with_no_injection_and_passes_once_the_drug_is_ther
     report = check_dose_arrived(dosed, substrate="drug_1")
     assert report.reached == frame.voxels, "D = 0 and a uniform initial condition stays uniform"
     assert 0.0 < report.peak < 0.4, "the drug decays at 5e-2, so the last frame is below the start"
+
+
+def test_the_cell_reader_against_a_real_frame(tmp_path):
+    """Labels come from the frame's own XML, and the count has to agree with the matrix.
+
+    Measured on this configuration: 76 labels summing to 133 rows, contiguous from 0, and
+    `elapsed_time_in_phase` twice (index 8, the cycle phase; index 25, the death model). In the
+    frame read here the two columns held equal values, so a silent wrong pick would have been
+    invisible in the numbers. That is why `of()` refuses the name instead of taking the first.
+    """
+    found = built_engine()
+    settings_xml, rules, cells_csv = stock_config(found.root, tmp_path / "inputs")
+
+    run = run_once(
+        found,
+        directory=tmp_path / "cells_run",
+        settings_xml=settings_xml,
+        rules_csv=rules,
+        extra_config=(cells_csv,),
+        timeout=1800,
+    )
+
+    frames = cell_frames(run.path / "output")
+    assert len(frames) > 1, "a spatial summary needs more than one frame"
+
+    types = cell_type_names(settings_xml.read_text())
+    assert set(types.values()) == {"tumor", "t_cell", "macrophage"}
+
+    labels = cell_labels(frame_xml_for(frames[-1]).read_text())
+    assert sum(label.size for label in labels) == 133
+    assert len(labels) == 76
+
+    frame = read_cells(frames[-1], types=types)
+    assert frame.matrix.shape == (133, frame.cells)
+    assert sum(frame.count_by_type().values()) == frame.cells
+    assert frame.position.shape == (3, frame.cells)
+
+    with pytest.raises(AmbiguousLabelError) as refused:
+        frame.of("elapsed_time_in_phase")
+    assert "8" in str(refused.value) and "25" in str(refused.value)
+    assert frame.of("elapsed_time_in_phase", occurrence=0).shape == (frame.cells,)
