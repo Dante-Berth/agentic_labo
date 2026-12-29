@@ -34,6 +34,9 @@ from agentic_labo.tests.test_gates import RULES_CSV
 
 SETTINGS_XML = """\
 <PhysiCell_settings version="devel-version">
+    <parallel>
+        <omp_num_threads>1</omp_num_threads>
+    </parallel>
     <save>
         <folder>output/</folder>
     </save>
@@ -388,6 +391,12 @@ def test_zero_threads_is_refused(tmp_path, inputs, stand_in):
 
 
 def test_the_thread_count_reaches_the_engine(tmp_path, inputs, stand_in):
+    """Both routes, and the XML is the one that acts.
+
+    `main.cpp:91` calls `omp_set_num_threads(PhysiCell_settings.omp_num_threads)` after loading the
+    settings, so the environment variable alone leaves the engine on whatever the XML says while
+    the run record claims the number that was asked for.
+    """
     xml, csv = inputs
     run_once(
         fake_engine(tmp_path),
@@ -398,6 +407,25 @@ def test_the_thread_count_reaches_the_engine(tmp_path, inputs, stand_in):
         binary=stand_in,
     )
     assert "OMP_NUM_THREADS=4" in (tmp_path / "run0" / "stdout.log").read_text()
+    written = (tmp_path / "run0" / "config" / xml.name).read_text()
+    assert "<omp_num_threads>4</omp_num_threads>" in written
+    assert xml.read_text().count("<omp_num_threads>1<") == 1, "the source XML must not be edited"
+
+
+def test_a_settings_xml_with_no_thread_element_is_refused(tmp_path, inputs, stand_in):
+    """Rather than let the engine pick its own default under a record that claims otherwise."""
+    xml, csv = inputs
+    xml.write_text(xml.read_text().replace("<omp_num_threads>1</omp_num_threads>", ""))
+
+    with pytest.raises(RunDirectoryError, match="no <omp_num_threads>"):
+        run_once(
+            fake_engine(tmp_path),
+            directory=tmp_path / "run0",
+            settings_xml=xml,
+            rules_csv=csv,
+            threads=4,
+            binary=stand_in,
+        )
 
 
 def test_a_run_that_did_not_finish_is_not_a_short_run(tmp_path, inputs, stand_in, monkeypatch):

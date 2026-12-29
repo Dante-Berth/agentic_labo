@@ -211,6 +211,37 @@ def _point_initial_conditions_at_local_config(xml_path: Path, config: Path) -> N
         _rewrite_folder_in(xml_path, "initial_conditions")
 
 
+def _set_thread_count(xml_path: Path, threads: int) -> None:
+    """Write the thread count into the XML, because that is the one the engine obeys.
+
+    `OMP_NUM_THREADS` is set as well, for any library that reads it, but the engine overrides it:
+    `main.cpp:91` and `:123` call `omp_set_num_threads(PhysiCell_settings.omp_num_threads)` after
+    loading the settings, once at startup and again at every episode reset. A run asked for at
+    `threads=8` with `<omp_num_threads>1</omp_num_threads>` in the XML therefore ran on one thread
+    and reported eight in its record — which is how an unrepeatable result gets a thread count that
+    exonerates it. `threads` is part of the record, so it has to be the number that acted.
+    """
+    text = xml_path.read_text()
+    replaced, count = re.subn(
+        r"(<omp_num_threads>)[^<]*(</omp_num_threads>)",
+        rf"\g<1>{threads}\g<2>",
+        text,
+    )
+    if count == 0:
+        raise RunDirectoryError(
+            f"{xml_path} declares no <omp_num_threads>, so the thread count cannot be set and the "
+            "engine would use its own default while the run record claims "
+            f"{threads}. Add the element to the settings XML."
+        )
+    if count > 1:
+        raise RunDirectoryError(
+            f"{xml_path} declares <omp_num_threads> {count} times; which one the engine reads is "
+            "not something to guess at"
+        )
+    if replaced != text:
+        xml_path.write_text(replaced)
+
+
 def run_once(
     engine: Engine,
     *,
@@ -247,6 +278,7 @@ def run_once(
         extra_config=extra_config,
         overwrite=overwrite,
     )
+    _set_thread_count(target_xml, threads)
     relative_xml = target_xml.relative_to(directory)
     argv = (str(executable.resolve()), str(relative_xml))
 
