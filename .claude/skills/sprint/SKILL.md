@@ -14,7 +14,8 @@ written into [NEXT.md](../../../NEXT.md) as one.
 ## The rule that makes it work
 
 **The main session is the only writer of `LAWS.md`, `CLOSED.md`, `VERDICTS.md`, `RESEARCH_LOG.md`,
-`PREREG.md` and `NEXT.md`.** Subagents never touch them.
+`PREREG.md` and `NEXT.md`, and of any shared index such as `reports/README.md`.** Subagents never
+touch them, and the main session is the only one that commits.
 
 Why: those six files are the shared state, and a subagent writing to them cannot see what another
 subagent wrote a second earlier. Concurrent appends to an append-only log either conflict or

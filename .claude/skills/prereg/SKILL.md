@@ -26,7 +26,9 @@ redesigned. A study that would *test* a law is welcome and says so.
 
 ## Step 1 — Write the registration
 
-Append to [PREREG.md](../../../PREREG.md). Append-only, like the log.
+Append to [PREREG.md](../../../PREREG.md). Append-only, like the log. **Only the main session
+appends** ([CLAUDE.md](../../../CLAUDE.md)); a subagent asked to register a study returns the
+block below as text in its report and appends nothing.
 
 ```markdown
 ## R<n> — <title>            (registered <date>, status: open)
@@ -86,8 +88,9 @@ that.
 
 ## Step 4 — Close the loop
 
-Write the outcome into [RESEARCH_LOG.md](../../../RESEARCH_LOG.md) with the `/logentry` skill, and flip
-`status` here to `closed`. Confirmed, killed and inconclusive are all closures.
+The main session writes the outcome into [RESEARCH_LOG.md](../../../RESEARCH_LOG.md) with the
+`/logentry` skill and flips `status` here to `closed`. Confirmed, killed and inconclusive are all
+closures.
 
 A registration left open with its run finished is a loose end, and the session protocol in
 [CLAUDE.md](../../../CLAUDE.md) treats it as one. An open registration whose run never started is

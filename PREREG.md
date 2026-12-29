@@ -36,5 +36,5 @@ lists it as one.
 ---
 
 *No registration yet. The first one is R1, the synthetic-twin protocol of*
-*[NEXT.md](NEXT.md) step 5: it must be registered before the truth model is run even once,*
+*[NEXT.md](NEXT.md) step 4: it must be registered before the truth model is run even once,*
 *because knowing the truth's behaviour contaminates the choice of summary.*

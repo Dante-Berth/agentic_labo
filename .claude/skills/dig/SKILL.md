@@ -64,10 +64,14 @@ A lead that died is reported, with what killed it and what it cost. This is not 
 unrecorded dry hole gets dug again, usually by the same person, and the second dig costs the same
 as the first.
 
-Write it as a line in [VERDICTS.md](../../../VERDICTS.md) and an entry in
+It becomes a line in [VERDICTS.md](../../../VERDICTS.md) and an entry in
 [RESEARCH_LOG.md](../../../RESEARCH_LOG.md) if anything was measured. When the lead was killed by
 arithmetic or by a file read, the entry is three lines, and those three lines are the most
 cost-effective text in the repository.
+
+**Who writes it:** the main session, which is the only writer of the registers
+([CLAUDE.md](../../../CLAUDE.md)). A subagent digging a lead returns the verdict line and the log
+entry as text in its report, written out ready to paste, and touches neither file.
 
 ## Output format
 
