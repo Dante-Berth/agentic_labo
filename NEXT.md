@@ -1,0 +1,129 @@
+# Next
+
+The plans in force, and only those. A step that is done leaves this file and its detail goes to
+[RESEARCH_LOG.md](RESEARCH_LOG.md). An abandoned plan goes to [CLOSED.md](CLOSED.md) with its
+reason. This file stays about one screen.
+
+Created 2026-12-29, from `idea_research/8_agentic_calibration_lab.md` in the PhD repository.
+
+---
+
+## Phase 1 — the laboratory, calibration first, decision second
+
+### Step 0 — Read what exists · **open**
+
+Read `marcorusc/mcp-biomodelling-servers` (not read; only the parent repository's README,
+CHANGELOG and ROADMAP were) and `heberlr/UQ_PhysiCell` (not read). Decide whether to reuse the
+upstream specialists or keep the PhD's own agents and add servers only. Default: keep ours,
+because they already target the vroom fork.
+
+**Gate:** [docs/UPSTREAM.md](docs/UPSTREAM.md) names, for each layer, the tool that owns it and
+the reason we add anything at all.
+
+### Step 1 — Feasibility on the laptop · **open, blocks everything**
+
+Install `physicell-settings` (0.7.0) and the upstream agentic system (`setup.py`,
+`check_isolation.py`), run its worked example when one exists, and test whether a configuration
+written by `physicell_config.save_xml` runs on the vroom fork. Pin the versions (agentic system
+1.2.1 with servers 2.6.0; `physicell-settings` targets PhysiCell 1.14.2, vroom descends from it).
+
+**Gate:** a generated XML plus rules CSV runs on vroom, or the adapter needed is small and named.
+If neither, the engine coupling is reconsidered ([CLOSED #4](CLOSED.md) re-open condition).
+
+### Step 2 — Execution layer · **partly written, in the wrong place**
+
+Generalize the PhD's batch launcher: `taskset` per core, one working directory per run, retry
+with a fresh seed, `retries.log`, `cost.csv`. Then the three gates of
+[docs/PROTOCOL.md](docs/PROTOCOL.md): rules loaded, bit-identical repeat, dose added or set.
+Expose as MCP tools `physicell_build`, `physicell_smoke_run`, `physicell_batch`,
+`physicell_summarize`.
+
+The pattern already exists and is not generic: `PhysiCell_cold/exploration/immune_gym/gates.py`
+runs four policies × six layouts × two seeds (n = 12) over six pinned cores and prints paired
+differences with se and t; `dt_stat.py` does the same for `dt_diffusion`. Both hard-code the
+interpreter path, the core list and the model. This step extracts that skeleton, it does not
+invent it.
+
+**Gate:** each of the three gates fails on a deliberately broken input, in a test whose name
+states the invariant. A gate that has never failed has never been tested.
+
+### Step 3 — Calibration layer · **to write, this is the contribution**
+
+Spatial summaries from PhysiCell output (volume, immune density by zone, neighbourhood index, M2
+distance), then three methods at an equal simulation budget: CMA-ES, Bayesian optimisation
+(BoTorch), ABC-SMC (UQ-PhysiCell). The first two return a point; the third returns a posterior.
+
+**Gate before any RL:** a held-out score, and posterior contraction against the prior. A parameter
+the data do not constrain is named, not fixed silently ([LAW L4](LAWS.md)).
+
+### Step 4 — Synthetic twin · **to write, buys L4**
+
+A known truth model produces noisy pseudo-biopsies at t0, t7, t14, including variants where the
+calibrated model is misspecified (one rule missing). Measure whether each method recovers the
+parameters, and how far off it is.
+
+**Gate:** registered before the data exist, per [PREREG.md](PREREG.md). The budget is measured
+first on a small model, because ABC-SMC is the expensive one and its cost is **not yet measured**.
+
+### Step 5 — Calibration for the decision · **to write, the result**
+
+Train the policy in three conditions: no calibration, the calibrated point, and parameters drawn
+from the posterior at each episode. Evaluate every policy on the truth with the same seeds.
+
+- Main reading: mean return ± sd on the truth, five seeds minimum.
+- Second reading: is the ranking of policies kept — does the aimed policy still beat the uniform
+  one on the calibrated model as it does on the truth?
+
+**Gate:** the criterion is committed before the runs. The drug penalty and the reward formula do
+not move ([LAW L6](LAWS.md)).
+
+### Step 6 — Evaluate the agentic layer · **to write, nobody upstream has done it**
+
+The LLM runs steps 2 to 5 from a prompt; compare its choices — method, budget, gate — against the
+ones made by hand. Three measurements, all from logs and never estimated: wall time, human
+decisions per experiment, and controls that the reviewer agent found and the unreviewed run
+missed.
+
+**Gate:** an ablation. Run three or four tasks with and without the reviewer and the hooks, and
+count the conclusions that change after review. Without this the write-up is a report on the use
+of an assistant.
+
+---
+
+## Phase 2 — a learned agent model, with PhysiCell as oracle · **deferred**
+
+Open as a question, not as a method: with enough data, can a learned model replace PhysiCell for
+control? Generate trajectories under varied dosing **with the actions recorded** — without them
+no causal effect is learnable, and real data rarely carry them. Train the learned dynamics, train
+a policy inside it, then evaluate that policy in PhysiCell and plot the return against the number
+of training trajectories.
+
+Known risks: the policy exploits the learned model's errors; the data must come from varied
+policies, not only random ones.
+
+This contradicts the PhD decision of 2026-12-08 (ABM only, no surrogate), which stays in force
+there. Keep the two settings separate; never import a conclusion from one into the other.
+[LAWS.md, "Not laws"](LAWS.md).
+
+---
+
+## Owner's decisions pending
+
+| Decision | Why it is the owner's |
+|---|---|
+| Does this belong in the thesis, or is it a separate paper? | The directors (Rachelson, Pancaldi, François-Lavet) have not been asked. The manuscript comes first. |
+| Contact upstream? | Outward-facing. The proposal would be an issue describing the executor and calibration modules, then small pull requests. Not done. |
+| Real biopsies or synthetic twin first? | Fixes the order of the steps. The recommendation is the synthetic twin, because it depends on no external data access. |
+| Licence of anything linked to upstream code | `physicell-settings` and the agentic system are both GPL-3.0; this repository's `LICENSE` is the Unlicense. Reading a generated XML is not linking; `import physicell_config` is. The plan imports it, so this has to be settled before the first release. |
+
+---
+
+## Open from day one, not part of a step
+
+Two claims this repository depends on and has not measured. Both are blocked by
+[LAW L1](LAWS.md) until a check passes, so neither may be quoted as a speedup.
+
+| Claim | State | What would settle it |
+|---|---|---|
+| The cold model's `dt_diffusion = 0.1` | a working value, never confirmed | `immune_gym/dt_stat.py 0.01 0.05 0.1`, 12 pairs, run to a conclusion. On the thesis model 0.05 held at 160 paired seeds — a different model, so it does not carry. |
+| Which accelerations `cold-model` (`d546d2d5`) inherited from vroom `main` (`516fb300`) | untested | `git diff 516fb300 d546d2d5 -- BioFVM/ core/` and a paired steps/s measurement of the two trees on the same model. |
