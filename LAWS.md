@@ -44,17 +44,28 @@ found. Memory note `cell-rules-load-silently-empty`.
 
 ---
 
-## L3 — Five seeds, mean ± sd, or it is not a result
+## L3 — Replicates, mean ± sd, or it is not a result
 
-An agent-based model is stochastic in cell positions, division and death. One seed is an
-anecdote. Report n, the unit, and ±1 standard deviation over seeds; every curve carries an sd
-band.
+A stochastic model answers differently every run: cell positions, division, death, and any
+sampling in whatever drives it. One run is an anecdote, and two cannot separate an effect from
+the spread. Every reported quantity carries **n**, its **unit** and **±1 standard deviation**
+over the replicate unit, in every medium — plot, table, report, log entry, tool output. Every
+curve carries a ±1 sd band.
 
-**Evidence (imported).** The PhD settled on five seeds everywhere after two six-seed studies were
-re-analysed at five with no change of conclusion. Memory note `five-seeds-everywhere`; skill
-`/wandb-plots`.
+**State the replicate unit**, because it is not always the seed: it may be the seed, the initial
+condition, the fitted parameter set or the trained policy. Replicates differ in that unit and in
+nothing else. n counts **independent units**, never frames, cells or steps inside one run — those
+are correlated and inflate n for free.
 
-**Forbids.** A gate declared passed from one run. A mean with no sd. A curve with no band.
+**Five is the floor, not the target.** The number comes from the spread actually measured: a
+small effect against a wide spread needs more, and a bit-identical check needs one.
+
+**Evidence.** Two six-replicate studies re-analysed at five reached the same conclusions, so five
+is where a conclusion stopped moving on models of this size; below five the sd is itself unstable.
+
+**Forbids.** A gate declared passed from one run. A mean with no sd and no n. A curve with no
+band. n inflated by counting cells, frames or steps as replicates. Replicates that differ in more
+than the one stated unit.
 
 ---
 
