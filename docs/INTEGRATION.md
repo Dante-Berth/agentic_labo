@@ -12,9 +12,14 @@ uv run pytest -m integration       # needs everything below
 ## What has to exist
 
 ```sh
-export PHYSICELL_ROOT=~/Documents/Git/PhysiCell_vroom_vroom
+export PHYSICELL_ROOT=~/Documents/Git/PhysiCell   # branch: upstream | accelerated | <model>-model
 export PHYSIGYM_ROOT=~/Documents/Git/PhysiGym
 ```
+
+`PHYSICELL_ROOT` points at **PhysiCell** — the engine, upstream 1.14.2. The accelerated branch
+(the vroom fork) is a checkout of the same repository and brings only speed; it is a choice of
+branch, not a second variable. Never point this at a separate `PhysiCell_vroom_vroom` tree: two
+trees is how a measurement ends up comparing two models instead of two solvers.
 
 `agentic_labo/config.py` is the only module that reads these. When one is unset, an integration
 test is skipped with a message naming the variable — it does not fail, and it does not quietly

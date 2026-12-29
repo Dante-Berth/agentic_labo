@@ -32,16 +32,20 @@ is the whole scientific claim, and it is only visible because they are separate.
 
 ## Module map
 
-| Path | Pure? | What lives there |
-|---|---|---|
-| `agentic_labo/domain/` | yes | the model as data: parameter sets, bounds, the layout generator, the rules table. No I/O. |
-| `agentic_labo/summaries/` | yes | PhysiCell output → numbers. Volume, immune density by zone, neighbourhood index, M2 distance. One function per summary, each with the units in its docstring. |
-| `agentic_labo/explore/` | yes | the search itself: CMA-ES, the acquisition function, the ABC-SMC kernel. Takes an objective as an argument, never builds one. |
-| `agentic_labo/calib/` | no | the calibration studies: a method, a budget, a model, a data set. One folder per study. |
-| `agentic_labo/backend/` | no | build, run, batch, `taskset` placement, retry, `retries.log`, `cost.csv`. |
-| `agentic_labo/results/` | no | reads a run directory, caches, writes tables and figures. |
-| `agentic_labo/config.py` | no | the only reader of `PHYSICELL_ROOT`, `PHYSIGYM_ROOT` and the rest. Nothing else reads the environment. |
-| `agentic_labo/tests/` | — | names state the invariant, not the function under test. |
+A directory appears here when its first module does. The ones marked *planned* do not exist yet
+and are absent from a clone: git stores no empty directory, and
+`agentic_labo/tests/test_repository.py` fails if one is left behind.
+
+| Path | Pure? | State | What lives there |
+|---|---|---|---|
+| `agentic_labo/domain/` | yes | `paired.py`, `layout.py` | the model as data: parameter sets, bounds, the layout geometry, the rules table, the paired reading. No I/O. |
+| `agentic_labo/summaries/` | yes | `spatial.py` | PhysiCell output → numbers. Contact fraction, radius of gyration, anisotropy, nearest distances. One function per summary, each with the units in its docstring. |
+| `agentic_labo/tests/` | — | 132 tests | names state the invariant, not the function under test. |
+| `agentic_labo/explore/` | yes | planned | the search itself: CMA-ES, the acquisition function, the ABC-SMC kernel. Takes an objective as an argument, never builds one. |
+| `agentic_labo/calib/` | no | planned | the calibration studies: a method, a budget, a model, a data set. One folder per study. |
+| `agentic_labo/backend/` | no | planned | build, run, batch, `taskset` placement, retry, `retries.log`, `cost.csv`. |
+| `agentic_labo/results/` | no | planned | reads a run directory, caches, writes tables and figures. |
+| `agentic_labo/config.py` | no | planned | the only reader of `PHYSICELL_ROOT`, `PHYSIGYM_ROOT` and the rest. Nothing else reads the environment. |
 
 Why the rule is written as a boundary rather than a preference: the moment a summary function
 reads a file path, the only way to test it is to have PhysiCell installed, and the suite stops

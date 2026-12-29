@@ -4,9 +4,15 @@ A laboratory that drives PhysiCell end to end: build, accelerate, run, calibrate
 review, log, report. Read [README.md](README.md) for what it is. This file is about working in
 the repository.
 
-The thesis that justifies it: **calibrate for the decision.** A calibration that fits the data
-is not the same as a calibration that keeps the ranking of policies. Everything built here must
-end up measuring that difference, or it is engineering with no result attached.
+**The engine is PhysiCell**, upstream 1.14.2. The fork called *PhysiCell vroom vroom* is the
+`accelerated` branch of that same engine: it brings only speed (4.0x, measured) and changes no
+result. Say "PhysiCell" for the tool and "the accelerated branch" for the fast one; never
+present the fork as a second engine, a different model, or a contribution.
+
+The laboratory is general — any PhysiCell model, any question. The study it is first being used
+for, **calibrate for the decision**, is one case among several: a calibration that fits the data
+is not the same as a calibration that keeps the ranking of policies. Build the instrument so that
+it serves any model; do not wire that study's assumptions into it.
 
 ## Reading order
 
