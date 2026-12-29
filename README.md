@@ -1,66 +1,82 @@
 # agentic_labo
 
-A simulation laboratory for agent-based tumor models, where a human conducts and LLM agents
-execute. It drives **PhysiCell** end to end — build a model, accelerate it, run batches,
-calibrate it against data, train a reinforcement-learning policy on it, review, log, report —
-and it makes the research protocol checkable by the repository rather than by memory.
+An automated laboratory around **PhysiCell**, an agent-based simulator coupled to a
+reaction-diffusion solver. A human decides what to ask; LLM agents build the model, run it,
+calibrate it, train a policy on it, and write the result down. The protocol is enforced by the
+repository — tests, gates and append-only records — not by memory.
 
-The laboratory is general: it is not built around one model or one question. Any PhysiCell model
-can be built, accelerated, run over seeds, summarized and compared here. The first study it is
-being used for is one case among several — *calibrate for the decision, not only for the fit*:
-a posterior of calibration, used as the training distribution of the RL agent, should give a
-policy that holds on the true system better than a policy trained at one calibrated point. That
-study is registered in [PREREG.md](PREREG.md), and its prior art — the mechanism is **not** novel
-outside biology — in [docs/PRIOR_ART.md](docs/PRIOR_ART.md). Nothing in the instrument depends on
-it.
+**Licence.** The repository is public domain (Unlicense, see [LICENSE](LICENSE)). The core depends
+on numpy and scipy only. The optional `model` extra installs `physicell-settings`, which is
+**GPLv3**: a distribution that bundles it is a GPLv3 distribution. That is why the model layer is
+an extra and not a dependency. PhysiCell itself is BSD-3. See
+[docs/UPSTREAM.md](docs/UPSTREAM.md).
+
+## The result: three ways a simulation lies, and the test for each
+
+A simulation that fails loudly costs an hour. These three return **exit code 0** and a full output
+directory, and were each caught here by a test against the real binary, not by reading the code.
+
+| Silent failure | What you see | The test |
+|---|---|---|
+| **The rules never loaded.** A wrong working directory loads 0 of 6 rules; the run completes and every treated cell behaves as untreated. | A plausible, wrong trajectory | **Gate A** counts the rules the engine *added* against the rules the XML *declared*, and refuses on a mismatch. File existence proves nothing. |
+| **The repeat is not a repeat.** A thread count, a reset or a pool restart changes the stochastic stream. | Two "identical" runs differ | **Gate B** re-runs the same seed and compares the output bit for bit. |
+| **The dose never arrived.** The action is recorded, the field is empty — the injection radius is below one voxel, or the substrate is wrong. | A treatment with no effect | **Gate C** measures the substrate field itself, never the commanded action. |
+
+A fourth one lives in the output format: a cell frame is a matrix whose rows are named by the
+frame's own XML, and **a label name is not a row number**. On the reference model, 76 labels span
+133 rows, every multi-component label shifts the ones after it (row 20 is `pressure`, `dead` is at
+26), and `elapsed_time_in_phase` occurs **twice**, at 8 and 25, with equal values — so reading the
+wrong one is invisible. The reader in `results/cells.py` refuses an ambiguous name instead of
+picking one, and refuses a gap or an overlap in the label offsets.
+
+Status: 247 unit tests, 6 integration tests against a built PhysiCell 1.14.2, green.
+
+## What is not done
+
+- **Calibration** — the point of the repository — is being written now. The first registered study
+  is a synthetic twin: a known truth, noisy pseudo-biopsies, and the question of whether the
+  recovered parameters beat drawing from the prior ([PREREG.md](PREREG.md) R1).
+- Batch execution over seeds, retries and a cost record are listed in [NEXT.md](NEXT.md).
+- The MCP server that exposes each layer as callable tools is designed, not written.
+- The decision layer (PhysiGym + SAC) is borrowed and works, but has not been driven from here.
 
 ## The engine is PhysiCell; the fork only makes it faster
 
 The base tool is **PhysiCell** (upstream 1.14.2). Everything here targets it.
 
 **PhysiCell vroom vroom** is a fork of that same engine that may be used instead. It brings
-**only speed** — measured **4.0x** on the reference model, see below — and nothing else: same model
-format, same rules, same substrates, same results. It is an optional accelerated branch of the
-engine, never a second engine, never a different model, and never part of a scientific claim. A
-result obtained on it is a result about PhysiCell, provided the two agree on the model at hand,
-which is [the check L1 requires](LAWS.md). Use it when a study is slow; ignore it otherwise.
+**only speed** — measured **4.0x** on the reference model — and nothing else: same model format,
+same rules, same substrates, same results. It is an optional accelerated branch, never a second
+engine and never part of a scientific claim. A result obtained on it is a result about PhysiCell,
+provided the two agree on the model at hand, which is [the check L1 requires](LAWS.md).
 
-One repository, several branches: `upstream` is pristine 1.14.2 and the only valid denominator
-for a speedup, `accelerated` holds the vroom solver, `<model>-model` branches carry one model
-series each. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
+One repository, several branches: `upstream` is pristine 1.14.2 and the only valid denominator for
+a speedup, `accelerated` holds the vroom solver, `<model>-model` branches carry one model series
+each. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 ## The five layers
 
 | Layer | What it does | State |
 |---|---|---|
 | **Model** | cell types, substrates, rules, layout; config generated by script, never by hand | `physicell-settings` upstream writes the XML and the rules; the layout (`cells.csv`) is ours |
-| **Speed** | optional: the accelerated branch of PhysiCell; `dt_diffusion` chosen by a field test, not by feel | borrowed, measured (see below) |
-| **Execution** | build, smoke run, batch over seeds, three gates that must pass before any batch | **to write** — nothing upstream runs PhysiCell |
-| **Calibration** | spatial summaries, then CMA-ES / Bayesian optimisation / ABC-SMC, then an identifiability gate | **to write** — the contribution |
+| **Speed** | optional: the accelerated branch; `dt_diffusion` chosen by a field test, not by feel | borrowed, measured |
+| **Execution** | build, smoke run, the three gates above, batch over seeds | run, gates and both output readers **work**; batch **to write** |
+| **Calibration** | spatial summaries, then CMA-ES / Bayesian optimisation / ABC-SMC at an equal budget, then an identifiability gate | **to write** — the contribution |
 | **Decision** | PhysiGym + SAC; the policy trains on the posterior, is evaluated on the truth | borrowed, works |
 
-An MCP server exposes each layer as tools an LLM can call. The model layer is not rewritten:
-`physicell-settings` 0.7.0 (import name `physicell_config`, GPLv3) already builds the
-configuration XML and the rules CSV, reads an XML back, and validates it. It stops at the
-layout — it does not generate `cells.csv` — and nothing upstream runs a simulation. Those two
-holes are where this repository starts. See [docs/UPSTREAM.md](docs/UPSTREAM.md).
+The model layer is not rewritten: `physicell-settings` 0.7.0 (import name `physicell_config`)
+already builds the configuration XML and the rules CSV, reads an XML back, and validates it. It
+stops at the layout — it does not generate `cells.csv` — and nothing upstream runs a simulation.
+Those two holes are where this repository starts.
 
-## What is measured, and where
+## The question it was built for
 
-Numbers measured in earlier work on models of the same family, each traceable to a run there.
-They are reference points, not results of this repository, and none of them transfers to a new
-model without being re-measured ([L1](LAWS.md), [L7](LAWS.md)):
-
-- The accelerated branch runs **4.0x** faster than PhysiCell 1.14.2 on the reference model (19.9
-  against 4.99 steps/s, one pinned P-core, 2026-12-16); 4.2x at 12 environments.
-- Against upstream on 17 sample projects at one thread: BioFVM alone **2.52x** geometric mean,
-  the full fork **3.05x**. A fibre-mechanics project gains nothing. Profile before promising.
-- A diffusion time step of 0.05 is **2.04x** faster than 0.01 with no detected shift over 160
-  paired replicates — on that model only.
-- Aiming the drug at M2 macrophages controls the tumor at **1/6** of the dose of a uniform disc.
-- The distance between generated and real initial conditions is **1.27** against a null of 0.19.
-
-A number without a run behind it is written "not measured". That rule is load-bearing here.
+*Calibrate for the decision, not only for the fit.* A posterior of calibration, used as the
+training distribution of a reinforcement-learning agent, should give a policy that holds on the
+true system better than a policy trained at one calibrated point. The study is registered in
+[PREREG.md](PREREG.md); its prior art — the mechanism is **not** novel outside biology — is in
+[docs/PRIOR_ART.md](docs/PRIOR_ART.md). Nothing in the instrument depends on it: any PhysiCell
+model can be built, run, summarized and compared here.
 
 ## Install
 
@@ -71,19 +87,34 @@ uv sync
 uv run pytest            # the whole suite runs with no PhysiCell installed
 ```
 
-The suite passes with no PhysiCell, no C++ toolchain and no GPU, because `domain/`,
-`summaries/` are pure (`explore/` will be too). Tests marked `integration` need a PhysiCell checkout on its
-`accelerated` branch and are deselected by default; see
-[docs/INTEGRATION.md](docs/INTEGRATION.md).
+The suite passes with no PhysiCell, no C++ toolchain and no GPU, because `domain/` and
+`summaries/` are pure (`explore/` will be too). Tests marked `integration` need a PhysiCell
+checkout and are deselected by default; see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 To drive a real model, point the environment at the engine. `PHYSICELL_ROOT` names one repository;
-which branch is checked out decides which engine you measured, and every number must name it
-([one engine, several branches](docs/INTEGRATION.md)).
+which branch is checked out decides which engine you measured, and every number must name it.
 
 ```sh
 export PHYSICELL_ROOT=~/Documents/Git/PhysiCell      # branch: upstream | accelerated | <model>-model
 export PHYSIGYM_ROOT=~/Documents/Git/PhysiGym
 ```
+
+## Numbers carried in from earlier work
+
+Measured on models of the same family, each traceable to a run there. They are reference points,
+not results of this repository, and none of them transfers to a new model without being
+re-measured ([L1](LAWS.md), [L7](LAWS.md)):
+
+- The accelerated branch runs **4.0x** faster than PhysiCell 1.14.2 on the reference model (19.9
+  against 4.99 steps/s, one pinned P-core); 4.2x at 12 environments.
+- Against upstream on 17 sample projects at one thread: BioFVM alone **2.52x** geometric mean, the
+  full fork **3.05x**. A fibre-mechanics project gains nothing. Profile before promising.
+- A diffusion time step of 0.05 is **2.04x** faster than 0.01 with no detected shift over 160
+  paired replicates — on that model only.
+- Aiming the drug at M2 macrophages controls the tumor at **1/6** of the dose of a uniform disc.
+- The distance between generated and real initial conditions is **1.27** against a null of 0.19.
+
+A number without a run behind it is written "not measured". That rule is load-bearing here.
 
 ## Where things live
 
@@ -109,15 +140,7 @@ of them — then [docs/UPSTREAM.md](docs/UPSTREAM.md), which says what already e
 what it refuses to do, and therefore what this repository is for.
 
 An agent reads [CLAUDE.md](CLAUDE.md) instead, which routes by task: four unconditional rules, then
-one row per thing you might be about to do, each naming only the files that task needs. That file
-used to open with the same ordered list as above, and it cost 679 lines before the first useful
-tool call. The two documents left out of the list are [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-(the layers and the purity rule, for whoever writes code here) and
-[docs/PROTOCOL.md](docs/PROTOCOL.md) (register, run, gate, log, for whoever runs a batch).
-
-## Standing
-
-The owner's parent project comes first; this repository is a separate instrument and a candidate
-for a paper of its own, and it becomes part of that project's write-up only if its supervisors say
-so. The acceleration fork keeps the standing it has there: an instrument, documented in an
-appendix, never listed as a contribution.
+one row per thing you might be about to do, each naming only the files that task needs. The two
+documents left out of the list are [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (the layers and the
+purity rule, for whoever writes code here) and [docs/PROTOCOL.md](docs/PROTOCOL.md) (register, run,
+gate, log, for whoever runs a batch).
