@@ -36,7 +36,7 @@ solver: a swap counts only if the results match and the ratio was measured on th
 - **Write a C++ or Rust extension only for stage 1 or stage 2**, and only after a profile names
   it. Stage 1 already has one. Stage 2 is the open candidate: a reader that walks the XML and MAT
   of a snapshot directly into an Arrow table would remove the per-snapshot DataFrame construction.
-- **Keep `domain/`, `summaries/` and `explore/` pure.** A native dependency in a pure module makes
+- **Keep `domain/`, `summaries/` and the planned `explore/` pure.** A native dependency in a pure module makes
   the test suite need a toolchain, which is the cost the purity boundary exists to avoid.
 
 ## The first measurement to make

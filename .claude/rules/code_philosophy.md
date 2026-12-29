@@ -7,7 +7,7 @@ about simulators.
 ## 1. Stack
 
 - **Python**, managed with **uv**. Every script runs via `uv run`.
-- `domain/`, `summaries/` and `explore/` depend on **`numpy` and `scipy` only**. No matplotlib,
+- `domain/`, `summaries/` and the planned `explore/` depend on **`numpy` and `scipy` only**. No matplotlib,
   no pandas, no PhysiCell on their import path. Plotting lives in `results/`; engine access lives
   in `backend/`.
 - No pure-Python loops for anything vectorisable.
@@ -18,7 +18,7 @@ This is the one rule that is a boundary rather than a preference, because the co
 is measured: the moment a summary function takes a path instead of parsed content, the test suite
 needs PhysiCell installed and stops running on a laptop. That has happened in the PhD repository.
 
-- **Pure:** `domain/`, `summaries/`, `explore/`. They take data structures and return data
+- **Pure:** `domain/`, `summaries/`, and `explore/` when it is written. They take data structures and return data
   structures. They read no file, start no process, consult no clock and read no environment
   variable.
 - **Impure:** `backend/`, `results/`, `calib/`, `config.py`. They write directories, launch

@@ -69,7 +69,7 @@ uv run pytest            # the whole suite runs with no PhysiCell installed
 ```
 
 The suite passes with no PhysiCell, no C++ toolchain and no GPU, because `domain/`,
-`summaries/` and `explore/` are pure. Tests marked `integration` need a PhysiCell checkout on its
+`summaries/` are pure (`explore/` will be too). Tests marked `integration` need a PhysiCell checkout on its
 `accelerated` branch and are deselected by default; see
 [docs/INTEGRATION.md](docs/INTEGRATION.md).
 

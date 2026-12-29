@@ -1,12 +1,18 @@
 # Architecture
 
-One paragraph, then the detail. **`domain/`, `summaries/` and `explore/` are pure**: they take
-data structures and return data structures, they read no file, start no process and consult no
-clock. **`backend/`, `results/` and `config.py` touch the world**: they write directories, launch
-PhysiCell, parse its output and read the environment. The MCP server is a thin adapter on top —
-it validates arguments, calls one function, and formats the answer. A test of the pure half needs
-no PhysiCell, no C++ toolchain and no GPU, which is why the whole suite runs on a laptop in
-seconds and why it is run before every commit.
+One paragraph, then the detail. **`domain/` and `summaries/` are pure**: they take data structures
+and return data structures, they read no file, start no process and consult no clock. **`backend/`,
+`results/` and `config.py` will touch the world**: they write directories, launch PhysiCell, parse
+its output and read the environment. A test of the pure half needs no PhysiCell, no C++ toolchain
+and no GPU, which is why the whole suite runs on a laptop in seconds and why it is run before every
+commit.
+
+**State, measured today: the pure half is all there is.** Nothing under `agentic_labo/` calls
+`subprocess`, reads an environment variable or launches anything, so this repository cannot yet run
+a simulation. Every row marked *planned* below is a plan, and the tool surface further down is a
+target, not an interface. Read this paragraph before believing a passing test suite means a working
+laboratory: the tests cover geometry and arithmetic, which is exactly the half that cannot fail at
+2 a.m. on a cluster.
 
 ## The five layers
 
@@ -53,6 +59,12 @@ running on a laptop. That has happened in the PhD repository and it cost more th
 does.
 
 ## The tool surface
+
+**Specified, none of it built.** No MCP server exists in this repository; this table is a target,
+and it is deliberately the *last* thing to write, because a tool surface over a layer that cannot
+run is eleven names and no behaviour. The order is: `config.py`, then `backend/run.py` with gate A,
+then the run-directory contract, then a `results/` reader — and only then the first tool, which
+wraps something already proven from a shell.
 
 One prefix, `physicell_`, one verb per tool, and each tool does one thing that a human could have
 done by hand.
