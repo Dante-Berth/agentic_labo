@@ -235,3 +235,42 @@ def test_the_batch_seconds_include_the_failed_attempts(tmp_path, inputs, engine)
     )
     assert report.seconds == sum(entry.seconds for entry in report.entries)
     assert report.failed[0].seconds > 0.0
+
+
+# --------------------------------------------------------------------------------------------
+# One worker per physical core, not per thread of a core
+# --------------------------------------------------------------------------------------------
+
+
+def test_physical_cores_are_a_subset_of_the_affinity_mask():
+    from agentic_labo.backend.batch import physical_cores
+
+    allowed = set(os.sched_getaffinity(0))
+    chosen = physical_cores()
+    assert set(chosen) <= allowed and len(chosen) == len(set(chosen))
+    assert chosen == tuple(sorted(chosen))
+
+
+def test_physical_cores_never_takes_two_threads_of_one_core():
+    from agentic_labo.backend.batch import _core_of, physical_cores
+
+    chosen = physical_cores()
+    places = [_core_of(cpu) for cpu in chosen]
+    assert len(set(places)) == len(places)
+
+
+def test_more_workers_than_physical_cores_is_refused():
+    from agentic_labo.backend.batch import physical_cores
+
+    with pytest.raises(BatchConfigurationError) as refused:
+        physical_cores(len(physical_cores()) + 1)
+    assert "physical" in str(refused.value)
+
+
+def test_a_batch_without_cores_pins_one_worker_per_physical_core(tmp_path, inputs, engine):  # noqa: F811
+    from agentic_labo.backend.batch import physical_cores
+
+    if len(physical_cores()) < 2:
+        pytest.skip("one physical core available")
+    report = run_batch(engine, specs_for(tmp_path, inputs, ["a", "b"]), workers=2)
+    assert report.cores == physical_cores(2)

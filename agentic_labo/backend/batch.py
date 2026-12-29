@@ -158,10 +158,15 @@ def _execute(engine: Engine, spec: RunSpec, timeout: float | None, attempt: int)
 
 
 def available_cores(workers: int) -> tuple[int, ...]:
-    """The first `workers` cores this process is allowed to use, in order.
+    """The first `workers` logical CPUs this process is allowed to use, in order.
 
     Read from the affinity mask rather than from the core count, so a batch started under an
     external pin (a scheduler, a container, a `taskset` wrapper) stays inside it.
+
+    These are **logical** CPUs. On a machine with simultaneous multithreading, CPUs 0 and 1 are
+    two threads of one physical core, so six of these are three cores running two runs each.
+    `physical_cores` is what a batch wants; this function stays for the case where a caller
+    deliberately oversubscribes the threads of one core.
     """
     allowed = sorted(os.sched_getaffinity(0))
     if workers > len(allowed):
@@ -171,6 +176,45 @@ def available_cores(workers: int) -> tuple[int, ...]:
             f"at most {len(allowed)}."
         )
     return tuple(allowed[:workers])
+
+
+def _core_of(cpu: int) -> tuple[int, int]:
+    """The (socket, core) a logical CPU belongs to, from sysfs. Unknown topology is its own core."""
+    base = Path("/sys/devices/system/cpu") / f"cpu{cpu}" / "topology"
+    try:
+        core = int((base / "core_id").read_text())
+        socket = int((base / "physical_package_id").read_text())
+    except OSError:
+        return (0, cpu)
+    return (socket, core)
+
+
+def physical_cores(workers: int | None = None) -> tuple[int, ...]:
+    """One logical CPU per physical core, inside the affinity mask.
+
+    Measured on this laptop: `lscpu -p` reports CPUs 0–11 as six cores with two threads each and
+    12–19 as eight single-thread cores. Taking "the first six CPUs" therefore puts two engine
+    processes on three cores and leaves three idle — the batch then runs at about half the rate it
+    reports workers for, and a speedup measured against it is wrong by that factor.
+    """
+    allowed = sorted(os.sched_getaffinity(0))
+    seen: set[tuple[int, int]] = set()
+    chosen = []
+    for cpu in allowed:
+        where = _core_of(cpu)
+        if where in seen:
+            continue
+        seen.add(where)
+        chosen.append(cpu)
+    if workers is None:
+        return tuple(chosen)
+    if workers > len(chosen):
+        raise BatchConfigurationError(
+            f"{workers} workers were asked for and this process may use {len(chosen)} physical "
+            f"cores ({chosen}). Two runs on the two threads of one core do not run twice as fast; "
+            f"ask for at most {len(chosen)}, or pass `cores` to oversubscribe on purpose."
+        )
+    return tuple(chosen[:workers])
 
 
 def run_batch(
@@ -208,7 +252,7 @@ def run_batch(
             "so an unchanged retry reproduces the failure and only spends the time twice."
         )
 
-    chosen = tuple(cores) if cores is not None else available_cores(workers)
+    chosen = tuple(cores) if cores is not None else physical_cores(workers)
     if len(chosen) < workers:
         raise BatchConfigurationError(
             f"{workers} workers and {len(chosen)} cores: a worker without a core of its own shares "
