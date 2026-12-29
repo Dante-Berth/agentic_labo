@@ -92,19 +92,20 @@ never on a successful build.
 
 ---
 
-## L6 — Never weaken the drug penalty
+## L6 — Never weaken the cost term of an objective
 
-The objective is the most kills for the least drug. `w_dose` and the shape of the reward stay
-fixed. A global reward scale is allowed, because it keeps the balance between terms; reweighting
-a term is not.
+An objective is fixed before the runs and not touched afterwards. A global scale is allowed,
+because it keeps the balance between terms; reweighting one term is not. Reweighting the cost term
+in particular manufactures the result, because the cost term is what makes the objective hard.
 
-**Evidence (imported).** The PhD owner's standing decision. The dose term is volume-weighted, so
-a uniform action is charged 15.9x more than an aimed one for the same commanded dose — which is
-precisely why loosening the penalty would manufacture the result. Memory note
-`never-weaken-the-drug-penalty`.
+**Evidence (imported, one instance).** The PhD owner's standing decision on the drug penalty: the
+dose term is volume-weighted, so a uniform action is charged 15.9x more than an aimed one for the
+same commanded dose — loosening the penalty would delete exactly the effect under study. Memory
+note `never-weaken-the-drug-penalty`.
 
-**Forbids.** Any change to `w_dose` or the reward formula without the owner's approval, in this
-repository and in anything it drives.
+**Forbids.** Any change to an objective's weights or shape after a run has been seen, without the
+owner's approval. For the PhD's model specifically, `w_dose` and the reward formula are frozen,
+here and in anything this repository drives.
 
 ---
 
@@ -141,18 +142,41 @@ scalar-only arm is reported beside it.
 
 ---
 
-## L9 — The domain and the diffusion length decide what the action can do
+## L9 — The physical scales decide what an intervention can do
 
-Before attributing an effect to an action space, check whether the geometry permits it. A drug
-whose diffusion length is below the injection radius cannot be aimed; a domain small enough that
-any diffusion homogenises deletes the aiming question rather than answering it.
+Before attributing an effect to a policy, an action space or a model mechanism, verify that the
+geometry and the transport scales permit it. Compare the domain size, the voxel size, the
+diffusion length √(D/λ), the interaction radius and the distance the intervention must cross. If
+the mechanism cannot reach, the experiment deletes the question instead of answering it.
 
-**Evidence (imported).** In the PhD, D = 0.3 gives a diffusion length of 2.45 µm in a 64 µm
-domain — below the injection radius, so the value is forced, not a compromise. Raising D deletes
-aiming in 6 of 6 seeds. Memory note `domain-is-64um-so-any-drug-diffusion-homogenises`.
+**Evidence (imported, one instance).** In the PhD, D = 0.3 gives a diffusion length of 2.45 µm in
+a 64 µm domain — below the injection radius, so the value is forced, not a compromise. Raising D
+deletes aiming in 6 of 6 seeds. Memory note `domain-is-64um-so-any-drug-diffusion-homogenises`.
 
-**Forbids.** Reporting an aiming result without the diffusion length and the domain size beside
-it.
+**Forbids.** Reporting a spatial result without the scales it depends on beside it: the domain,
+the voxel, and the diffusion or interaction length of whatever carries the effect.
+
+---
+
+## L10 — An advantage in return is not an advantage until the cost is matched
+
+Any objective of the form *benefit − cost of acting* pays for doing nothing. An arm that simply
+acts less therefore collects return without achieving anything, and mean return ± sd cannot tell
+that apart from a real improvement. Before an arm is called better: decompose the return into its
+benefit term and its cost term, re-evaluate at matched mean cumulative cost (within 10%), and
+report how much of the difference the cost term alone explains.
+
+**Evidence.** Two independent sources. In the PhD the reward is optimal at commanded dose 0 while
+dose 0.4 cures, and the dose penalty is volume-weighted, so the uniform action is charged 15.9×
+for the same commanded dose (memory notes `dose-penalty-is-volume-weighted`,
+`uniform-policies-dose-low-and-open-loop`: measured commanded dose 0.14–0.20, flat in time and in
+tumor size). In robotics, broad randomisation is known to produce conservative, low-amplitude
+actions with little robustness gain ([arXiv:2011.02404](https://arxiv.org/abs/2011.02404),
+[docs/PRIOR_ART.md](docs/PRIOR_ART.md) §2).
+
+**Forbids.** Claiming robustness, generalisation or a calibration benefit from mean return alone.
+The remedy is never to weaken the cost term ([L6](#l6--never-weaken-the-cost-term-of-an-objective))
+— it is to report the decomposition.
 
 ---
 

@@ -14,6 +14,8 @@ second time by accident.
 | 2026-12-29 | Does the cold model's `dt_diffusion = 0.1` hold? | `OPEN` — never confirmed; the paired test exists and has not been run to a conclusion ([log](RESEARCH_LOG.md)) |
 | 2026-12-29 | Which vroom accelerations does `cold-model` carry? | `OPEN` — the two trees have not been compared ([log](RESEARCH_LOG.md)) |
 | 2026-12-29 | One PhysiCell checkout or four? | **One**, with `upstream` / `accelerated` / `<model>-model` branches; the speedup denominator becomes a branch name instead of a directory name ([log](RESEARCH_LOG.md)) |
+| 2026-12-29 | Is "posterior instead of point for RL training" novel? | **No** — BayesSim/NPDR/BayRn/DROPO already did it in robotics, DROPO with the point comparison and a misspecified arm; and Ghosh et al. give counterexamples. Open: the ABM regime ([prior art](docs/PRIOR_ART.md), [log](RESEARCH_LOG.md)) |
+| 2026-12-29 | Does any model-parameter calibration code exist in the PhD? | **No** — no CMA-ES, BO, ABC, `scipy.optimize`, optuna or skopt anywhere; `calib.py` calibrates the SAC critic, not the model. Two IC generators and five spatial summaries do exist ([inventory](docs/INVENTORY.md)) |
 
 ## Promoted from here
 

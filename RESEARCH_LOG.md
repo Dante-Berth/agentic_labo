@@ -108,3 +108,41 @@ moves them. When is the owner's.
 **Verdict:** Layout decided and written into [INTEGRATION.md](docs/INTEGRATION.md),
 [UPSTREAM.md](docs/UPSTREAM.md) §4, the README, `logentry`, `explorer` and `red-team`. The
 denominator is now a branch name, which is checkable; it was a directory name, which was not.
+
+---
+
+## 2026-12-29 — The central claim is not novel as a mechanism
+
+**Asked.** Is "calibrate for the decision, not for the fit — train the policy over the calibration
+posterior instead of at one point" a new claim?
+
+**Ran.** A literature review (second reader, adversarial brief). PubMed through the connector:
+PhysiCell + calibration + Bayesian → 0; RL + ABM + tumor microenvironment + policy → 0. Web search
+for the robotics line. bioRxiv was **not** screened: it offers date and category only, which
+cannot test a method question, so its silence is an unchecked gap.
+
+**Found.** The mechanism is established in sim-to-real robotics and the point-estimate comparison
+is already published. BayesSim (RSS 2019) is the original; NPDR (CoRL 2021) iterates it; BayRn
+(2020) drives it by return; **DROPO** (*Robotics and Autonomous Systems* 2023) fits a distribution
+rather than a point, compares against point-estimate system identification, **and** includes a
+misspecified scenario — it is the same experiment. "Calibrate for the decision" is
+decision-focused learning (Elmachtoub & Grigas; Donti et al.), and certainty-equivalence
+suboptimality is older still. Worse: it is not a theorem. Ghosh et al. (NeurIPS 2021) prove a
+policy optimal over the posterior's MDPs can be arbitrarily suboptimal on the truth — beaten by a
+random policy in their construction — because a memoryless policy solves an epistemic POMDP only
+approximately. Full list and verification status in [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
+
+**Not found.** Any of it on an agent-based biological simulator. Emulator-based Bayesian
+calibration of cancer models exists (CISNET) and RL on ABMs exists; the two lines do not join.
+
+**The objection that lands hardest.** This project's reward pays for acting less, so a
+posterior-trained arm can win mean return by being timid rather than robust — and broad
+randomisation is *known* to produce exactly that. Mean return ± sd cannot separate the two. This
+became [L10](LAWS.md).
+
+**Verdict:** Reframed. The contribution is **not** "a posterior beats a point"; it is **where that
+stops working on a stochastic ABM**, where per-episode seed noise may exceed the posterior's
+parameter spread and misspecification is a missing rule rather than a wrong number. A boundary
+condition is publishable; a rediscovery is not. The experiment also shrinks: drop the
+three-calibrator axis, calibrate two parameters by grid + rejection ABC, and take the point arm as
+the mode of that same surface so the optimiser is held fixed.
