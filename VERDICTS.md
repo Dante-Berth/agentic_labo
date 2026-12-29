@@ -10,6 +10,7 @@ second time by accident.
 
 | Date | Question | Verdict |
 |---|---|---|
+| 2026-12-29 | Does a wrong working directory fail loudly? | **No** — measured on PhysiCell 1.14.2: exit **0**, **0 of 6** rules added, 4 complete episodes written, one warning on line 223 of 2424. Gate A must count, not test for a file ([log L156](RESEARCH_LOG.md#L156)) |
 | 2026-12-29 | Is the M2 → tumor IGF axis sourceable? | The **rule** is, in three tumor types, with a feedback the model lacks; the **rate** is not — no kinetics in any record read ([log L51](RESEARCH_LOG.md#L51)) |
 | 2026-12-29 | Does the cold model's `dt_diffusion = 0.1` hold? | `OPEN` — never confirmed; the paired test exists and has not been run to a conclusion ([log L40](RESEARCH_LOG.md#L40)) |
 | 2026-12-29 | Which vroom accelerations does `cold-model` carry? | `OPEN` — the two trees have not been compared ([log L45](RESEARCH_LOG.md#L45)) |

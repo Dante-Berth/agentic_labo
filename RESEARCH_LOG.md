@@ -150,3 +150,52 @@ parameter spread and misspecification is a missing rule rather than a wrong numb
 condition is publishable; a rediscovery is not. The experiment also shrinks: drop the
 three-calibrator axis, calibrate two parameters by grid + rejection ABC, and take the point arm as
 the mode of that same surface so the optimiser is held fixed.
+
+---
+
+## 2026-12-29 — Gate A built and shown failing against the real engine
+
+**Ran.** `config.py`, `backend/gates.py` and `backend/run.py` written, then gate A exercised
+three ways: on canned logs built from `core/PhysiCell_rules.cpp`, on a stand-in binary that
+mirrors `parse_csv_rules_v3`, and on the real PhysiCell 1.14.2 (branch `main`, commit `d5a7016a`,
+one OpenMP thread, `max_time` cut to 60 simulated minutes, this laptop).
+
+**Measured.** The premise of the gate, which had never been measured here:
+
+| Scenario | Exit code | Rules added | Output written | Gate A |
+|---|---|---|---|---|
+| Stock configuration, wrong working directory | **0** | **0 of 6** | 4 complete episodes | refused, on 3 counts |
+| Same configuration, prepared in its own directory | 0 | 6 of 6 | 5 entries, 7.3 s | passed |
+| Rules CSV emptied, `expect_rules=True` | 0 | 0 of 0 | — | refused |
+
+The wrong-directory run's only evidence was **one warning on line 223 of 2424**. It finished, it
+wrote a full readable output tree, and it was untreated. n = 1 per scenario: these are
+deterministic configuration outcomes, not seeded measurements, so a spread would be theatre.
+
+**Reading fixed beforehand.** The gate had to refuse every broken scenario *before* being shown
+to pass one — a gate only ever seen to pass may be a function returning `True`. Held: 44 unit
+tests, of which 9 assert a refusal, plus the 2 integration tests above.
+
+**Three of my own counters were wrong against the engine's source**, found by reading
+`PhysiCell_rules.cpp` after writing them, not before: the row splitter must fall back to tab when
+the comma split is not 8 fields (line 1780); a comment is tested on the *unstripped* first field
+(1788), so `  //x` is a misformed rule and not a comment; the line filter is `line.size() > 0`
+(1809), not a strip. A fourth is a blind spot kept on purpose: `input[n].empty()` is false for a
+single space (1713), so a space in a numeric column is read as `atof(" ") == 0`, the rule loads,
+the counts match and the gate passes. That is a parameter defect, not a loading defect.
+
+**One scoping bug, caught by writing the test XML differently from the stock file.** Rewriting
+`<folder>` to `./config` with a first-match substitution passes against
+`config/PhysiCell_settings.xml`, whose `<cell_rules>` happens to open at line 3 — and that file
+also holds `<folder>output/</folder>` in `<save>` (line 39) and another `<folder>` in
+`<initial_conditions>` (line 671). Move `<cell_rules>` below `<save>` in a model's XML and the
+rewrite silently redirects the output directory. The rewrite is now scoped to the block.
+
+**First measured exit code was 255, and it flattered the demonstration.** It came from a missing
+`config/cells.csv`, not from the rules. Withholding only `cell_rules.csv` gives exit 0, which is
+the failure as it actually happens and the entire reason a counting gate is needed.
+
+**Verdict:** Gate A works and is the right shape — a **count**, not a file-existence test —
+because the failure it catches exits 0, writes four complete episodes and warns once in 2424 lines.
+Gates B (bit-identical repeat) and C (the dose arrived) are not written, `results/` cannot read a
+finished run, and no MCP server exists.
