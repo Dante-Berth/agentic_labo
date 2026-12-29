@@ -22,8 +22,8 @@ Specifically, collect:
 
 - the command, verbatim, with its arguments;
 - the machine, the core placement, and the number of seeds;
-- the engine checkout and its commit — a number measured on `cold-model` is not a number about
-  `main` ([L7](../../LAWS.md));
+- the engine branch and its commit — a number measured on a `<model>-model` branch is not a number
+  about `accelerated`, and neither is a number about `upstream` ([L7](../../LAWS.md));
 - the numbers, each with mean ± sd over seeds and its n;
 - which gates passed, and whether any was skipped.
 

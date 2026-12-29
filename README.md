@@ -50,13 +50,16 @@ uv run pytest            # the whole suite runs with no PhysiCell installed
 ```
 
 The suite passes with no PhysiCell, no C++ toolchain and no GPU, because `domain/`,
-`summaries/` and `explore/` are pure. Tests marked `integration` need a vroom checkout and are
-deselected by default; see [docs/INTEGRATION.md](docs/INTEGRATION.md).
+`summaries/` and `explore/` are pure. Tests marked `integration` need a PhysiCell checkout on its
+`accelerated` branch and are deselected by default; see
+[docs/INTEGRATION.md](docs/INTEGRATION.md).
 
-To drive a real model, point the environment at the engine:
+To drive a real model, point the environment at the engine. `PHYSICELL_ROOT` names one repository;
+which branch is checked out decides which engine you measured, and every number must name it
+([one engine, several branches](docs/INTEGRATION.md)).
 
 ```sh
-export PHYSICELL_ROOT=~/Documents/Git/PhysiCell_vroom_vroom
+export PHYSICELL_ROOT=~/Documents/Git/PhysiCell      # branch: upstream | accelerated | <model>-model
 export PHYSIGYM_ROOT=~/Documents/Git/PhysiGym
 ```
 

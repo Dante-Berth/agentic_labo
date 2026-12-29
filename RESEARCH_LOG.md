@@ -79,3 +79,32 @@ records read. The searches that aimed at kinetics returned nothing.
 `chosen`, and a sensitivity measurement over its range is what would make the manuscript sentence
 honest. A missing feedback — IGF onto M2 polarization — was found that the model does not
 represent.
+
+---
+
+## 2026-12-29 — One engine, several branches
+
+**Asked.** The PhD accumulated four sibling PhysiCell trees (a working tree, a pristine 1.14.2
+denominator, the accelerated fork, a cold-model worktree). Does this repository inherit that
+layout?
+
+**Decided (owner's call, not a measurement).** No. One fork, three kinds of branch: `upstream`
+(pristine 1.14.2, the only valid speedup denominator), `accelerated` (the vroom solver),
+`<model>-model` (one per model series). `PHYSICELL_ROOT` names the repository; the branch is what
+a number reports.
+
+**What it buys, concretely.** The question "which accelerations does this tree carry?" — currently
+unanswerable for `cold-model` (`d546d2d5`) against vroom `main` (`516fb300`), because the two trees
+were never compared — becomes `git merge-base`. A speedup claim becomes a diff plus two
+measurements on the same model. A solver fix lands once instead of four times.
+
+**What it costs.** Every branch switch invalidates the build: rebuild before measuring, or a
+number is attributed to the wrong engine. [L7](LAWS.md) still applies — a model branch's number is
+not a statement about `accelerated`.
+
+**Not done.** Migration. The four PhD trees still exist and still hold running work; nothing here
+moves them. When is the owner's.
+
+**Verdict:** Layout decided and written into [INTEGRATION.md](docs/INTEGRATION.md),
+[UPSTREAM.md](docs/UPSTREAM.md) §4, the README, `logentry`, `explorer` and `red-team`. The
+denominator is now a branch name, which is checkable; it was a directory name, which was not.

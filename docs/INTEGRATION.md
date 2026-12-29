@@ -56,22 +56,45 @@ So: one working directory per run, created by `backend/run.py`, with the configu
 rules CSV copied in, and the loaded-rule count read back from the engine's output and compared
 against the CSV's row count. The comparison is the gate; the existence of the file is not.
 
-## Engines are plural, and must not be mixed
+## One engine, several branches
 
-| Checkout | What it is |
+**Decided 2026-12-29: one PhysiCell checkout, not four.** The PhD accumulated four sibling trees —
+a working tree, a pristine 1.14.2, the accelerated fork and a cold-model worktree — and the cost of
+that layout is a question nobody can answer: *which accelerations does this tree carry?* Comparing
+two unrelated directories requires a manual diff that has never been run.
+
+One fork with named branches answers it with `git`:
+
+| Branch | What it is |
 |---|---|
-| `PhysiCell` | the PhD's working tree, and the only `.venv` with both modules |
-| `PhysiCell_2` | pristine 1.14.2, the reference for every speedup claim |
-| `PhysiCell_vroom_vroom` | the fork, `main` at `516fb300`, accelerated BioFVM |
-| `PhysiCell_cold` | worktree, branch `cold-model` at `d546d2d5`, the cold-to-hot model |
+| `upstream` | pristine PhysiCell 1.14.2, untouched. The **denominator of every speedup claim** ([L1](../LAWS.md)). |
+| `accelerated` | the accelerated BioFVM solver, what the PhD calls the vroom fork |
+| `<model>-model` | one branch per model series, branched from `accelerated` |
 
-A speedup is the ratio of two measurements on **the same model** with the same results
-([L1](../LAWS.md)). `PhysiCell_2` is the denominator. Which accelerations `cold-model` inherited
-from `main` is untested — the trees have not been compared — so no speedup may currently be quoted
-for the cold model at all.
+`PHYSICELL_ROOT` names the repository; the **branch** is what a measurement reports, and
+`config.py` records both the branch and the commit with every run.
 
-Model series do not mix either ([L7](../LAWS.md)). A number measured on the thesis model is not a
-number about the cold model, however similar the two look.
+What this buys, concretely:
+
+- A speedup is `git diff upstream..accelerated` plus two measurements on the same model. Both
+  halves of [L1](../LAWS.md) become mechanical.
+- "Which accelerations did this model branch inherit?" becomes `git merge-base accelerated
+  <model>-model` and a diff — the question that is currently open only because the two PhD trees
+  were never compared.
+- A fix lands once. The worker-segfault fix had to be applied per tree; on branches it is one
+  commit and a merge.
+
+Switching branches changes the C++ source, so **every branch switch invalidates the build**. The
+build record (branch, commit, time) is what `physicell_batch` checks before it starts; a batch run
+after a switch without a rebuild is running the previous branch's binary.
+
+Model series still do not mix ([L7](../LAWS.md)). A number measured on one model branch is not a
+number about another, however similar the two look — branches make the provenance legible, they do
+not make the numbers transferable.
+
+**Migration is not done.** The four PhD trees still exist and still hold the running work; nothing
+here moves them. This section states the layout this repository assumes, and `config.py` accepts a
+branch name from the first commit so that nothing has to change later.
 
 ## Cost, and not disturbing a running station
 

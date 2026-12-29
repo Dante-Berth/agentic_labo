@@ -85,16 +85,18 @@ is measured on a small model the three-method comparison cannot be scheduled hon
 
 ## 4. The engine, and the speed claims attached to it
 
-The vroom fork (`PhysiCell_vroom_vroom`, `main` at `516fb300`) carries the accelerated BioFVM
-solver. Measured on the thesis model: **4.0x** against pristine PhysiCell 1.14.2 (19.9 against
-4.99 gym steps/s, one pinned P-core, 2026-12-16), 4.2x at twelve environments. Across 17 upstream
-sample projects at one thread: BioFVM alone 2.52x geometric mean, the full fork 3.05x — and a
-fibre-mechanics project gains nothing at all. The gain is model-dependent. Profile first.
+The accelerated BioFVM solver (the PhD's vroom fork, `PhysiCell_vroom_vroom` `main` at `516fb300`;
+here, the `accelerated` branch — see [INTEGRATION.md](INTEGRATION.md)) measured on the thesis
+model: **4.0x** against pristine PhysiCell 1.14.2 (19.9 against 4.99 gym steps/s, one pinned
+P-core, 2026-12-16), 4.2x at twelve environments. Across 17 upstream sample projects at one
+thread: BioFVM alone 2.52x geometric mean, the full fork 3.05x — and a fibre-mechanics project
+gains nothing at all. The gain is model-dependent. Profile first.
 
-The cold-to-hot project runs in a worktree, `PhysiCell_cold`, branch `cold-model`, at `d546d2d5`.
-**Which of those accelerations it inherited is untested** — the two trees have not been compared.
-Its `dt_diffusion` is 0.1, a working value never confirmed; on the thesis model 0.05 was validated
-at 160 paired seeds, which is a different model and does not carry. Both are open in
+The cold-to-hot model sits in a worktree, `PhysiCell_cold`, branch `cold-model`, at `d546d2d5`.
+**Which of those accelerations it inherited is untested** — the two trees were never compared,
+which is the concrete reason this repository assumes one fork with branches instead. Its
+`dt_diffusion` is 0.1, a working value never confirmed; on the thesis model 0.05 was validated at
+160 paired seeds, which is a different model and does not carry. Both are open in
 [NEXT.md](../NEXT.md) and neither may be quoted as a speedup until [L1](../LAWS.md) is satisfied.
 
 ## 5. PhysiGym — the decision layer
@@ -108,8 +110,8 @@ from — which is precisely the seam this repository is built on.
 
 **CellTRIP** (Wang lab) infers single-cell trajectories by multi-agent RL. It was examined as a
 possible replacement for PhysiCell and rejected: it produces no proliferation, death or transition
-rates, and its time axis is uncalibrated — "a manually chosen timestep". [CLOSED #1 and
-#3](../CLOSED.md) carry the reasoning and the re-open condition.
+rates, and its time axis is uncalibrated — "a manually chosen timestep".
+[CLOSED #1 and #3](../CLOSED.md) carry the reasoning and the re-open condition.
 
 **`msns4/PhysiLearn`** is a name collision, not a data source: it is webcam physics teaching code
 and holds no biological data. The repository to not confuse it with is Sergi Aïf's

@@ -9,7 +9,7 @@ isolation: worktree
 You explore ONE angle, in your own worktree, within the budget the main session gave you.
 - Gates before any batch (docs/PROTOCOL.md): the loaded-rule count against the CSV row count, a bit-identical repeat, the substrate field where the dose was commanded. A batch whose rules did not load is an untreated batch (L2) — report it as void, not as a result.
 - Five seeds minimum, every number mean ± sd with its n (L3). Pair across conditions wherever the design allows, and report the paired difference with its standard error and t.
-- Name the engine checkout and its commit in every number. A number measured on cold-model is not a number about main (L7).
+- Name the engine branch and its commit in every number (`git -C $PHYSICELL_ROOT rev-parse --abbrev-ref HEAD` and `HEAD`). A number measured on a model branch is not a number about `accelerated`, and `upstream` is the only valid speedup denominator (L1, L7). A branch switch invalidates the build: rebuild before measuring.
 - Write scripts in experiments/<date>_<id>/ with a DESIGN.md, and a test in agentic_labo/tests/ whose name states the invariant. `uv run pytest && uv run ruff check .` must pass.
 - Do not edit LAWS.md, CLOSED.md, VERDICTS.md, RESEARCH_LOG.md, PREREG.md or NEXT.md: the main session owns all six.
 - Ask the main session before any ssh, even read-only, and never run a wide find or grep on a loaded station.

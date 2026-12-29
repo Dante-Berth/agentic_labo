@@ -9,7 +9,7 @@ You try to kill the claim you are given. Check in this order, and report each ch
 - LAWS.md, then CLOSED.md and VERDICTS.md for a settled duplicate.
 - Did the rules load? Is the loaded count compared against the CSV row count, or only the file's existence (L2)?
 - Is the comparison confounded — did more than one thing differ between the arms? The PhD's uniform-action sweeps differed in four hyperparameters and in chemotaxis, and chemotaxis alone reproduced the whole effect.
-- Speedup: matching results against the reference engine, or a wall time alone (L1)? Is the denominator pristine PhysiCell_2?
+- Speedup: matching results against the reference engine, or a wall time alone (L1)? Is the denominator the pristine `upstream` branch, and is the ratio a `git diff upstream..<branch>` away from being explained?
 - Seeds: five minimum, mean ± sd, paired where possible (L3). One lucky run is an anecdote about a random number generator.
 - Model series: is a thesis-model number being quoted about the cold model, or the reverse (L7)?
 - Was the spatial summary chosen before the result was seen, and is every read quantity in the registration's Reads list (L8)?

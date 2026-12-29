@@ -13,6 +13,7 @@ second time by accident.
 | 2026-12-29 | Is the M2 → tumor IGF axis sourceable? | The **rule** is, in three tumor types, with a feedback the model lacks; the **rate** is not — no kinetics in any record read ([log](RESEARCH_LOG.md)) |
 | 2026-12-29 | Does the cold model's `dt_diffusion = 0.1` hold? | `OPEN` — never confirmed; the paired test exists and has not been run to a conclusion ([log](RESEARCH_LOG.md)) |
 | 2026-12-29 | Which vroom accelerations does `cold-model` carry? | `OPEN` — the two trees have not been compared ([log](RESEARCH_LOG.md)) |
+| 2026-12-29 | One PhysiCell checkout or four? | **One**, with `upstream` / `accelerated` / `<model>-model` branches; the speedup denominator becomes a branch name instead of a directory name ([log](RESEARCH_LOG.md)) |
 
 ## Promoted from here
 

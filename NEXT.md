@@ -115,6 +115,7 @@ there. Keep the two settings separate; never import a conclusion from one into t
 | Contact upstream? | Outward-facing. The proposal would be an issue describing the executor and calibration modules, then small pull requests. Not done. |
 | Real biopsies or synthetic twin first? | Fixes the order of the steps. The recommendation is the synthetic twin, because it depends on no external data access. |
 | Licence of anything linked to upstream code | `physicell-settings` and the agentic system are both GPL-3.0; this repository's `LICENSE` is the Unlicense. Reading a generated XML is not linking; `import physicell_config` is. The plan imports it, so this has to be settled before the first release. |
+| When to migrate the four PhysiCell trees into one fork with branches | Decided in principle 2026-12-29 ([INTEGRATION.md](docs/INTEGRATION.md)); the trees hold running work, so the move is scheduled by the owner, not by an agent. |
 
 ---
 
@@ -126,4 +127,4 @@ Two claims this repository depends on and has not measured. Both are blocked by
 | Claim | State | What would settle it |
 |---|---|---|
 | The cold model's `dt_diffusion = 0.1` | a working value, never confirmed | `immune_gym/dt_stat.py 0.01 0.05 0.1`, 12 pairs, run to a conclusion. On the thesis model 0.05 held at 160 paired seeds — a different model, so it does not carry. |
-| Which accelerations `cold-model` (`d546d2d5`) inherited from vroom `main` (`516fb300`) | untested | `git diff 516fb300 d546d2d5 -- BioFVM/ core/` and a paired steps/s measurement of the two trees on the same model. |
+| Which accelerations `cold-model` (`d546d2d5`) inherited from vroom `main` (`516fb300`) | untested | `git diff 516fb300 d546d2d5 -- BioFVM/ core/` and a paired steps/s measurement on the same model. Cheaper once the trees are one repository with branches (decided 2026-12-29, [INTEGRATION.md](docs/INTEGRATION.md)): the diff is then a `merge-base`. |
