@@ -88,9 +88,13 @@ A law contradicting a logged result is a bug in the law.
 `domain/` and `summaries/` are **pure**: no I/O, no subprocess, no environment read. That is what
 lets the whole suite run with no PhysiCell, no C++ toolchain and no GPU. Everything that touches
 the world sits in `backend/` (one run: build its directory, execute the engine in it, gate the
-result), `config.py` (the only reader of the environment) and `results/` (output readers,
-**planned, not written**). So the repository can execute a run and refuse a void one, and it still
-cannot read what a finished run produced. The dependency runs one way: `backend/` may import
+result with gates A, B and C), `config.py` (the only reader of the environment) and `results/`
+(output readers: the microenvironment matrix is read, the cell output is **not written yet**). So the
+repository can execute a run, refuse a void one and read a substrate field from it; it still
+cannot reduce a *set* of runs to a number. A reader returns data and never a verdict, which is why
+`backend/` may import `results/` and `results/` imports nothing of `backend/`. Gate B is the only
+gate that opens a file, because a repeat comparison cannot be anything else. The dependency runs
+one way: `backend/` may import
 `domain/`; `domain/` may import nothing of ours. Authoring operations return a new model and never
 mutate their argument, so a rejected edit cannot leave a session corrupt.
 

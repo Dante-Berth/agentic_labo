@@ -63,6 +63,20 @@ initial-condition seed, so the batch silently contains duplicated initial condit
 in the vroom fork and in PhysiGym since 2026-11-23, and it needs a rebuild to take effect — a run
 on an unrebuilt checkout still has the bug.
 
+*Measured* (PhysiCell 1.14.2, stock config, seed 5, 1 h simulated). A raw byte comparison refuses
+every honest repeat: two runs at one thread write 220 files each and **56 of them differ** — the
+28 XML on `<current_runtime>`, `<created>` and `<last_modified>`, the 28 SVG on their wall-clock
+footer. Every `.mat`, `.txt` and `.csv` is byte-identical. `backend/gates.py` removes exactly
+those four things and compares everything else verbatim, and it reports provenance-only matches
+apart from identical ones so a widening canonicalisation is visible.
+
+**The thread count is part of the result, not a performance setting.** One thread against two, same
+configuration and same seed: 114 of 220 files differ, `final_cells.mat` among them. A number cannot
+be read across a change of it. The count the engine obeys is `<omp_num_threads>` in the settings
+XML — `main.cpp:91` calls `omp_set_num_threads` from it after loading the settings, overriding
+`OMP_NUM_THREADS`, so the environment variable alone leaves a run on the XML's count while its
+record claims otherwise.
+
 ### Gate C — the dose arrived
 
 A commanded dose is not a delivered dose. The action may be clipped, the substrate may not
@@ -73,6 +87,16 @@ decide what the action can do ([L9](../LAWS.md)): on a 64 µm domain at D = 0.3 
 length is 2.45 µm — below the injection radius, so a centre is reachable and a boundary influx
 never arrives; at D = 300 the field is uniform and aiming is deleted. These are properties of the
 geometry, not choices to be argued about.
+
+The verdict is pure — densities in, verdict out — and the reading belongs to `results/`. It
+separates *nothing arrived* from *it arrived somewhere else*, because the first is a control loop
+that never wrote into the microenvironment and the second is one that aimed wrong.
+
+*Measured* on this checkout's model, where `drug_1` has `diffusion_coefficient = 0` and no
+Dirichlet condition, so direct voxel injection is the only route in: the bare engine leaves it at
+zero in all 3969 voxels of all 20 frames, whatever dose a controller believes it commanded. That
+is gate C's failing case with nothing broken on purpose. Raising `<initial_condition>` to 0.4
+gives 3969/3969 voxels reached and a peak of 0.0199 after an hour of decay at 5e-2.
 
 ## 4. Log
 
