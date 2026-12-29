@@ -24,8 +24,8 @@ cannot be detected afterwards.
   count to the CSV row count. The file existing proves nothing.
 - **L1 — A speedup counts only with its correctness check, the thread count and n.** Write the
   check before timing anything.
-- **L3 — Replicates, mean ± sd, a ±1 sd band on every curve.** Five is the floor; state the
-  replicate unit; never a gate from one run, never a number without n and its unit.
+- **L3 — Five replicates, mean ± sd, computed in that order.** One number per replicate first,
+  then mean and sd across replicates; state the replicate unit; never a gate from one run.
 - **L7 — A number from one model series is not a comparison for another.**
 
 Plus two standing bans: **never weaken the drug penalty** (`w_dose` and the reward formula stay
@@ -112,10 +112,12 @@ mutate their argument, so a rejected edit cannot leave a session corrupt.
   bit-identical; the dose is added or set as the experiment intends. [LAW L2](LAWS.md).
 - **A speedup counts only if the results match the reference.** Write the correctness check
   before you time anything. [LAW L1](LAWS.md).
-- **Replicates, mean ± sd, every time.** Five replicates is the floor, and the replicate unit is
-  stated (seed, initial condition, parameter set, policy). Never report a gate from one run, never
-  a number without n and its unit. Every curve carries a ±1 sd band. n never counts cells, frames
-  or steps. [LAW L3](LAWS.md).
+- **Five replicates, mean ± sd, every time.** Reduce one replicate to one number first, then take
+  the mean and the sample sd across replicates — never pool the cells, voxels or steps of several
+  runs. State the replicate unit (seed, initial condition, parameter set, policy). Never report a
+  gate from one run, never a number without n and its unit, never a standard error as an sd. Every
+  curve carries a ±1 sd band, per grid point. Comparisons are paired on the replicate unit.
+  [LAW L3](LAWS.md).
 - **A point is not a calibration.** Report the posterior, or say which parameter is
   unidentified. An unidentified parameter passed to RL is a silent confound. [LAW L4](LAWS.md).
 - **Never weaken the drug penalty.** The objective is the most kills for the least drug. `w_dose`

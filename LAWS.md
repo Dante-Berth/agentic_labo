@@ -44,28 +44,43 @@ found. Memory note `cell-rules-load-silently-empty`.
 
 ---
 
-## L3 — Replicates, mean ± sd, or it is not a result
+## L3 — Five replicates, mean ± sd, computed in that order
 
 A stochastic model answers differently every run: cell positions, division, death, and any
 sampling in whatever drives it. One run is an anecdote, and two cannot separate an effect from
-the spread. Every reported quantity carries **n**, its **unit** and **±1 standard deviation**
-over the replicate unit, in every medium — plot, table, report, log entry, tool output. Every
-curve carries a ±1 sd band.
+the spread. **Five replicates** is the rule, and what makes a number reportable is the method
+below, not the tool that drew it. Every reported quantity carries **n**, its **unit** and **±1
+standard deviation**, in every medium — plot, table, report, log entry, tool output. Every curve
+carries a ±1 sd band.
 
 **State the replicate unit**, because it is not always the seed: it may be the seed, the initial
 condition, the fitted parameter set or the trained policy. Replicates differ in that unit and in
-nothing else. n counts **independent units**, never frames, cells or steps inside one run — those
-are correlated and inflate n for free.
+nothing else.
 
-**Five is the floor, not the target.** The number comes from the spread actually measured: a
-small effect against a wide spread needs more, and a bit-identical check needs one.
+**How to compute it.** The order is what the law is about.
+
+1. **Reduce one replicate to one number first.** Whatever the quantity is — a final count, an
+   area under a curve, a return — compute it inside a single run, then move on. Never pool the
+   cells, voxels or steps of several runs into one sample: they are correlated, they inflate n
+   for free, and the sd that comes out describes the model's internal noise, not the spread
+   between runs.
+2. **Aggregate across replicates, and only across replicates.** n is the number of replicates.
+   Mean over them; sample standard deviation over them (divide by n − 1, not n).
+3. **Report ±1 sd, and say so.** A standard error is 2.2x smaller at n = 5; the two must never be
+   printed with the same symbol. If an interval is given instead, name it.
+4. **For a curve, align before averaging.** The replicates must be on the same grid (the same
+   output times, the same step index). Mean and sd are computed per grid point across replicates,
+   and the band is drawn from that sd — never by smoothing one run.
+5. **For a comparison, pair the replicate unit.** The same five units on both arms, one
+   difference per unit, then the mean and sd of the **differences**. A paired spread is usually
+   far smaller than either arm's own, and an unpaired comparison throws that away.
 
 **Evidence.** Two six-replicate studies re-analysed at five reached the same conclusions, so five
 is where a conclusion stopped moving on models of this size; below five the sd is itself unstable.
 
 **Forbids.** A gate declared passed from one run. A mean with no sd and no n. A curve with no
-band. n inflated by counting cells, frames or steps as replicates. Replicates that differ in more
-than the one stated unit.
+band. n inflated by counting cells, frames or steps as replicates. A standard error reported as
+an sd. Replicates that differ in more than the one stated unit.
 
 ---
 
