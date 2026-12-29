@@ -1,0 +1,113 @@
+# Protocol
+
+How an experiment enters this repository: **register, run, gate, log.** Four steps, none
+optional, and the first costs one paragraph.
+
+The reason the protocol is written down instead of remembered: a simulation can be re-run until
+it agrees, and a spatial summary can be chosen after seeing the result. Neither leaves a trace in
+the final number. Writing the reading down beforehand is the only cheap defence against both.
+
+## 1. Register
+
+Append to [PREREG.md](../PREREG.md) before the data exist: hypothesis, the success number, the
+kill number, the control, the power, and every quantity that will be read. A quantity read but
+not registered is exploratory and cannot carry a verdict on its own.
+
+First, read [CLOSED.md](../CLOSED.md). Most registrations that get drafted are for questions
+already answered no, and that check costs one file read.
+
+The kill line must be reachable. "Kill if the effect is zero" is not reachable with five seeds;
+"kill if the paired difference is under 20 return units at n = 12" is.
+
+## 2. Run
+
+One folder per experiment, `experiments/<date>_<id>/`, containing `DESIGN.md`, the run script and
+the analysis. The script takes the seeds and the conditions as arguments; nothing is edited
+between runs. A condition changed by editing a script is a condition that cannot be reproduced.
+
+Placement matters more than it looks: one process per pinned core, one thread per process. The
+PhD's asynchronous-stepping gain was measured at 1.06, 1.12 and 1.33 for 2, 4 and 8 workers on
+performance cores with one thread each — an earlier 4.1% figure was thread-confounded, i.e. the
+machine, not the method, produced it.
+
+**Five seeds minimum, and every number carries mean ± sd over them** ([L3](../LAWS.md)). A single
+seed is an anecdote about a random number generator.
+
+## 3. Gate
+
+Three gates, before any batch. Each one has to be shown **failing** on a deliberately broken input
+before it is trusted — a gate that has never failed has never been tested, and a gate that passes
+everything is a decoration.
+
+### Gate A — the rules loaded
+
+PhysiCell loads a rules CSV relative to the working directory and says nothing when it finds
+nothing. The run then completes, reports plausible numbers, and is an untreated run wearing a
+treated run's label. This has happened, which is why it is [LAW L2](../LAWS.md).
+
+*Check:* read the loaded-rule count back from the engine's own output and compare it to the row
+count of the CSV that was written. Equal, or the run is void. Not "the file exists" — the count.
+
+### Gate B — the repeat is bit-identical
+
+The same seed, run twice, must give the same output. When it does not, every difference measured
+afterwards is partly noise of unknown size.
+
+*Check:* two runs at one seed, compared field by field. The PhD's bridge measurement is the model
+for the readout: cell counts matched for 510 simulated minutes, and because a bit-identical
+standalone control existed alongside, a divergence of 1e-15 was readable as a real event rather
+than lost in tolerance. Without the control, that number means nothing.
+
+Worker pools complicate this. A worker that segfaults on reset and is replaced replays its
+initial-condition seed, so the batch silently contains duplicated initial conditions. The fix is
+in the vroom fork and in PhysiGym since 2026-11-23, and it needs a rebuild to take effect — a run
+on an unrebuilt checkout still has the bug.
+
+### Gate C — the dose arrived
+
+A commanded dose is not a delivered dose. The action may be clipped, the substrate may not
+diffuse to the cells, or the boundary condition may hold the centre at zero.
+
+*Check:* measure the substrate field itself, not the action. The domain and the diffusion length
+decide what the action can do ([L9](../LAWS.md)): on a 64 µm domain at D = 0.3 the diffusion
+length is 2.45 µm — below the injection radius, so a centre is reachable and a boundary influx
+never arrives; at D = 300 the field is uniform and aiming is deleted. These are properties of the
+geometry, not choices to be argued about.
+
+## 4. Log
+
+Append to [RESEARCH_LOG.md](../RESEARCH_LOG.md) in the session that produced the result, not
+later. The entry states what was run, the numbers with their spread, the reading fixed beforehand,
+and one `**Verdict:**` line. The verdict is copied to [VERDICTS.md](../VERDICTS.md) and so has to
+stand alone.
+
+Then close the loop: flip the registration's status, and if the result generalizes beyond its run,
+propose it as a law. Most proposals die there, which is the point of having the file.
+
+A session that measured nothing writes no entry. A session that failed to measure what it
+intended writes one saying so — an unrecorded dry hole gets dug twice.
+
+## The three families of claim, and what each costs
+
+| Claim | Cheapest honest evidence |
+|---|---|
+| "It is faster" | the same results as the reference, then a wall time. [L1](../LAWS.md). Never the wall time alone. |
+| "It is calibrated" | a held-out score **and** posterior contraction. A point estimate is not a calibration. [L4](../LAWS.md). |
+| "The policy is better" | the same seeds, the same evaluation model, mean ± sd, and the ranking of policies examined as well as their returns. |
+
+## Evaluating the agentic layer itself
+
+Step 6 of [NEXT.md](../NEXT.md) is the part nobody upstream has attempted, and it is an experiment
+like any other — so it is registered, gated and logged like any other.
+
+The design is an **ablation**, not a testimonial: run three or four tasks with and without the
+reviewer agent and the hooks, and count the conclusions that change after review. Three
+measurements, all read from logs and never estimated:
+
+1. wall time per experiment,
+2. human decisions per experiment,
+3. controls the reviewer found that the unreviewed run missed.
+
+Without the ablation, a write-up about the agentic layer is a report on the use of an assistant.
+With it, the third measurement is the interesting one, because a control that was missed is a
+result that was wrong.
