@@ -136,7 +136,7 @@ parenthesis is a measurement, not a phrase, and it has to be run.
 - **An absence found by one search is not an absence.** Say "a search of PubMed on <terms> found
   none", with the terms, so the next person can widen it rather than repeat it.
 - **Never let a parameter search rewrite the reward.** The drug penalty and the reward formula do
-  not move because a paper suggests a different cost ([LAW L6](../../LAWS.md)). A reward is a
+  not move because a paper suggests a different cost ([LAW L6](../../../LAWS.md)). A reward is a
   specification of what we want, not a biological claim, and it is not a candidate for sourcing.
 
 ## Not available here

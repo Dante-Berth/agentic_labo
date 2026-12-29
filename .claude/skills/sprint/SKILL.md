@@ -9,7 +9,7 @@ Several agents, one question, one sitting. The point is parallel **exploration**
 writing: subagents read, run and report; the main session decides and writes.
 
 **Budget: two hours of wall time.** A sprint that overruns has become a project and should be
-written into [NEXT.md](../../NEXT.md) as one.
+written into [NEXT.md](../../../NEXT.md) as one.
 
 ## The rule that makes it work
 
@@ -33,7 +33,7 @@ question produces eight vague reports.
 ### 2. Scout — cheap, read-only, first
 
 One scout agent establishes what is already known: read
-[CLOSED.md](../../CLOSED.md), [VERDICTS.md](../../VERDICTS.md), [LAWS.md](../../LAWS.md), the
+[CLOSED.md](../../../CLOSED.md), [VERDICTS.md](../../../VERDICTS.md), [LAWS.md](../../../LAWS.md), the
 relevant log entries, and the upstream survey. It reports in a dozen lines whether the question is
 already answered.
 
@@ -58,11 +58,11 @@ has not finished.
 One agent whose task is to break what the explorers found. It has no write access and no stake in
 the answer. Its checklist is this repository's standing failure modes:
 
-- Did the rules load? Was the loaded count compared against the CSV ([L2](../../LAWS.md))?
+- Did the rules load? Was the loaded count compared against the CSV ([L2](../../../LAWS.md))?
 - Is the comparison confounded — did more than one thing differ between the arms?
-- Is the speedup claim backed by matching results, or only by a wall time ([L1](../../LAWS.md))?
-- Five seeds, mean ± sd, or one lucky run ([L3](../../LAWS.md))?
-- Are two model series being mixed ([L7](../../LAWS.md))?
+- Is the speedup claim backed by matching results, or only by a wall time ([L1](../../../LAWS.md))?
+- Five seeds, mean ± sd, or one lucky run ([L3](../../../LAWS.md))?
+- Are two model series being mixed ([L7](../../../LAWS.md))?
 - Was the summary chosen before or after the result was seen?
 - Does the readout invert, saturate or tie at a boundary?
 
@@ -71,11 +71,11 @@ The red-team's objections are written down even when they are overruled, with th
 ### 5. Register
 
 Main session only. Anything that will now be measured properly gets a registration in
-[PREREG.md](../../PREREG.md) ([prereg](../prereg/SKILL.md)) before the confirming run.
+[PREREG.md](../../../PREREG.md) ([prereg](../prereg/SKILL.md)) before the confirming run.
 
 ### 6. Confirm
 
-Run the registered test. Gates first ([PROTOCOL.md](../../docs/PROTOCOL.md)), then the batch. This
+Run the registered test. Gates first ([PROTOCOL.md](../../../docs/PROTOCOL.md)), then the batch. This
 is the only part of a sprint that produces a citable number; everything before it produced
 candidates.
 
@@ -92,7 +92,7 @@ even when it accepts the conclusion.
 
 Main session, with [logentry](../logentry/SKILL.md). One entry, one verdict, promotions and
 closures as they fall out. The sprint's cost in wall time goes in the entry, because step 6 of
-[NEXT.md](../../NEXT.md) will need it: the agentic layer is itself under measurement, and a sprint
+[NEXT.md](../../../NEXT.md) will need it: the agentic layer is itself under measurement, and a sprint
 with no recorded cost cannot be compared against the same work done by hand.
 
 ## Not disturbing a running station

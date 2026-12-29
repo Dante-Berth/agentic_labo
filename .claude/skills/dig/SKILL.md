@@ -28,7 +28,7 @@ Ask all four, in this order, and write the answer to each even when it is "unkno
 2. **What is the cheapest thing that would discriminate?** Usually not a batch. Reading one
    configuration file, counting rules, measuring a diffusion length, or one PubMed search often
    settles it. The 64 µm domain at D = 0.3 gives a diffusion length of 2.45 µm — arithmetic, not a
-   simulation, and it decides what any action can do ([L9](../../LAWS.md)).
+   simulation, and it decides what any action can do ([L9](../../../LAWS.md)).
 3. **What else would explain the same observation?** Name at least two alternatives. An explanation
    with no rivals has not been tested, it has been adopted. The PhD's uniform-action sweeps
    differed in four hyperparameters **and** in chemotaxis, and chemotaxis alone reproduced the whole
@@ -39,7 +39,7 @@ Ask all four, in this order, and write the answer to each even when it is "unkno
 ## Level 3 — Measure, with a control
 
 Run the discriminating test from question 2, with the control from question 3. Five seeds,
-mean ± sd ([L3](../../LAWS.md)). Paired against the alternative where the design allows it.
+mean ± sd ([L3](../../../LAWS.md)). Paired against the alternative where the design allows it.
 
 When the test needs a batch, register it first ([prereg](../prereg/SKILL.md)) — a dig that reaches
 level 3 is a study, and the fact that it started as curiosity does not exempt it.
@@ -48,7 +48,7 @@ level 3 is a study, and the fact that it started as curiosity does not exempt it
 
 A good fraction of digs in this repository end at level 2 with a file read, and that is the
 cheapest possible outcome. A rules CSV with zero loaded rules explains an entire anomalous batch
-([L2](../../LAWS.md)) and costs one `wc -l` plus one line of engine output. Check the boring causes
+([L2](../../../LAWS.md)) and costs one `wc -l` plus one line of engine output. Check the boring causes
 before the interesting ones: wrong working directory, unrebuilt checkout, replayed seed after a
 worker died, a value changed in a runtime-mutated XML.
 
@@ -64,8 +64,8 @@ A lead that died is reported, with what killed it and what it cost. This is not 
 unrecorded dry hole gets dug again, usually by the same person, and the second dig costs the same
 as the first.
 
-Write it as a line in [VERDICTS.md](../../VERDICTS.md) and an entry in
-[RESEARCH_LOG.md](../../RESEARCH_LOG.md) if anything was measured. When the lead was killed by
+Write it as a line in [VERDICTS.md](../../../VERDICTS.md) and an entry in
+[RESEARCH_LOG.md](../../../RESEARCH_LOG.md) if anything was measured. When the lead was killed by
 arithmetic or by a file read, the entry is three lines, and those three lines are the most
 cost-effective text in the repository.
 
@@ -88,7 +88,7 @@ cost-effective text in the repository.
 - **Confirming instead of discriminating.** A test that the lead passes and its rivals would also
   pass has measured nothing. Ask what the rivals predict before running it.
 - **Quoting across model series.** A number measured on the thesis model does not settle a question
-  about the cold model ([L7](../../LAWS.md)), however close the two look.
+  about the cold model ([L7](../../../LAWS.md)), however close the two look.
 - **A tie that looks like a signal.** The PhD's M1/M2 readout inverts at step 0 because a tie at
   zero labels every macrophage M1. Check the boundary cases of a readout before building on it.
 - **Stopping at "it works".** A dig that confirms the lead still owes question 4: what changed.

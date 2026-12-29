@@ -23,7 +23,7 @@ Specifically, collect:
 - the command, verbatim, with its arguments;
 - the machine, the core placement, and the number of seeds;
 - the engine branch and its commit — a number measured on a `<model>-model` branch is not a number
-  about `accelerated`, and neither is a number about `upstream` ([L7](../../LAWS.md));
+  about `accelerated`, and neither is a number about `upstream` ([L7](../../../LAWS.md));
 - the numbers, each with mean ± sd over seeds and its n;
 - which gates passed, and whether any was skipped.
 
@@ -31,7 +31,7 @@ A number without its n and its spread does not go in. "Roughly 15% faster" is no
 
 ## Step 2 — Append the entry
 
-Append to [RESEARCH_LOG.md](../../RESEARCH_LOG.md). Never edit an earlier entry: a later entry
+Append to [RESEARCH_LOG.md](../../../RESEARCH_LOG.md). Never edit an earlier entry: a later entry
 corrects an earlier one and says which.
 
 ```markdown
@@ -55,24 +55,24 @@ failed to measure what it set out to measure writes an entry saying so.
 
 ## Step 3 — Copy the verdict to the index
 
-Add one row to [VERDICTS.md](../../VERDICTS.md), newest first, pointing back into the log. A
+Add one row to [VERDICTS.md](../../../VERDICTS.md), newest first, pointing back into the log. A
 question that was asked and stayed open gets a row too, marked `OPEN`, so nobody asks it twice by
 accident.
 
 ## Step 4 — Promote, or close
 
-- **Generalizes beyond its run?** Propose it as a law in [LAWS.md](../../LAWS.md), with the
+- **Generalizes beyond its run?** Propose it as a law in [LAWS.md](../../../LAWS.md), with the
   measurement that bought it. Most proposals should die here — that is what the file is for. A law
   that is really a single result stated loudly makes every later reading worse.
-- **Kills a direction?** Move it to [CLOSED.md](../../CLOSED.md) with the re-open condition, when
+- **Kills a direction?** Move it to [CLOSED.md](../../../CLOSED.md) with the re-open condition, when
   one is reserved. A closure without a re-open condition is fine; a closure that is secretly
   reversible is not.
-- **Closes a registration?** Flip its status in [PREREG.md](../../PREREG.md). Confirmed, killed and
+- **Closes a registration?** Flip its status in [PREREG.md](../../../PREREG.md). Confirmed, killed and
   inconclusive are all closures.
 
 ## Step 5 — Update the plan
 
-[NEXT.md](../../NEXT.md) holds the plan in force and only that. A step the session finished leaves
+[NEXT.md](../../../NEXT.md) holds the plan in force and only that. A step the session finished leaves
 the file; its detail is already in the log. A step the session showed to be harder than written
 gets rewritten, not annotated.
 
@@ -84,8 +84,8 @@ Before committing, verify by reading, not by assuming:
 
 - every number in the entry appears in the session's actual output;
 - the engine commit named in the entry is the one that ran;
-- no claim of a speedup lacks its correctness check ([L1](../../LAWS.md));
-- no number from one model series is quoted about another ([L7](../../LAWS.md));
+- no claim of a speedup lacks its correctness check ([L1](../../../LAWS.md));
+- no number from one model series is quoted about another ([L7](../../../LAWS.md));
 - the verdict line answers the question in the title.
 
 ## Step 7 — Commit only the result's files
