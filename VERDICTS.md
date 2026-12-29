@@ -10,6 +10,7 @@ second time by accident.
 
 | Date | Question | Verdict |
 |---|---|---|
+| 2026-12-29 | Can a per-cell quantity be addressed by row number? | **No** — the index is the running offset, so a 3-wide label shifts every later one (row 20 is `pressure`, `dead` is 26); and `elapsed_time_in_phase` occurs **twice** (8 and 25) with equal values in the frame read, so the name is refused, not guessed ([log L271](RESEARCH_LOG.md#L271)) |
 | 2026-12-29 | Is the OpenMP thread count a performance setting or an experimental condition? | **A condition** — one thread against two, same configuration and seed: **114 of 220** output files differ, `final_cells.mat` among them. And the count the engine obeys is `<omp_num_threads>` in the XML, not `OMP_NUM_THREADS` (`main.cpp:91`) ([log L205](RESEARCH_LOG.md#L205)) |
 | 2026-12-29 | Can a repeat be gated by comparing bytes? | **Not raw** — 56 of 220 files differ between two runs of one seed, all on provenance (3 XML timestamps, the SVG wall-clock footer); every `.mat`, `.txt` and `.csv` is byte-identical ([log L205](RESEARCH_LOG.md#L205)) |
 | 2026-12-29 | Does a wrong working directory fail loudly? | **No** — measured on PhysiCell 1.14.2: exit **0**, **0 of 6** rules added, 4 complete episodes written, one warning on line 223 of 2424. Gate A must count, not test for a file ([log L156](RESEARCH_LOG.md#L156)) |

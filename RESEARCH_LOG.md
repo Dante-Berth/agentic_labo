@@ -267,3 +267,38 @@ before passing. Gate B needs a canonicalisation, measured rather than assumed �
 differ on provenance alone — and two OpenMP threads at one seed break the repeat on 114 of 220
 files, so the thread count is an experimental condition. `results/` reads the microenvironment
 matrix only; there is no cell reader, no batch runner and no MCP server.
+
+## 2026-12-29 — The cell reader: a label name is not a row number
+
+**Question.** Every spatial summary needs the per-cell output (`*_cells.mat`). How is a quantity
+named in it, and can a reader address one by name?
+
+**What was measured first.** On a real frame of this model, `output00000001_cells.mat` holds one
+matrix named `cells` of shape **(133, 294)** — rows are quantities, columns are cells. The names
+are not in the matrix: they are in the frame's **own** XML, `<labels>` at line 97, **76 labels
+summing to 133 rows**, contiguous from index 0. Two facts decided the design.
+
+**A label name can occur twice.** `elapsed_time_in_phase` appears at index **8** (the cycle phase)
+and at index **25** (the death model). In the frame I read, the two columns held **equal values**.
+A reader that took the first match would have returned a plausible number from the wrong
+quantity, and no assertion on the values would have caught it. `of()` therefore refuses the bare
+name and names both indices; `occurrence=` selects one deliberately.
+
+**A row number is not a constant.** Row 20 is `pressure`; `dead` is at index **26**. Every
+multi-component label shifts the offsets of all later ones — `position`(1,3), `orientation`(13,3),
+`velocity`(17,3), `death_rates`(28,2), `chemotactic_sensitivities`(64,5), and more. Since the
+index *is* the running offset, `cell_labels` refuses a gap or an overlap rather than silently
+shifting every later label; `read_cells` refuses a row count that disagrees with the labels, and a
+`cell_type` value the settings XML does not declare.
+
+**Reading fixed beforehand.** The reader had to be shown refusing before passing, on the real
+binary. Held: 23 unit tests with every refusal written before its passing case, plus one
+integration test against a fresh run — 76 labels, 133 rows, per-type counts summing to the cell
+count (`{'tumor': 232, 't_cell': 48, 'macrophage': 16}` on the last frame of a one-hour run), and
+`AmbiguousLabelError` raised for `elapsed_time_in_phase`. 247 unit tests pass in 2.7 s with no
+PhysiCell; 6 integration tests pass against PhysiCell 1.14.2 in 64 s.
+
+**Verdict:** `results/` now reads both outputs. A quantity is addressed by name, never by row,
+because the offsets move with the model's label list; and a name that occurs twice is refused
+rather than guessed. Still missing before any number over a *set* of runs: the batch runner,
+`taskset`, retries and `cost.csv`.
