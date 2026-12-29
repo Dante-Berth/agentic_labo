@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 from agentic_labo.domain import (
-    PairedResult,
     UnpairedKeysError,
     align_on_keys,
     paired_difference,
@@ -72,17 +71,52 @@ class TestPairingRefusesToHideACrashedRun:
         assert np.array_equal(va, va2) and np.array_equal(vb, vb2)
 
     def test_pairing_is_by_key_not_by_position(self):
-        # Same values, opposite insertion order: a positional pairing would give +2 and -2.
-        r = paired_difference({("L0", 1): 3.0, ("L4", 1): 1.0}, {("L4", 1): 1.0, ("L0", 1): 3.0})
-        assert r.mean == 0.0
+        # Asymmetric on purpose. Keyed pairing gives (3-3, 1-11) = (0, -10), mean -5.
+        # Positional pairing would give (3-11, 1-3) = (-8, -2), mean -5 as well — so the mean
+        # cannot distinguish them, and an earlier version of this test asserted only the mean and
+        # passed under both. The spread is what separates them: sd 7.07 keyed, 4.24 positional.
+        treatment = {("L0", 1): 3.0, ("L4", 1): 1.0}
+        reference = {("L4", 1): 11.0, ("L0", 1): 3.0}
+        r = paired_difference(treatment, reference)
+        assert r.mean == pytest.approx(-5.0)
+        assert r.sd == pytest.approx(math.sqrt(50.0)), "a positional pairing would give sqrt(18)"
+
+    def test_the_number_of_pairs_is_not_the_number_of_seeds(self):
+        # Six layouts x two seeds: twelve pairs, two seeds. L3 counts seeds, so this design is
+        # underpowered however many layouts it spans. This is exactly the PhD gate design.
+        treatment = {(layout, seed): 1.0 for layout in range(6) for seed in (1, 2)}
+        reference = {key: 0.0 for key in treatment}
+        r = paired_difference(treatment, reference, seeds=2)
+        assert r.n == 12
+        assert r.n_seeds == 2
+        assert r.underpowered, "twelve pairs over two seeds is still a two-seed design"
+
+    def test_omitting_the_seed_count_assumes_one_pair_per_seed(self):
+        r = paired_difference([1.0] * 12, [0.0] * 12)
+        assert r.n_seeds == 12 and not r.underpowered
+
+    def test_more_seeds_than_pairs_is_refused(self):
+        with pytest.raises(ValueError, match="cannot produce only"):
+            paired_difference([1.0, 2.0], [0.0, 0.0], seeds=5)
+
+    def test_dropping_unpaired_keys_is_counted_in_the_result(self):
+        treatment = {("L0", s): 1.0 for s in range(6)}
+        reference = {("L0", 0): 0.0}
+        r = paired_difference(treatment, reference, drop_unpaired=True)
+        assert r.n == 1
+        assert r.dropped == 5, "a silent drop is the failure this module exists to prevent"
 
 
 class TestPairedDifferenceReadsAsTheScriptsDid:
     def test_a_single_pair_has_no_standard_error_and_no_t(self):
+        # Not an equality against a PairedResult holding nan: nan != nan, so such a comparison is
+        # always False and the assertion would be dead. Each field is checked by name.
         r = paired_difference([1.0], [0.0])
-        assert r == PairedResult(n=1, mean=1.0, se=math.nan, t=math.nan) or (
-            r.n == 1 and r.mean == 1.0 and math.isnan(r.se) and math.isnan(r.t)
-        )
+        assert r.n == 1
+        assert r.mean == 1.0
+        assert math.isnan(r.se) and math.isnan(r.t) and math.isnan(r.sd)
+        assert all(math.isnan(bound) for bound in r.ci95)
+        assert math.isnan(r.p_two_sided)
 
     def test_a_constant_difference_has_no_t_because_its_standard_error_is_zero(self):
         r = paired_difference([2.0, 3.0, 4.0], [1.0, 2.0, 3.0])
@@ -94,12 +128,31 @@ class TestPairedDifferenceReadsAsTheScriptsDid:
         assert paired_difference([1.0, 1.0], [0.0, 0.0]).mean > 0
         assert paired_difference([0.0, 0.0], [1.0, 1.0]).mean < 0
 
-    def test_t_matches_the_hand_computed_ratio_of_the_phd_scripts(self):
-        d = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
-        r = paired_difference(d, np.zeros_like(d))
-        expected_se = d.std(ddof=1) / np.sqrt(d.size)
-        assert r.se == pytest.approx(expected_se)
-        assert r.t == pytest.approx(d.mean() / expected_se)
+    def test_the_statistic_matches_values_computed_by_hand(self):
+        # Differences 1..5: mean 3, sum of squared deviations 10, sd = sqrt(10/4) = sqrt(2.5),
+        # se = sqrt(2.5)/sqrt(5) = sqrt(0.5), t = 3/sqrt(0.5) = 3*sqrt(2). Closed forms, written
+        # out rather than recomputed from the implementation's own expression — recomputing
+        # d.std(ddof=1)/sqrt(n) here would assert nothing but that the module equals itself.
+        r = paired_difference([1.0, 2.0, 3.0, 4.0, 5.0], [0.0] * 5)
+        assert r.mean == pytest.approx(3.0)
+        assert r.sd == pytest.approx(math.sqrt(2.5))
+        assert r.se == pytest.approx(math.sqrt(0.5))
+        assert r.t == pytest.approx(3.0 * math.sqrt(2.0))
+        assert r.df == 4
+
+    def test_the_interval_uses_the_t_table_value_for_its_degrees_of_freedom(self):
+        # t(0.975, df=4) = 2.776445 from a Student table, not from scipy.
+        r = paired_difference([1.0, 2.0, 3.0, 4.0, 5.0], [0.0] * 5)
+        lo, hi = r.ci95
+        assert (lo + hi) / 2 == pytest.approx(r.mean), "the interval is symmetric about the mean"
+        assert (hi - lo) / 2 == pytest.approx(2.776445 * r.se, rel=1e-5)
+        assert lo > 0.0, "an interval excluding zero is what makes the sign readable"
+
+    def test_the_p_value_brackets_the_published_table_value(self):
+        # t = 4.2426 at df = 4 sits between the 0.02 and 0.01 two-sided critical points
+        # (3.747 and 4.604), so p must fall between those tail areas.
+        r = paired_difference([1.0, 2.0, 3.0, 4.0, 5.0], [0.0] * 5)
+        assert 0.010 < r.p_two_sided < 0.020
 
     def test_a_non_finite_difference_is_refused(self):
         with pytest.raises(ValueError, match="differences are not finite"):
@@ -107,6 +160,12 @@ class TestPairedDifferenceReadsAsTheScriptsDid:
 
     def test_four_pairs_are_flagged_as_underpowered(self):
         assert paired_difference([1.0, 2.0, 3.0, 4.0], [0.0, 0.0, 0.0, 0.0]).underpowered
+
+    def test_a_table_of_readings_is_refused_rather_than_flattened(self):
+        # Two conditions by two seeds. Flattening reports n=4 with a standard error over cells
+        # that were never comparable; measured as a silent wrong answer on 2026-12-29.
+        with pytest.raises(ValueError, match="1-D sequence of readings"):
+            paired_difference([[1.0, 2.0], [3.0, 4.0]], [[0.0, 0.0], [0.0, 0.0]])
 
 
 class TestTheReadingsPrintLegibly:
