@@ -105,5 +105,5 @@ On `main`. **Never push.** Pushing is the owner's decision, every time.
 - Anything the code already records. The log explains a result; `git log` records a change.
 - Plans. Those are `NEXT.md`.
 - An opinion about what to do next without a measurement behind it.
-- A number copied from the PhD repository. Cite it where it was measured and say so; re-measuring
+- A number copied from another repository. Cite it where it was measured and say so; re-measuring
   it here is a different entry.

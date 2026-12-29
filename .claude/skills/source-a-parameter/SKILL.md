@@ -1,6 +1,6 @@
 ---
 name: source-a-parameter
-description: Find literature support for a constant, a rate or a rule in an agent-based biological model, using the PubMed and bioRxiv connectors. Use whenever a model gains a parameter, whenever a reviewer asks "where does this number come from", and before defending any rate in a paper or a thesis chapter. Also use to check a citation already in a bibliography.
+description: Find literature support for a constant, a rate or a rule in an agent-based biological model, using the PubMed and bioRxiv connectors. Use whenever a model gains a parameter, whenever a reviewer asks "where does this number come from", and before defending any rate in a paper or a report. Also use to check a citation already in a bibliography.
 ---
 
 # Sourcing a parameter
@@ -105,9 +105,9 @@ preprint was later published in a journal, which changes how much weight it carr
    changes nothing is a non-issue; a chosen constant that flips the outcome is the result, and it
    belongs in the sensitivity analysis rather than in a footnote.
 
-## Worked example — the IGF axis of the TME model
+## Worked example — an IGF axis in a tumor-microenvironment model
 
-The thesis model has its rules grounded but not its parameters, and IGF was the one with no
+The model in question had its rules grounded but not its parameters, and IGF was the one with no
 citation at all. Searched 2026-12-29, according to PubMed:
 
 - TAMs and myofibroblasts are the **main in vivo source** of IGF-1 and IGF-2, and they drive

@@ -19,7 +19,7 @@ it.
 The base tool is **PhysiCell** (upstream 1.14.2). Everything here targets it.
 
 **PhysiCell vroom vroom** is a fork of that same engine that may be used instead. It brings
-**only speed** — measured **4.0x** on the thesis model, see below — and nothing else: same model
+**only speed** — measured **4.0x** on the reference model, see below — and nothing else: same model
 format, same rules, same substrates, same results. It is an optional accelerated branch of the
 engine, never a second engine, never a different model, and never part of a scientific claim. A
 result obtained on it is a result about PhysiCell, provided the two agree on the model at hand,
@@ -47,13 +47,16 @@ holes are where this repository starts. See [docs/UPSTREAM.md](docs/UPSTREAM.md)
 
 ## What is measured, and where
 
-Numbers carried over from the PhD repository, each traceable to a run there:
+Numbers measured in earlier work on models of the same family, each traceable to a run there.
+They are reference points, not results of this repository, and none of them transfers to a new
+model without being re-measured ([L1](LAWS.md), [L7](LAWS.md)):
 
-- The vroom fork runs **4.0x** faster than PhysiCell 1.14.2 on the thesis model (19.9 against
-  4.99 gym steps/s, one pinned P-core, 2026-12-16); 4.2x at 12 environments.
+- The accelerated branch runs **4.0x** faster than PhysiCell 1.14.2 on the reference model (19.9
+  against 4.99 steps/s, one pinned P-core, 2026-12-16); 4.2x at 12 environments.
 - Against upstream on 17 sample projects at one thread: BioFVM alone **2.52x** geometric mean,
   the full fork **3.05x**. A fibre-mechanics project gains nothing. Profile before promising.
-- `dt_diffusion` 0.05 is **2.04x** faster than 0.01 with no detected shift over 160 paired seeds.
+- A diffusion time step of 0.05 is **2.04x** faster than 0.01 with no detected shift over 160
+  paired replicates — on that model only.
 - Aiming the drug at M2 macrophages controls the tumor at **1/6** of the dose of a uniform disc.
 - The distance between generated and real initial conditions is **1.27** against a null of 0.19.
 
@@ -112,9 +115,9 @@ tool call. The two documents left out of the list are [docs/ARCHITECTURE.md](doc
 (the layers and the purity rule, for whoever writes code here) and
 [docs/PROTOCOL.md](docs/PROTOCOL.md) (register, run, gate, log, for whoever runs a batch).
 
-## Standing with the thesis
+## Standing
 
-The PhD manuscript comes first. This repository is a separate instrument and a candidate for a
-paper of its own; it is not a chapter of the thesis unless the directors say so. The
-acceleration fork is treated the same way the thesis treats it: an instrument, in an appendix,
-never listed as a contribution.
+The owner's parent project comes first; this repository is a separate instrument and a candidate
+for a paper of its own, and it becomes part of that project's write-up only if its supervisors say
+so. The acceleration fork keeps the standing it has there: an instrument, documented in an
+appendix, never listed as a contribution.

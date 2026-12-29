@@ -7,37 +7,41 @@ A law states what was measured, where, and what it forbids. A law that contradic
 result is a bug in the law, not in the result — the
 [precedence ladder](CLAUDE.md#precedence-ladder) puts the log first.
 
-Laws marked **imported** were bought in the PhD repository (`~/Documents/Git/phd`) and are
-restated here with their source. They are not re-derived; they are also not weakened.
+Laws marked **imported** were bought elsewhere, on earlier models of the same family, and are
+restated here with the numbers that bought them. They are not re-derived; they are also not
+weakened. An imported law stays in force until a result logged *here* contradicts it.
 
 ---
 
 ## L1 — A speedup counts only if the results match the reference
 
-Write the correctness check before you time anything. Bit-identity for a change that should not
-alter the trajectory (`make verify`, field diff at 5e-14; `make verify-mech`, expected diff
-0.000e+00); a paired-seed study on the model's own outcome for a change that legitimately alters
-it (a larger `dt_diffusion`, `cn_adi`, `exp_strang`, `LOD_RECIPROCAL`).
+Write the correctness check before you time anything, and choose which kind it is. A change that
+must not alter the trajectory is checked by **bit-identity** on the fields and the cell state. A
+change that legitimately alters it — a coarser time step, a different solver, a cheaper
+neighbour search — is checked by a **paired-replicate study on the model's own outcome**, which
+means the acceleration costs an experiment before it is allowed.
 
-**Evidence (imported).** The fork reaches 4.0x on the thesis model and 3.05x geometric mean over
-17 upstream sample projects — but a fibre-mechanics project gains 1.0x, and `dt_diffusion` 0.05
-was only accepted after 160 paired seeds showed no detected shift. Skill
-`/accelerate-physicell-model`; PhD `BENCHMARKS.md`, `exploration/perf_bench/REPORT.md`.
+**Evidence (imported).** 4.0x on one model and 3.05x geometric mean over 17 sample projects — but
+one project whose cost is dominated by mechanics gained 1.0x, and a doubled diffusion time step
+was accepted only after 160 paired replicates showed no detected shift.
 
 **Forbids.** Reporting a factor without the check that passed, the thread count and n. Reusing a
-factor measured on another model.
+factor measured on another model, or on another machine, as if it applied here.
 
 ---
 
 ## L2 — A run whose rules did not load is an untreated run
 
-PhysiCell loads a rules file from a path relative to the working directory and says nothing when
-it finds none. The log line `Adding rule for X cells` is the only evidence. Without it every
-treated arm silently becomes its own control, and the whole experiment reads as "treatment does
-nothing".
+The engine resolves a rules file against the working directory and says nothing when it finds
+none: it loads zero rules, exits 0 and writes complete output. The count of rules it reports
+having added is the only evidence. Without that count every treated arm silently becomes its own
+control, and the whole experiment reads as "treatment does nothing". The general form: **a
+configuration file is loaded or not, and only the engine can be asked which** — the file existing
+on disk proves nothing.
 
-**Evidence (imported).** Found in the PhD repository; it had already corrupted runs before it was
-found. Memory note `cell-rules-load-silently-empty`.
+**Evidence (imported).** It had already corrupted runs before it was found, and here it was
+reproduced on the real binary: a wrong working directory exits **0**, adds **0 of 6** rules and
+writes four complete episodes.
 
 **Forbids.** Starting a batch without the gate. This is the first of the three gates in
 [docs/PROTOCOL.md](docs/PROTOCOL.md) and it is not optional.
@@ -90,12 +94,11 @@ Three biopsies cannot identify the parameters of an agent-based model. An optimi
 return an optimum, and that optimum hides the non-identifiability instead of reporting it.
 Report the posterior, or name the parameter that the data do not constrain.
 
-**Evidence.** Argued, not yet measured here — this is the law the repository exists to buy.
-The PhD repository already recorded the premise (`idea_research/README.md`: about three volumes
-per patient cannot identify PhysiCell parameters, and an ODE would fit just as well). The
-measurement that turns this into a bought law is the synthetic twin of
-[NEXT.md](NEXT.md) step 4. Until that run exists, cite this law as a design rule, not as
-evidence.
+**Evidence.** Argued, not yet measured here — this is the law the repository exists to buy. The
+premise is a counting argument: a handful of scalar observations per patient cannot identify the
+parameters of a model with dozens of them, and a far simpler model would fit the same points. The
+measurement that turns this into a bought law is the synthetic twin of [NEXT.md](NEXT.md) step 4.
+Until that run exists, cite this law as a design rule, not as evidence.
 
 **Forbids.** Passing a single calibrated point to a training run without reporting the posterior
 contraction against the prior. An unidentified parameter fixed at its optimum is a silent
@@ -124,14 +127,14 @@ An objective is fixed before the runs and not touched afterwards. A global scale
 because it keeps the balance between terms; reweighting one term is not. Reweighting the cost term
 in particular manufactures the result, because the cost term is what makes the objective hard.
 
-**Evidence (imported, one instance).** The PhD owner's standing decision on the drug penalty: the
-dose term is volume-weighted, so a uniform action is charged 15.9x more than an aimed one for the
-same commanded dose — loosening the penalty would delete exactly the effect under study. Memory
-note `never-weaken-the-drug-penalty`.
+**Evidence (imported, one instance).** On one objective the cost term is volume-weighted, so a
+spatially uniform action is charged 15.9x more than a targeted one for the same commanded
+quantity. Loosening that term would have deleted exactly the effect under study — the cheap arm
+would have stopped being cheap.
 
 **Forbids.** Any change to an objective's weights or shape after a run has been seen, without the
-owner's approval. For the PhD's model specifically, `w_dose` and the reward formula are frozen,
-here and in anything this repository drives.
+explicit approval of whoever owns the study. Where an owner has frozen a cost weight and a
+formula, they stay frozen here and in anything this repository drives.
 
 ---
 
@@ -140,10 +143,10 @@ here and in anything this repository drives.
 A number measured on one model is not a comparison for another. Changing a cell volume, a domain
 size or a rule makes a new series, and the old numbers do not transfer into it.
 
-**Evidence (imported).** The PhD repository ruled this after sweeps with four differing
-hyperparameters were read as an action-space effect, and a chemotaxis difference alone reproduced
-a whole -92-unit collapse. Memory notes `uniform-action-sweeps-confounded`,
-`chemotaxis-confounds-the-action-ablation`, `lot6-replaces-all-sweeps`.
+**Evidence (imported).** Two series differing in four hyperparameters at once were read as an
+effect of the action space; a single difference in one cell behaviour then reproduced a **-92-unit**
+collapse on its own. The repair was to discard every older series rather than patch it, because a
+patched series cannot be told from a confounded one.
 
 **Forbids.** Repairing an old series with new runs. Mixing series in one table. A comparison
 table whose rows differ in more than the one factor under test.
@@ -156,12 +159,11 @@ Calibrating an agent-based model on scalar volume throws away what the agent-bas
 and an ODE then fits the same data at a fraction of the cost. If the only summary is a count, the
 ABM adds nothing checkable.
 
-**Evidence (imported, partial).** In the PhD, aiming the drug at M2 macrophages controls the
-tumor at 1/6 of the dose of a uniform disc, and the aimed disc is 8x more dose-efficient over
-50 h. Neither effect is visible in a total count. The distance between generated and real initial
-conditions, 1.27 against a 0.19 null, is also a spatial statistic. Memory notes
-`m2-aiming-controls-at-one-sixth-the-dose`, `aimed-disc-is-8x-more-dose-efficient`,
-`shift-has-a-measured-magnitude`.
+**Evidence (imported, partial).** Delivering the same agent to a selected cell subset instead of
+the whole domain controlled the tumor at **1/6** of the dose, and a targeted region was **8x** more
+dose-efficient over 50 h of simulated time. Neither effect appears in a total count. A measured
+distance between two families of initial conditions, **1.27** against a **0.19** null, is also a
+spatial statistic and no scalar reproduces it.
 
 **Forbids.** A calibration objective made only of counts, unless the registration says why and a
 scalar-only arm is reported beside it.
@@ -175,9 +177,10 @@ geometry and the transport scales permit it. Compare the domain size, the voxel 
 diffusion length √(D/λ), the interaction radius and the distance the intervention must cross. If
 the mechanism cannot reach, the experiment deletes the question instead of answering it.
 
-**Evidence (imported, one instance).** In the PhD, D = 0.3 gives a diffusion length of 2.45 µm in
-a 64 µm domain — below the injection radius, so the value is forced, not a compromise. Raising D
-deletes aiming in 6 of 6 seeds. Memory note `domain-is-64um-so-any-drug-diffusion-homogenises`.
+**Evidence (imported, one instance).** In one model a diffusion coefficient of 0.3 gives a
+diffusion length of **2.45 µm** in a **64 µm** domain — shorter than the radius of the injection
+itself, so the value is forced by the geometry rather than chosen as a compromise. Raising it
+deletes the spatial effect entirely, in **6 of 6** replicates.
 
 **Forbids.** Reporting a spatial result without the scales it depends on beside it: the domain,
 the voxel, and the diffusion or interaction length of whatever carries the effect.
@@ -192,12 +195,11 @@ that apart from a real improvement. Before an arm is called better: decompose th
 benefit term and its cost term, re-evaluate at matched mean cumulative cost (within 10%), and
 report how much of the difference the cost term alone explains.
 
-**Evidence.** Two independent sources. In the PhD the reward is optimal at commanded dose 0 while
-dose 0.4 cures, and the dose penalty is volume-weighted, so the uniform action is charged 15.9×
-for the same commanded dose (memory notes `dose-penalty-is-volume-weighted`,
-`uniform-policies-dose-low-and-open-loop`: measured commanded dose 0.14–0.20, flat in time and in
-tumor size). In robotics, broad randomisation is known to produce conservative, low-amplitude
-actions with little robustness gain ([arXiv:2011.02404](https://arxiv.org/abs/2011.02404),
+**Evidence.** Two independent sources. On one such objective the optimum sits at commanded dose
+**0** although dose **0.4** cures, and the arms that scored well were measured commanding
+**0.14–0.20**, flat in time and flat in tumor size — open loop, and rewarded for it. In robotics,
+broad randomisation is known to produce conservative, low-amplitude actions with little robustness
+gain ([arXiv:2011.02404](https://arxiv.org/abs/2011.02404),
 [docs/PRIOR_ART.md](docs/PRIOR_ART.md) §2).
 
 **Forbids.** Claiming robustness, generalisation or a calibration benefit from mean return alone.
@@ -219,7 +221,7 @@ Watchlist. One result is a verdict; a pattern across two independent closures be
   agentic system that exists has the orchestration and no benchmark of it. Needs the ablation of
   [docs/PROTOCOL.md](docs/PROTOCOL.md) (tasks run with and without the reviewer and the hooks)
   before it is anything more than a suspicion.
-- **ABM only, no learned surrogate for training.** Decided in the PhD on 2026-12-08 and in force
-  there. Here it is deliberately reopened as a question with PhysiCell as the oracle, which is
-  why it is not a law in this repository. Keep the two settings separate and never import a
-  conclusion from one into the other.
+- **Agent-based model only, no learned surrogate for training.** Settled that way in an earlier
+  project and still in force there. Here it is deliberately reopened as a question, with PhysiCell
+  as the oracle, which is why it is not a law in this repository. Keep the two settings separate
+  and never import a conclusion from one into the other.

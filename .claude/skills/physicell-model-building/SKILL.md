@@ -6,13 +6,12 @@ description: Build, validate and improve a PhysiCell model - cell types, substra
 # Building a PhysiCell model
 
 The engine is **PhysiCell**. Everything here applies to it whatever branch is checked out:
-`upstream` (pristine 1.14.2), `accelerated` (the speed work, what the PhD calls the vroom fork)
-or a `<model>-model` branch. The branch changes how fast a run goes, never what the model is.
+`upstream` (pristine 1.14.2), `accelerated` (the speed work) or a `<model>-model` branch. The branch changes how fast a run goes, never what the model is.
 `PHYSICELL_ROOT` names the repository; see [docs/INTEGRATION.md](../../../docs/INTEGRATION.md).
 
-In the PhD tree this work happened in a separate `PhysiCell_vroom_vroom` checkout with a
-`PhysiCell_cold` worktree. Read those paths as where a thing was measured, not as where to work
-now. Never touch the PhD stations or a running batch.
+Paths naming another checkout mean where a thing was measured, not where to work now. Never
+touch a machine that is running a batch, and ask the user before any remote access, even
+read-only.
 
 ## Loop
 
@@ -42,7 +41,7 @@ now. Never touch the PhD stations or a running batch.
 - pcdl: `pcdl.TimeStep(f, settingxml=None, verbose=False)`; `cell_type` is an object column holding the integer ID; `dead` is bool;
   use `output0*.xml` (not `output*.xml`, which also matches `initial`, `final`).
 - Speed measured: 326 cells, 2880 min in 4-9 s on one thread (2D, dx 10, dt_diffusion 0.01).
-- The thesis model has 3 um^3 cell volumes. A 500 um domain needs real volumes (tumor 2494, T cell 478 um^3, chosen).
+- Cell volume is a modelling choice, and a toy value does not carry: one reference model uses 3 um^3 cell volumes, while a domain an order of magnitude larger needs realistic ones (about 2494 um^3 for a tumor cell, 478 for a T cell). Set it from the model's own scale.
 
 ## Pitfalls
 
@@ -57,7 +56,7 @@ Repo: https://github.com/PhysiCell-Models/grammar_samples (sample models of the 
 
 | model | biology | copy it for |
 |---|---|---|
-| `tumor_immune_base` | macrophage polarization, CD8 cytotoxicity; `PhysiCell_settings.xml`, `cell_rules.csv` (11 lines), `cells.csv`, `custom_modules/custom.cpp` | CD8 plus macrophage rules (closest to the cold model) |
+| `tumor_immune_base` | macrophage polarization, CD8 cytotoxicity; `PhysiCell_settings.xml`, `cell_rules.csv` (11 lines), `cells.csv`, `custom_modules/custom.cpp` | CD8 plus macrophage rules; the closest sample to a tumor-immune model |
 | `tumor_immune_extended` | M0/M1/M2 macrophages, naive T cells becoming CD8, exhausted T cells | T cell states |
 | `epi_caf_invasion` | neoplastic cells, cancer-associated fibroblasts, ECM and inflammatory signal | the fibroblast barrier (only fibroblast model) |
 | `pdac_therapy` | PD-L1 hi/lo tumor, CD8 subtypes, CD4, macrophages; GVAX, nivolumab, urelumab; `config/ic_cells/` | drug or therapy on immune cells |
@@ -73,6 +72,6 @@ Rules CSV: no header, eight columns: cell type, signal, direction (increases or 
 
 Signals: oxygen, pressure, damage, dead, debris, contact with dead cell, contact with `<type>`, time, ecm, pro- and anti-inflammatory factor, IFN-gamma, IL-4, IL-10, EGF. Behaviors: cycle entry, necrosis, apoptosis, debris secretion, migration speed, migration persistence time, cell-cell adhesion, attack `<type>`, secretions, phagocytose apoptotic or necrotic cell, transform to `<type>`, asymmetric division to `<type>`.
 
-A T cell that attacks needs a `damage` to `apoptosis` rule on the target, as in `tumor_immune_base`. The same rule was needed in the cold model.
+A T cell that attacks needs a `damage` to `apoptosis` rule on the target, as in `tumor_immune_base`. Without it the attack is recorded and nothing dies.
 
 Model of the RL layer: skill `physigym-rl`.

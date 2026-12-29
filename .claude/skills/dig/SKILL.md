@@ -30,8 +30,8 @@ Ask all four, in this order, and write the answer to each even when it is "unkno
    settles it. The 64 µm domain at D = 0.3 gives a diffusion length of 2.45 µm — arithmetic, not a
    simulation, and it decides what any action can do ([L9](../../../LAWS.md)).
 3. **What else would explain the same observation?** Name at least two alternatives. An explanation
-   with no rivals has not been tested, it has been adopted. The PhD's uniform-action sweeps
-   differed in four hyperparameters **and** in chemotaxis, and chemotaxis alone reproduced the whole
+   with no rivals has not been tested, it has been adopted. A known case: two series differed in
+   four hyperparameters **and** in one cell behaviour, and that behaviour alone reproduced the whole
    collapse — the first explanation was confounded, and only naming rivals found that.
 4. **If it is true, what changes?** A lead whose confirmation changes nothing is not worth level 3,
    however interesting. Say so and stop.
@@ -91,8 +91,8 @@ entry as text in its report, written out ready to paste, and touches neither fil
   digging the first. Two half-digs settle nothing.
 - **Confirming instead of discriminating.** A test that the lead passes and its rivals would also
   pass has measured nothing. Ask what the rivals predict before running it.
-- **Quoting across model series.** A number measured on the thesis model does not settle a question
-  about the cold model ([L7](../../../LAWS.md)), however close the two look.
-- **A tie that looks like a signal.** The PhD's M1/M2 readout inverts at step 0 because a tie at
-  zero labels every macrophage M1. Check the boundary cases of a readout before building on it.
+- **Quoting across model series.** A number measured on one model does not settle a question about
+  another ([L7](../../../LAWS.md)), however close the two look.
+- **A tie that looks like a signal.** One binary cell-state readout inverted at step 0, because a
+  tie at zero put every cell in the first class. Check the boundary cases of a readout before building on it.
 - **Stopping at "it works".** A dig that confirms the lead still owes question 4: what changed.

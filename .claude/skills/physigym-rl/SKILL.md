@@ -6,64 +6,113 @@ description: Build, run and debug reinforcement learning on PhysiCell with Physi
 # PhysiGym and RL on PhysiCell
 
 The engine is **PhysiCell**; the `accelerated` branch only makes it faster and changes no result.
-The PhD paths below name a separate fork checkout, which is where this was measured, not where to
-work now — see [docs/INTEGRATION.md](../../../docs/INTEGRATION.md).
-
-Reference code, all working:
-- Package: `~/Documents/Git/PhysiGym/physigym/` (`custom_modules/physigym/physigym/envs/physicell_core.py` is the base class, `extending/` is the C++ to Python bridge).
-- Working model: `~/Documents/Git/PhysiGym/model/tumor_immune_tcells_v2/` (`custom.cpp`, `custom.h`, `config/`, `custom_modules/physigym/` with `physicell_model.py`, `wrapper.py`, `run.py`, `vectorized.py`, `init_conds.py`, `calib.py`, `TRAINING_GUIDE.md`).
-- Same stack on the fork: `custom_modules/physigym/` and `custom_modules/extending/` in `PhysiCell_vroom_vroom` (and its worktree `PhysiCell_cold`). Speed questions: skill `accelerate-physicell-model`. Model questions: skill `physicell-model-building`.
+Engine roots are resolved by `agentic_labo/config.py` and nowhere else — see
+[docs/INTEGRATION.md](../../../docs/INTEGRATION.md). Every number on this page was measured on one
+model: it is a reference point, not a property of PhysiGym, and none of them transfers to a new
+model without being re-measured ([L7](../../../LAWS.md)).
 
 ## How the pieces fit
 
-1. `CorePhysiCellEnv` (physicell_core.py) is never edited. It owns `reset` (starts PhysiCell with the settings XML), `step` (applies the action, advances `dt_gym`, observes), `close`.
-2. A model subclasses it as `ModelPhysiCellEnv` and implements the hooks that the base class raises `NotImplementedError` for: `get_action_space`, `get_observation_space`, `get_observation`, `get_info`, `get_terminated`, `get_reset_values`, `get_reward`, `get_img`. The reward lives in `get_reward`.
-3. `step(action)` takes a dict. Each key must match a `user_parameter`, `custom_variable` or `custom_vector` label of the XML (bool or int values go through `physicell.set_variable`, then `set_parameter`). The C++ side reads these in `custom.cpp` (`add_local_substrate` is the single drug entry point).
-4. `wrapper.py` sits on top: action mode, delta clipping, action repeat, observation mode, reward terms, traces.
-5. `run.py` trains (SAC) or runs a baseline (`--mode random`), `vectorized.py` and `resilient_sub_vec_env.py` run N envs in subprocesses.
+1. **The core env is never edited.** `CorePhysiCellEnv` (`physicell_core.py`) owns `reset` (starts
+   PhysiCell from the settings XML), `step` (applies the action, advances one gym step, observes)
+   and `close`.
+2. **A model subclasses it** as `ModelPhysiCellEnv` and implements the hooks the base class raises
+   `NotImplementedError` for: `get_action_space`, `get_observation_space`, `get_observation`,
+   `get_info`, `get_terminated`, `get_reset_values`, `get_reward`, `get_img`. The reward lives in
+   `get_reward` and nowhere else.
+3. **`step(action)` takes a dict**, and each key must match a `user_parameter`, `custom_variable`
+   or `custom_vector` label declared in the XML. Bool and int values go through
+   `physicell.set_variable`, the rest through `set_parameter`. The C++ side reads them in
+   `custom.cpp`, which is where an intervention gets **one** entry point — one function, so that
+   the dose gate has one thing to measure.
+4. **A wrapper sits on top** and owns what is an experimental choice rather than a model property:
+   action mode, delta clipping, action repeat, observation mode, reward terms, traces.
+5. **A training script** trains the agent or runs a baseline policy; a vectorized module runs N
+   envs in subprocesses.
 
-One PhysiCell env per process. Never create two envs in one runtime.
+**One PhysiCell env per process.** Never create two in one runtime: that is the engine's global
+state, not a convention.
 
 ## Install and import
 
-- PhysiGym installs a model by copying `physigym/` into a PhysiCell user project, then overlaying `model/<name>/custom_modules/physigym/*` onto `custom_modules/physigym/physigym/envs/`. The extension builds with `pip install --no-deps --no-build-isolation custom_modules/extending`.
-- On the laptop only `~/Documents/Git/PhysiCell/.venv` has both `extending` and `stable_baselines3`. Put three entries on `sys.path`: `custom_modules/physigym/physigym/envs`, `custom_modules/physigym`, and the repo root. Without the second one, `import physigym` loads another checkout and fails with an unrelated `img_*` keyword error.
-- Put the freshly built `extending` `.so` first on `PYTHONPATH`. The venv `.so` of 2026-09-30 still has the reset segfault.
-- Build the env from `cwd` = the tree root (it needs `config/` and the compiled `./project`).
-- Never mix vroom env files with PhysiGym files (imports break).
+- PhysiGym installs a model by copying its package into a PhysiCell user project, then overlaying
+  the model's own env files onto the installed `physigym/envs/`. The C++ extension builds with
+  `pip install --no-deps --no-build-isolation` from its `extending` directory.
+- **The interpreter is not interchangeable.** Only an environment where both the compiled
+  extension and the RL library are installed can run a training script; a script that drives a
+  real engine states its interpreter explicitly.
+- **Import order decides which checkout loads.** Several entries are needed on `sys.path` — the env
+  package, its parent, and the tree root. With one missing, the import silently resolves to another
+  checkout and fails later with an unrelated keyword error, which reads as a bug in your model.
+- Put the freshly built extension first on `PYTHONPATH`; a stale shared object is the usual cause
+  of a worker that dies at reset.
+- Build the env with the tree root as the working directory: it needs `config/` and the compiled
+  binary beside it. A wrong working directory loads **zero rules** and still exits 0
+  ([L2](../../../LAWS.md)).
+- Never mix the env files of two checkouts.
 
 ## Choices that change a result
 
-- Action space is a Python flag: `--action_mode full` (uniform disc, only `drug_1_dose` learned; default) or `targeted` (x, y, radius, dose). No XML selects it. Every XML declares the four `drug_1` slots.
-- Observation modes have one short ID each (images, scalars, scalars with extra features). Image mode names embed the grid size. For idea 2 the three arms are images, scalars plus Phi, scalars without Phi.
-- Reward in `TRAINING_GUIDE.md`: `w_cell * kills - dose_spent - w_smooth * |da|^2`. The dose term is volume weighted. Never weaken the drug penalty. A global reward scale (`--reward_scale auto`) is allowed because it keeps the balance between terms.
-- Action repeat 4 with `dt_gym` 15 min gives one decision per hour. Delta clipping happens in the wrapper, so the replay buffer stores the clipped action.
-- Default SAC: gamma 0.99, tau 0.005, lr 3e-4, autotune alpha, 13 envs, learning starts 5000, buffer 200000. Stabiliser flags (`--bootstrap_truncation`, `--huber`, `--grad_clip`, `--standardise_obs`) are off by default.
-- Time limit as terminal state is the default. The reward shaping of idea 2 is policy invariant only if terminal Phi is 0, so test that choice first.
-- Reported returns are a centred moving average over a trailing mean, undiscounted. Curves carry a mean and an sd band over seeds.
+Each of these is a condition of the experiment, fixed in the registration before the run, not a
+setting to adjust once the numbers are in.
 
-## Adding a reward term (idea 2 pattern)
+- **The action space is a Python flag, not an XML field.** A spatially uniform action and a
+  targeted one (position, radius, amplitude) are the same XML with a different wrapper. Declare
+  which one ran; the XML will not tell you.
+- **The observation mode gets one short ID** and one meaning, used in every file, figure and log
+  line. An image mode embeds its grid size in that ID.
+- **The cost term of the reward is frozen** once runs exist ([L6](../../../LAWS.md)). A global
+  scale over the whole reward is allowed, because it keeps the balance between terms; reweighting
+  one term is not. A cost term weighted by volume charges a uniform action far more than a targeted
+  one for the same commanded quantity — measured at 15.9x on one model — so its weight is often the
+  effect under study rather than a nuisance.
+- **Action repeat and the gym step length set the decision rate**, which is a condition. Report
+  decisions per simulated hour, not the raw step count.
+- **Delta clipping happens in the wrapper**, so the replay buffer stores the clipped action. Any
+  post-hoc reading of the commanded action is reading the clipped one.
+- **The terminal convention matters.** When the time limit is treated as a terminal state, a
+  potential-shaping term stays policy-invariant only if the potential is zero at that state. Test
+  that before trusting a shaped return.
+- **A reported return is usually smoothed.** State the window and whether it is discounted. Curves
+  carry a mean and a ±1 sd band over replicates ([L3](../../../LAWS.md)).
 
-1. Add the quantity as a method of `ModelPhysiCellEnv` that reads the cells once (for Phi: living T cells within r of the nearest living tumor cell, 0 if there are no T cells).
-2. Keep the state value of the previous step in the env (reset it in `get_reset_values`), so the shaping term is `gamma * Phi(s') - Phi(s)`.
-3. Log every term separately in `info`, and test the sum with a scripted policy before any training.
-4. Run the three gates: random, constant and untreated policies give the expected sign. Only then train.
-5. Ask `idea2-reward-reviewer` to review the diff.
+## Adding a reward term
+
+1. Add the quantity as a method of `ModelPhysiCellEnv` that reads the cells **once** per step.
+2. If it is a shaping term, keep the previous step's value in the env and reset it in
+   `get_reset_values`, so the term is `gamma * phi(s') - phi(s)`.
+3. Log every term of the reward **separately** in `info`. A sum alone cannot be debugged.
+4. Test the sum with scripted policies before any training: each term must have the expected sign
+   under a policy that never acts, one that always acts at the maximum, and one that acts at
+   random. Three cheap runs, and they catch a sign error that a week of training would hide.
+5. Have the diff reviewed against [LAWS.md](../../../LAWS.md), the cost term and the confound
+   questions in particular (`red-team`).
 
 ## Baselines and checks
 
-- Random policy: `run.py --mode random`. Reference (old model, targeted): return -28.9 ± 2.6, full dose -109.4 ± 7.3 (3 episodes). Re-measure on any new model.
-- A run that never doses (`train_action_delta_mean` at 0) has collapsed. Raise `w_cell` or check the reward scale.
-- Check the log for "Adding rule for X cells". A wrong cwd loads zero rules and every treated run becomes untreated.
-- Each lot is read apart. Never mix model series. Results of lot 6 stay in lot 6.
+- **Always run a no-action baseline and a random baseline** on the same model, quoted with n and
+  ±1 sd. A reference from another model means nothing here; re-measure.
+- **A policy that stopped acting has collapsed**, and the mean return will not say so. Watch the
+  magnitude of the action itself. A trained policy that doses low and flat — flat in time and flat
+  in the size of what it is treating — is open loop, whatever its return
+  ([L10](../../../LAWS.md)).
+- **Verify the rules count in the log** before trusting any treated arm ([L2](../../../LAWS.md)).
+- **Verify that the intervention reached the field**, not that the action was commanded: read the
+  substrate or the cell state (gate C in [docs/PROTOCOL.md](../../../docs/PROTOCOL.md)). With zero
+  diffusion and no boundary source, it arrives only where it is injected.
+- **Read each series apart.** Numbers of one series never repair another ([L7](../../../LAWS.md)).
 
 ## Pitfalls
 
-- Workers died at reset (segfault) before the fixes of 2026-11-23. `run_random_policy` has no pool rebuild: if all envs die it spins at 97% CPU without output.
-- Async stepping gains a few percent only. Repeat and alternate conditions when benchmarking: one run gave +15.3% and three alternated runs gave +3%.
-- `info` and traces: the trace folder is `run_{episode}`, so pool restarts overwrite old traces. Order by file time, not by number.
-- No ssh to a station while a lot runs without asking the user.
+- **A worker that segfaults at reset** can leave the pool spinning at full CPU with no output when
+  the loop has no rebuild. Check for live output, not for a live process.
+- **Asynchronous stepping gains a few percent**, not a factor: one run gave +15.3% and three
+  alternated runs gave +3%. Alternate the conditions when benchmarking anything stochastic.
+- **Trace folders are named by episode**, so a restarted pool overwrites old traces. Order by file
+  time, not by number.
+- **Never touch a station while a batch runs** without asking the user first, even read-only.
 
 ## Not verified here
 
-The fork copy of `run.py` and `wrapper.py` was not diffed against the PhysiGym copy in this session. Before porting a change, diff both and classify every hunk (critic study, other experiment, PhysiGym newer).
+No training has been run from this repository. Everything above is a contract and a set of checks;
+the first run that exercises it owes a log entry with its own numbers.

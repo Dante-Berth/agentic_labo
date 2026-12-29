@@ -60,7 +60,7 @@ measured: cite the row's file, never copy the number into a second file.
 | Build or change a model | `/physicell-model-building`; `/source-a-parameter` for each new constant |
 | Make it faster | `/accelerate-physicell-model`, then L1 |
 | Train a policy | `/physigym-rl`; the reward formula is frozen |
-| Calibrate | L4 and L8; [docs/INVENTORY.md](docs/INVENTORY.md) — nothing exists yet, the scaffold is the PhD's `sa_driver.py` |
+| Calibrate | L4 and L8; [docs/INVENTORY.md](docs/INVENTORY.md) — nothing exists here yet, and the nearest scaffold is a sensitivity driver, not a fit |
 | Write code in `agentic_labo/` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the purity boundary; [.claude/rules/code_philosophy.md](.claude/rules/code_philosophy.md) |
 | Choose a library for a hot path | [.claude/rules/performance.md](.claude/rules/performance.md) — stage 2 is the unprofiled one |
 | Write a tool or an MCP server | [docs/UPSTREAM.md](docs/UPSTREAM.md) first: duplicating UQ-PhysiCell or PhysiCell-Studio is a bug |
@@ -68,10 +68,10 @@ measured: cite the row's file, never copy the number into a second file.
 | Put the claim in a paper or a slide | [docs/PRIOR_ART.md](docs/PRIOR_ART.md) — the mechanism is not novel outside biology |
 | Report a result | `/rapport-cours`, then `/report-detailed` |
 | End a session that produced a number | `/logentry`, unasked, same turn, then one line. Never push |
-| Read a vendored skill | [.claude/skills/VENDORED.md](.claude/skills/VENDORED.md) — five carry PhD paths that are wrong here |
+| Read a vendored skill | [.claude/skills/VENDORED.md](.claude/skills/VENDORED.md) — five carry paths from the repository they came from, wrong here |
 
-**A number in the thesis** lives in the PhD repository, not here. Cite it; do not copy it without
-its source.
+**A number measured elsewhere stays elsewhere.** Cite it with its run conditions; never copy it
+into a result of this repository without re-measuring it here.
 
 ## Precedence ladder
 

@@ -1,34 +1,33 @@
 # Vendored skills
 
-Five skills are **copies** from the PhD repository (`Documents/Git/phd/.claude/skills/`), taken
-2026-12-29. They were copied rather than rewritten because their content is measured: the
-acceleration ranking, the dt choice, the rules-CSV format and the report layout all come from runs,
-and retyping them would lose the provenance without gaining anything.
+Five skills started as **copies** from the owner's earlier repository, taken 2026-12-29. They were
+copied rather than retyped because their content is measured: the acceleration ranking, the
+diffusion time-step choice, the rules-CSV format and the report layout all come from runs, and
+retyping them would have lost the provenance without gaining anything.
 
-| Skill | Copied from | State here |
-|---|---|---|
-| `accelerate-physicell-model` | phd | **header rewritten**, body byte-identical; paths point at the PhD tree |
-| `physicell-model-building` | phd | **header rewritten**, body byte-identical; paths point at the PhD tree |
-| `physigym-rl` | phd | **header rewritten**, body byte-identical; paths point at the PhD tree |
-| `rapport-cours` | phd (with `cours.sty`, `template.tex`, the figures template) | writes into `reports/<date>/<name>/`, which does **not** exist yet |
-| `report-detailed` | phd | companion of the above |
+| Skill | State here |
+|---|---|
+| `accelerate-physicell-model` | header rewritten, body **generalised**: the numbers are kept, the model they were measured on is no longer treated as the model |
+| `physicell-model-building` | header rewritten, body **generalised** the same way |
+| `physigym-rl` | **rewritten** around the contract (hooks, one env per process, which choices are conditions) rather than around one study's arms |
+| `rapport-cours` | writes into `reports/<date>/<name>/`, which does **not** exist yet |
+| `report-detailed` | companion of the above |
 
-The three headers were rewritten because their `description:` said "on the vroom fork", and that
-one line is what an agent reads when it selects a skill — so every routed agent was being told the
-fork is the engine. The engine is PhysiCell; the fork is its `accelerated` branch and brings only
-speed. Every measured number in the bodies is untouched.
+The headers were rewritten first, because a `description:` line saying "on the vroom fork" is what
+an agent reads when it selects a skill — so every routed agent was being told the fork is the
+engine. The engine is PhysiCell; the fork is its `accelerated` branch and brings only speed.
 
 ## What is stale in them, and what to do about it
 
-They name absolute paths in the PhD tree: `exploration/dt_check`, `ref_models/grammar_samples`,
-the `PhysiCell/.venv` interpreter, `experiments/<name>/make_<name>_report.py`. Those paths are
-correct **there**. Here, the replacement is `agentic_labo/config.py`, which is the only module
-that resolves an engine root ([docs/INTEGRATION.md](../../docs/INTEGRATION.md)).
+They still name absolute paths of the tree they were written in: a `dt_check` directory, a
+reference-model clone, a particular virtual environment, a per-experiment report script. Those
+paths are correct **there**. Here the replacement is `agentic_labo/config.py`, the only module that
+resolves an engine root ([docs/INTEGRATION.md](../../docs/INTEGRATION.md)).
 
 Until a skill is adapted, read its paths as evidence of where a thing was measured, not as an
 instruction about where to find it now. A measured number in them stays valid for **the model it
-was measured on** ([LAW L7](../../LAWS.md)) — the thesis model, mostly, which is not the cold model
-and not whatever this repository builds next.
+was measured on** ([LAW L7](../../LAWS.md)) — mostly a 64 µm toy model, which is neither a larger
+model nor whatever this repository builds next.
 
 Adapting one is a small commit of its own: change the paths, keep every number and every "not
 measured" line exactly as it is.
@@ -42,9 +41,9 @@ measured" line exactly as it is.
 - `physicell-model-building` carries three facts that cost experiments to learn: a fibroblast ring
   does not block a motile CD8 cell mechanically; `attack_rates` only add damage, so death needs a
   rule; the rules CSV v3 has eight columns.
-- `physigym-rl` states that the action mode is a Python flag, not an XML setting, and gives the
-  reward as `w_cell * kills - dose_spent - w_smooth * |da|^2` — the formula [L6](../../LAWS.md)
-  forbids weakening.
+- `physigym-rl` states that the action mode is a Python flag and not an XML setting, that one
+  process holds exactly one env, and that a volume-weighted cost term charged a uniform action
+  15.9x more than a targeted one — which is why [L6](../../LAWS.md) forbids reweighting it.
 
 ## Not vendored
 

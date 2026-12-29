@@ -141,7 +141,7 @@ The other boxes follow the same discipline:
   letter and leaves the rest outside.
 - Each property gets a proof or a citation; a proof states where it stops holding.
 - Cite where the idea appears (`\citep`, `\citet`, `\citealp` inside parentheses), not in a block at the end. One `.bib` per
-  report folder; copy entries from `bib/thesis.bib` when they exist. No `%` comment on the line of an entry key (bibtex loses
+  report folder; copy entries from the project bibliography when they exist. No `%` comment on the line of an entry key (bibtex loses
   the entry); an entry written from memory is marked unchecked at the top of the `.bib` and listed to the user.
 - Words go in captions, symbols and code names in figures, so one figure set serves both languages; the caption says
   « données synthétiques » when they are.

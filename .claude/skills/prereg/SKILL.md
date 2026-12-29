@@ -53,8 +53,8 @@ large effects. Say which effect the chosen n can detect, and when the answer is 
 one", say that too — a study that cannot resolve the effect it is looking for should be rescoped
 before it is run, not after.
 
-Pair where you can. The PhD's harnesses run the same layouts and seeds across conditions and report
-the paired difference with its standard error and t, over twelve pairs — that reads an effect a
+Pair where you can. A harness that runs the same layouts and the same replicate units across every
+condition, and reports the paired difference with its spread over a dozen pairs, — that reads an effect a
 between-group comparison at the same cost would miss.
 
 **Reads is the part that prevents the quiet failure.** List every quantity that will be examined.

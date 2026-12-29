@@ -5,8 +5,8 @@ description: How to make a PhysiCell model run faster (the accelerated branch's 
 
 # Accelerating a PhysiCell model
 
-Speed is the **only** thing this skill is about. The `accelerated` branch of PhysiCell — what the
-PhD calls the vroom fork — changes no result: it is the same model format, the same rules, the
+Speed is the **only** thing this skill is about. The `accelerated` branch of PhysiCell changes no
+result: it is the same model format, the same rules, the
 same substrates. If a speed change moves a number, that is a bug, which is why every item below
 carries its correctness check.
 
@@ -38,7 +38,7 @@ Typical 2D physigym model today: diffusion about 57%, mechanics 12%, gradients 8
 | Large `dt_diffusion` (opt-in) | Fewer diffusion steps per mechanics step; decide with `exploration/dt_check` | changes trajectories, see below |
 | Opt-in solvers | `BIOFVM_SOLVER=cn_adi` (2D, needs r = D dt / dx^2 at most 1), `BIOFVM_CELL_STEP=exp_strang`, `BIOFVM_LOD_RECIPROCAL=1` | LOD_RECIPROCAL 1.67 to 1.74x in part 1; none of these is bit-identical |
 
-Net for the lot 6 disc model: 110.9 to about 49 ms per gym step (2.3x), 12 envs from 37.7 to 73.4 gym steps/s.
+Net on the reference model (64 µm domain, uniform disc action): 110.9 to about 49 ms per gym step (2.3x), 12 envs from 37.7 to 73.4 gym steps/s.
 Against upstream PhysiCell on 17 sample projects (1 thread): BioFVM alone 2.52x geometric mean (1.0 to 8.8x), full fork 3.05x. Diffusion-heavy projects gain most (template 10.5x), fibre mechanics gains nothing (physimess 1.0x). A model with few substrates and many cells will gain less than one with many substrates on a fine grid, so profile before you promise a factor.
 
 ## Choosing dt_diffusion
@@ -69,7 +69,7 @@ LOD (the default solver) is unconditionally stable but loses accuracy when D dt 
 
 ## Recommendations from the acceleration review (exploration/acceleration_review.md, 12 December 2026)
 
-Measured on the lot 6 physigym model (64 x 64 grid, 5 substrates, about 160 cells, 1 thread). Cost model: step = R + c n with R = 27 ms and c = 34 us per diffusion step, so an infinitely fast diffusion solver gives at most 1.76x. Re-measure on any other model before you reuse a factor.
+Measured on one reference model (64 x 64 grid, 5 substrates, about 160 cells, 1 thread). Cost model: step = R + c n with R = 27 ms and c = 34 us per diffusion step, so an infinitely fast diffusion solver gives at most 1.76x. Re-measure on any other model before you reuse a factor.
 
 Profile of one gym step at dt 0.025 (45 ms): diffusion 16.6 ms (37%), velocity 10.2 (23%), cell-cell interactions 9.5 (21%), Python and bridge 2.8, secretion and uptake 2.1, the rest 3.1.
 
@@ -78,7 +78,7 @@ Ranked, in the order to try them:
 1. **`dt_diffusion` 0.05 to 0.1 with LOD and `BIOFVM_CELL_STEP=exp_strang`.** 300 seeds per arm: equivalent to dt 0.01, every 95% CI within 0.24 SD. Paired speed against dt 0.01: dt 0.1 2.50x, dt 0.05 2.11x, dt 0.025 with both options 2.01x. LOD stays positive at every dt; the error grows linearly with dt (order 1.07). CN-ADI is unstable from r about 5.7, so it is excluded at 0.1. Trap: a gym step lasts 15 + dt minutes, so compare episode lengths in minutes, not in steps. An earlier note advised 0.05 to 0.1 from synthetic tests whose rates were 10x too weak; the limit must include the factor V_cell / V_voxel (about 3 for 2 to 3 um^3 cells in 1 um^3 voxels). Always run the real-episode seed study.
 2. **Faster `UniformRandom`** (default now, bit-identical, 2 full episodes and 6 episodes against the earlier study): 48 to 35 ns per draw, cell-cell interactions 12.6 to 8.4 ms, wall -10%.
 3. **`PHYSICELL_SKIP_ZERO_DRAWS=1`** (opt-in, same model law, different random stream): no draw when the probability is 0 or less. Interactions 13.2 to 2.95 ms.
-4. **`PHYSICELL_MECH_VOXEL=5`** (opt-in, default 30 um): the voxel must stay at least as large as the largest interaction distance (1.25 (r_i + r_j), about 2.8 um for the thesis cells). Velocity per cell 541 ns at 30 um, 370 at 5 um. Items 3 and 4 together: wall 55.9 to 39.2 ms (-30%) on one seed; seed study at 300 seeds: equivalent, 1.21x at dt 0.025. For the 500 um cold model set the voxel from its own largest cell radius.
+4. **`PHYSICELL_MECH_VOXEL=5`** (opt-in, default 30 um): the voxel must stay at least as large as the largest interaction distance (1.25 (r_i + r_j), about 2.8 um for the cells of that model). Velocity per cell 541 ns at 30 um, 370 at 5 um. Items 3 and 4 together: wall 55.9 to 39.2 ms (-30%) on one seed; seed study at 300 seeds: equivalent, 1.21x at dt 0.025. On any other model, set the voxel from its own largest cell radius; the default is not a constant of nature.
 5. **More envs per machine.** Throughput scales with physical cores. EnvPool-style async stepping beats Python subprocesses by 2.8x in the literature, but the physigym singletons force one env per process.
 6. **Not yet done:** skip the tridiagonal solve for D = 0 substrates (decay only, rho / (1 + lambda dt); needs a measurement because the loop already vectorises over substrates); SIMD across independent lines (BioFVM-B layout, gain unknown at 4096 voxels); Morton sorting of cells (low priority, hot data is small); float32 fields (at most 1.2x on the step, needs a seed study).
 
@@ -97,10 +97,10 @@ Rejected or not worth it here, with the reason:
 - After any header change run `rm -f *.o`: the Makefile has no header dependencies.
 - After changing `custom_modules/extending/physicellmodule.cpp`, reinstall the extension (`pip install --no-deps --no-build-isolation custom_modules/extending`), or physigym runs the old code.
 - Pin cores and threads when timing. Oversubscription, E-cores and link-order alignment each move timings by 10% or more. The Makefile pins alignment of the hot BioFVM objects.
-- Mechanics is O(N^2) when the 30 um mechanics voxel covers the whole domain (the 63 um thesis model). A 500 um cold-tumor domain does not have this problem, so the pre-filter gain is smaller there. Not measured for that model.
+- Mechanics is O(N^2) whenever the 30 um mechanics voxel covers the whole domain, which is the case for a 63 um domain. A domain an order of magnitude larger does not have that problem, so the pre-filter gain is smaller there. Not measured on such a model.
 - Leave `fakebin/sleep` on `PATH` when you time an upstream build, because upstream sleeps 1 s on cell loading.
 - `worm` segfaulted once in 3 runs at 6 threads in both builds. Do not run untested threaded models unattended.
 
 ## Not measured
 
-Bit-identity above 1 thread, 3D through physigym, 3D grids with Dirichlet nodes, a non-AVX2 build, episodes with many more cells, and the cold-tumor models of this branch (their `dt_diffusion` 0.01 is the lot 6 value, not validated).
+Bit-identity above 1 thread, 3D through physigym, 3D grids with Dirichlet nodes, a non-AVX2 build, episodes with many more cells, and any model whose diffusion time step was inherited from another model rather than validated on its own.

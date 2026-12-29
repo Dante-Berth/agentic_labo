@@ -16,7 +16,8 @@ about simulators.
 
 This is the one rule that is a boundary rather than a preference, because the cost of breaking it
 is measured: the moment a summary function takes a path instead of parsed content, the test suite
-needs PhysiCell installed and stops running on a laptop. That has happened in the PhD repository.
+needs PhysiCell installed and stops running on a laptop. That has happened before, in a
+neighbouring repository, and it cost more than the discipline does.
 
 - **Pure:** `domain/`, `summaries/`, and `explore/` when it is written. They take data structures and return data
   structures. They read no file, start no process, consult no clock and read no environment
