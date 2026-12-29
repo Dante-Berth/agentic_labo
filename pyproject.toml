@@ -1,0 +1,46 @@
+[project]
+name = "agentic-labo"
+version = "0.1.0"
+description = "A simulation laboratory for agent-based tumor models: build, accelerate, run, calibrate, decide."
+readme = "README.md"
+# >=3.11 is forced by uq-physicell, which needs pcdl>=4.1.9, which needs >=3.11 (measured
+# 2026-12-29 by a failed resolution, not assumed).
+requires-python = ">=3.11,<4"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+# The pure half needs numpy and scipy only, so `uv run pytest` works with no PhysiCell,
+# no C++ toolchain and no GPU. Everything heavier is an extra.
+[project.optional-dependencies]
+model = ["physicell-settings>=0.7.0"]          # GPLv3 — see docs/UPSTREAM.md before shipping
+calib = ["cma>=3.3", "botorch>=0.11", "uq-physicell>=1.2.12"]
+report = ["matplotlib>=3.7"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agentic_labo"]
+
+[tool.pytest.ini_options]
+testpaths = ["agentic_labo/tests"]
+markers = [
+    "integration: needs a PhysiCell checkout, a C++ toolchain, or a built PhysiGym",
+]
+# Integration tests are deselected by default: the suite must run on a laptop in seconds.
+addopts = "-m 'not integration' --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Vendored skill templates are copies from the PhD repository (see .claude/skills/VENDORED.md).
+# They are reformatted when they are adapted, not before, so the copy stays diffable against
+# its source.
+extend-exclude = [".claude/skills/rapport-cours"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
