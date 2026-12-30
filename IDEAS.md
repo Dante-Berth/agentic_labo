@@ -127,3 +127,10 @@ dilutes the two that were already working, so the trade is now measured rather t
 "what would have to be true" clause above still stands, and it gains a second half: the weights must
 move the adhesion error **without** giving back the rate. That is the criterion an `## R3` would
 register.
+
+→ **Left 2026-12-30, registered as [R3](PREREG.md).** The criterion became two thresholds rather
+than one combined number, because a single number over two parameters needs a weighting of its own
+— the very thing under test. What the entry did not foresee: the study is mostly **free**.
+`RandomSearch.ask` never reads a score, so R2's recorded points can be re-scored at any weighting
+and give exactly the random search that weighting would have produced; only the evolution arm needs
+the engine.
