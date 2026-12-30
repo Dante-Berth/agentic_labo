@@ -1,0 +1,240 @@
+{
+  "what": "paired re-analysis of R1 and R2 plus two unregistered baselines",
+  "engine_calls": 0,
+  "source": {
+    "R1": "results.json",
+    "R2": "results_r2.json"
+  },
+  "studies": {
+    "R1": {
+      "registered": "R1",
+      "truth": {
+        "rate": 0.0025,
+        "adhesion": 1.0
+      },
+      "prior_centre": {
+        "rate": 0.002,
+        "adhesion": 1.05
+      },
+      "prior_centre_relative_error": {
+        "rate": 0.2,
+        "adhesion": 0.050000000000000044
+      },
+      "methods": {
+        "random": {
+          "selected_relative_error": {
+            "rate": 0.05798980738821191,
+            "adhesion": 0.6015478079622634
+          },
+          "oracle_in_evaluated_set": {
+            "rate": 0.01201339344441367,
+            "adhesion": 0.02685579350388485
+          },
+          "paired_selected_minus_control": {
+            "rate": {
+              "per_replicate": [
+                0.0689,
+                -0.2309,
+                -0.3535,
+                -0.385,
+                0.0
+              ],
+              "mean": -0.18009612472408,
+              "sd": 0.20559731681839027,
+              "se": 0.09194591527949628,
+              "standard_errors_from_zero": 1.958718059161471
+            },
+            "adhesion": {
+              "per_replicate": [
+                0.3507,
+                -0.0228,
+                -0.4499,
+                0.2228,
+                0.0
+              ],
+              "mean": 0.02015550102089749,
+              "sd": 0.3055996589526056,
+              "se": 0.13666832226375566,
+              "standard_errors_from_zero": 0.14747748920191958
+            }
+          },
+          "selected_point_index_in_budget": [
+            19,
+            21,
+            20,
+            1,
+            0
+          ],
+          "beats_prior_centre": {
+            "rate": true,
+            "adhesion": false
+          }
+        },
+        "evolution": {
+          "selected_relative_error": {
+            "rate": 0.04049864818876564,
+            "adhesion": 0.46630875604597327
+          },
+          "oracle_in_evaluated_set": {
+            "rate": 0.009763957966051097,
+            "adhesion": 0.023877171934738838
+          },
+          "paired_selected_minus_control": {
+            "rate": {
+              "per_replicate": [
+                -0.0063,
+                -0.2691,
+                -0.3674,
+                -0.3451,
+                0.0
+              ],
+              "mean": -0.19758728392352626,
+              "sd": 0.18119884497413194,
+              "se": 0.08103458696132103,
+              "standard_errors_from_zero": 2.438308027877498
+            },
+            "adhesion": {
+              "per_replicate": [
+                0.479,
+                -0.3621,
+                -0.3127,
+                -0.3796,
+                0.0
+              ],
+              "mean": -0.11508355089539266,
+              "sd": 0.36614547399068964,
+              "se": 0.16374523389941265,
+              "standard_errors_from_zero": 0.7028207670831356
+            }
+          },
+          "selected_point_index_in_budget": [
+            21,
+            25,
+            1,
+            29,
+            0
+          ],
+          "beats_prior_centre": {
+            "rate": true,
+            "adhesion": false
+          }
+        }
+      }
+    },
+    "R2": {
+      "registered": "R2",
+      "truth": {
+        "rate": 0.0025,
+        "adhesion": 1.0
+      },
+      "prior_centre": {
+        "rate": 0.002,
+        "adhesion": 1.05
+      },
+      "prior_centre_relative_error": {
+        "rate": 0.2,
+        "adhesion": 0.050000000000000044
+      },
+      "methods": {
+        "random": {
+          "selected_relative_error": {
+            "rate": 0.09073312754232485,
+            "adhesion": 0.294647908257788
+          },
+          "oracle_in_evaluated_set": {
+            "rate": 0.01201339344441367,
+            "adhesion": 0.02685579350388485
+          },
+          "paired_selected_minus_control": {
+            "rate": {
+              "per_replicate": [
+                0.0498,
+                -0.2309,
+                -0.2188,
+                -0.3473,
+                0.0105
+              ],
+              "mean": -0.14735280456996705,
+              "sd": 0.1702114247958141,
+              "se": 0.07612086327810672,
+              "standard_errors_from_zero": 1.9357742177938162
+            },
+            "adhesion": {
+              "per_replicate": [
+                -0.3239,
+                -0.0228,
+                -0.7422,
+                -0.3227,
+                -0.0222
+              ],
+              "mean": -0.28674439868357793,
+              "sd": 0.2956894180171378,
+              "se": 0.13223632778273423,
+              "standard_errors_from_zero": 2.1684237871056298
+            }
+          },
+          "selected_point_index_in_budget": [
+            37,
+            21,
+            13,
+            23,
+            36
+          ],
+          "beats_prior_centre": {
+            "rate": true,
+            "adhesion": false
+          }
+        },
+        "evolution": {
+          "selected_relative_error": {
+            "rate": 0.06846383943169693,
+            "adhesion": 0.160686965886259
+          },
+          "oracle_in_evaluated_set": {
+            "rate": 0.009921294295929042,
+            "adhesion": 0.023130107208477434
+          },
+          "paired_selected_minus_control": {
+            "rate": {
+              "per_replicate": [
+                -0.0457,
+                -0.2691,
+                -0.2807,
+                -0.3186,
+                0.0661
+              ],
+              "mean": -0.16962209268059497,
+              "sd": 0.1698043891691109,
+              "se": 0.07593883141199219,
+              "standard_errors_from_zero": 2.233667407394531
+            },
+            "adhesion": {
+              "per_replicate": [
+                -0.0288,
+                -0.3621,
+                -0.8473,
+                -0.6923,
+                -0.173
+              ],
+              "mean": -0.420705341055107,
+              "sd": 0.34431649156325567,
+              "se": 0.1539830161819345,
+              "standard_errors_from_zero": 2.732154178341551
+            }
+          },
+          "selected_point_index_in_budget": [
+            17,
+            25,
+            25,
+            23,
+            31
+          ],
+          "beats_prior_centre": {
+            "rate": true,
+            "adhesion": false
+          }
+        }
+      }
+    }
+  }
+}
