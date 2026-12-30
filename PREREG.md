@@ -35,7 +35,17 @@ lists it as one.
 
 ---
 
-## R1 — The synthetic twin: does calibration beat drawing from the prior? (registered 2026-12-29, status: open)
+## R1 — The synthetic twin: does calibration beat drawing from the prior? (registered 2026-12-29, status: closed 2026-12-30, **partial**)
+
+**Outcome.** Not a kill: both searches beat the control on the rate, by a factor **6** (evolution
+0.040 ± 0.041 against 0.238 ± 0.162) and a factor **4** (random 0.058 ± 0.070). The registered
+success line is **not** met, because it asked for two things and only the first held: the mean
+error is below half the control's, but the ±1 sd intervals overlap — evolution reaches
+[0.000, 0.081] against the control's [0.076, 0.400], an overlap **0.005 wide**. At n = 5 the
+control's sd is set by its best and worst draw, so the second clause was a stricter test than
+intended; it is reported as written and not relaxed after the fact. The adhesion prediction held:
+random ends **worse** than the control (0.602 ± 0.254 against 0.581 ± 0.260).
+Entry: [log L306](RESEARCH_LOG.md#L306).
 
 **Hypothesis.** On a known truth observed through noisy pseudo-biopsies, a search at a fixed
 budget recovers the tumor cycle rate, and does **not** recover the tumor-tumor adhesion.

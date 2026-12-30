@@ -302,3 +302,55 @@ PhysiCell; 6 integration tests pass against PhysiCell 1.14.2 in 64 s.
 because the offsets move with the model's label list; and a name that occurs twice is refused
 rather than guessed. Still missing before any number over a *set* of runs: the batch runner,
 `taskset`, retries and `cost.csv`.
+
+## 2026-12-30 — The synthetic twin: the rate is recovered, the adhesion is not, and both at the same discrepancy
+
+**What ran.** [R1](PREREG.md) in full: one truth, then **400 engine calls** — 2 methods × 5
+replicates × a budget of 40 — in **154.1 min** of wall time on six workers pinned one per physical
+core, **8.98 core-hours** in all. The truth at (2.5e-3, 1.0) gives counts (374, 509, 723, 1008) and
+radii (17.22, 17.29, 17.29, 17.48) µm at the four biopsy times. Results:
+[`experiments/2026-12-29_twin/results.json`](experiments/2026-12-29_twin/results.json).
+
+**The registered reading.** Relative error |θ̂ − θ|/θ, mean ± 1 sd over the 5 replicates, against
+the control, which is each replicate's first prior draw.
+
+| | rate | adhesion | discrepancy at the best point | s per call |
+|---|---|---|---|---|
+| evolution | **0.040 ± 0.041** | 0.466 ± 0.260 | 0.872 ± 0.254 | 87.9 ± 41.6 |
+| random | **0.058 ± 0.070** | 0.602 ± 0.254 | 0.869 ± 0.247 | 73.9 ± 30.8 |
+| control (one prior draw) | 0.238 ± 0.162 | 0.581 ± 0.260 | 2.190 ± 1.058 | — |
+
+**Verdict: partial, and the half that failed is the interval clause, not the effect.** R1 asked for
+two things at once: a mean error below half the control's, **and** disjoint ±1 sd intervals. The
+first holds by a factor 6 and 4. The second does not: evolution spans [0.000, 0.081] against the
+control's [0.076, 0.400], an overlap **0.005 wide**. With n = 5 the control's sd is set by its best
+and its worst draw — one replicate drew 0.028 and another 0.398 — so that clause tested the spread
+of the prior more than the gain of the search. It is reported as registered. The kill clause did
+not fire: both searches beat the control on the rate.
+
+**The adhesion was predicted not to be recovered, and it is worse than that.** Random search ends
+**further from the truth than the prior** (0.602 ± 0.254 against 0.581 ± 0.260): 40 calls spent on
+this parameter are 40 calls that moved it away. The mechanism is visible in one pair of numbers:
+the two methods reach **the same discrepancy** (0.869 and 0.872, a difference far inside their sd)
+while recovering **opposite adhesions** — 1.27 ± 0.65 and 0.86 ± 0.56. The data fit as well at
+either, so the search fills a flat direction with whatever its last proposal held. That is
+[LAW L4](LAWS.md) measured instead of asserted, and the probe's warning was the reason to predict
+it: the adhesion moves the radius of gyration by about 1 µm, which is exactly its declared noise.
+
+**One replicate bought nothing with 40 calls.** In replicate 4 the first prior draw was the best
+point for **both** methods, at an error of 0.028 on the rate. The search is a gain in expectation,
+not in every replicate, and with 5 replicates one such draw is 20% of the sample.
+
+**What the two methods cost is not what they are worth.** The evolution strategy is better on the
+rate (0.040 against 0.058, and a recovered value of 0.0025046 ± 0.000153 against
+0.0025361 ± 0.000235) yet it costs **19% more per engine call** (87.9 against 73.9 s). It
+concentrates on the truth, and near the truth the tumor is larger, so each call runs longer.
+Equal-budget comparisons between calibration methods must therefore be read in **core-hours as well
+as calls** — 4.88 against 4.10 for the same 200 calls — or the better method is charged nothing for
+being better. The budget in [NEXT.md](NEXT.md) step 3 is written in calls; it needs the second
+column before CMA-ES, BO and ABC-SMC are compared.
+
+**Verdict:** the laboratory recovers a parameter the data constrain, by a factor 4 to 6 over
+guessing, and names the one it cannot. What it does not yet have is a second observation channel
+able to see the adhesion: until one exists, step 3's posterior will be wide in that direction for a
+reason that is in the data, not in the method.

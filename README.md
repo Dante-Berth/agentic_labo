@@ -29,7 +29,28 @@ frame's own XML, and **a label name is not a row number**. On the reference mode
 wrong one is invisible. The reader in `results/cells.py` refuses an ambiguous name instead of
 picking one, and refuses a gap or an overlap in the label offsets.
 
-Status: 247 unit tests, 6 integration tests against a built PhysiCell 1.14.2, green.
+Status: 330 unit tests, 6 integration tests against a built PhysiCell 1.14.2, green.
+
+## The second result: what a calibration recovers, and what it only appears to
+
+A known truth, observed through noisy pseudo-biopsies, calibrated at a budget fixed in advance —
+400 engine calls, 8.98 core-hours, registered as [R1](PREREG.md) before the truth was run
+([design](experiments/2026-12-29_twin/DESIGN.md), [entry](RESEARCH_LOG.md#L306)).
+
+- **The cycle rate is recovered**, by a factor **4 to 6** over one draw from the prior (relative
+  error 0.040 ± 0.041 against 0.238 ± 0.162 over 5 replicates).
+- **The adhesion is not** — and random search leaves it **further from the truth than the prior**
+  (0.602 ± 0.254 against 0.581 ± 0.260). The two searches reach **the same** discrepancy
+  (0.869 and 0.872) at **opposite** adhesions (1.27 and 0.86). The data fit equally at either, so
+  the search fills the flat direction with whatever it proposed last. A calibration that reported
+  only its best fit would have reported a confident wrong value, twice, in two directions.
+- **An equal budget in engine calls is not an equal budget.** The better method costs **19% more
+  per call** (87.9 ± 41.6 against 73.9 ± 30.8 s), because it concentrates where the tumor is
+  larger. Comparisons here report calls *and* core-hours.
+
+R1's own success line asked for a factor 2 **and** disjoint ±1 sd intervals; the first holds, the
+second fails by an overlap 0.005 wide, so the outcome is recorded as **partial** rather than
+relaxed after the fact.
 
 ## What is not done
 

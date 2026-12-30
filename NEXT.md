@@ -70,11 +70,31 @@ distance), then three methods at an equal simulation budget: CMA-ES, Bayesian op
 **Gate before any RL:** a held-out score, and posterior contraction against the prior. A parameter
 the data do not constrain is named, not fixed silently ([LAW L4](LAWS.md)).
 
-### Step 4 — Synthetic twin · **to write, buys L4**
+**The equal budget is two columns, not one.** Step 4 measured a method that concentrates near the
+truth paying **19% more per engine call** than one that samples the whole prior, because the tumor
+is larger there (87.9 ± 41.6 against 73.9 ± 30.8 s, 4.88 against 4.10 core-hours for the same 200
+calls). Calls alone charge the better method nothing for being better, so every comparison here
+reports **calls and core-hours** ([log L306](RESEARCH_LOG.md#L306)).
 
-A known truth model produces noisy pseudo-biopsies at t0, t7, t14, including variants where the
-calibrated model is misspecified (one rule missing). Measure whether each method recovers the
-parameters, and how far off it is.
+### Step 4 — Synthetic twin · **well-specified arm done; misspecified arm open**
+
+Done, and it is what [LAW L4](LAWS.md) now rests on:
+[`experiments/2026-12-29_twin/`](experiments/2026-12-29_twin/DESIGN.md) ran
+[R1](PREREG.md) on a known truth observed through noisy pseudo-biopsies at 180/360/540/720 min —
+400 engine calls, 8.98 core-hours. Both searches beat one prior draw on the cycle rate by a factor
+4 to 6; neither recovers the adhesion, and random search leaves it **further off than the prior**.
+The two methods reach the same discrepancy at opposite adhesions, which is the flat direction
+measured ([log L306](RESEARCH_LOG.md#L306)).
+
+Open, in this order:
+
+1. **The misspecified arm** — the same recovery with one rule removed from the truth. Its reading
+   is "how much worse than the well-specified case", so it needed that case first; it has it now.
+   It needs its own registration before it runs.
+2. **A channel that sees the adhesion.** Until one exists, any posterior over this parameter is
+   wide for a reason in the data, not in the method, and nothing in step 3 will change that. The
+   candidates are in [`summaries/`](agentic_labo/summaries/): a neighbourhood index or a
+   pair-distance distribution rather than a radius of gyration whose whole range is one noise unit.
 
 **Gate:** registered before the data exist, per [PREREG.md](PREREG.md). The budget is measured
 first on a small model, because ABC-SMC is the expensive one and its cost is **not yet measured**.
