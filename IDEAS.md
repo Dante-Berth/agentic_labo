@@ -119,3 +119,11 @@ scale, the channel set is the problem and this idea is dead rather than pending.
 
 **Not registered.** This is deliberately not a `PREREG.md` section: registering it before R2 has
 run would be registering a criterion for a result that may never be needed.
+
+**R2 ran, and it is needed — with a number.** R2 closed partial on 2026-12-30. The adhesion error
+fell (0.466 → 0.161 for evolution, 0.602 → 0.295 for random) and the **rate error nearly doubled**
+(0.040 → 0.068 and 0.058 → 0.091). A third channel entering the same unweighted sum necessarily
+dilutes the two that were already working, so the trade is now measured rather than suspected. The
+"what would have to be true" clause above still stands, and it gains a second half: the weights must
+move the adhesion error **without** giving back the rate. That is the criterion an `## R3` would
+register.
