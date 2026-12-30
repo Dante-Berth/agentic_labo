@@ -27,7 +27,9 @@ __all__ = [
     "centroid",
     "centroid_distance",
     "contact_fraction",
+    "local_density",
     "nearest_distances",
+    "neighbor_spacing",
     "radius_of_gyration",
     "summarize",
 ]
@@ -65,6 +67,47 @@ def nearest_distances(reference_xy: np.ndarray, probe_xy: np.ndarray) -> np.ndar
         return np.empty(0)
     distances, _ = cKDTree(ref).query(probe)
     return np.asarray(distances, dtype=float)
+
+
+def neighbor_spacing(xy: np.ndarray) -> np.ndarray:
+    """Distance from each cell to its nearest **other** cell of the same population.
+
+    The gap that ``nearest_distances`` cannot measure: given one population, every cell is its
+    own nearest neighbour at distance zero, so the self match is excluded here explicitly.
+
+    This is *intensive* — it does not grow with the population — which is the whole reason it
+    exists beside ``radius_of_gyration``. A radius of gyration is set mostly by how many cells
+    there are; a mechanical parameter that changes how tightly cells sit shows up in the spacing
+    and is nearly invisible in the extent.
+
+    Returns an empty array for fewer than two cells, where no cell has a neighbour.
+    """
+    pts = _points(xy, "xy")
+    if len(pts) < 2:
+        return np.empty(0)
+    distances, _ = cKDTree(pts).query(pts, k=2)
+    return np.asarray(distances[:, 1], dtype=float)
+
+
+def local_density(xy: np.ndarray, radius: float) -> np.ndarray:
+    """Number of **other** cells within ``radius`` of each cell, one value per cell.
+
+    How crowded each cell's own neighbourhood is. Like ``neighbor_spacing`` it is intensive, and
+    it answers a different question: the spacing reads the single closest contact, the density
+    reads the whole disc, so a population can tighten its contacts without crowding, or crowd
+    without tightening. Which of the two is read belongs in the registration.
+
+    Returns an empty array for an empty population; a lone cell is reported as 0 neighbours,
+    which is a measurement and not an undefined value.
+    """
+    pts = _points(xy, "xy")
+    if radius <= 0:
+        raise ValueError(f"radius must be positive, got {radius}")
+    if len(pts) == 0:
+        return np.empty(0)
+    tree = cKDTree(pts)
+    counts = np.asarray(tree.query_ball_point(pts, radius, return_length=True), dtype=float)
+    return counts - 1.0                              # every cell matches itself
 
 
 def centroid(xy: np.ndarray) -> tuple[float, float]:
@@ -117,6 +160,7 @@ def summarize(
     *,
     reference: str,
     contact_radius: float,
+    density_radius: float,
 ) -> dict[str, float]:
     """The full read set for one snapshot, as a flat dictionary.
 
@@ -129,6 +173,11 @@ def summarize(
     Keys are ``<group>_<quantity>`` plus ``<group>_contact`` and ``<group>_to_<reference>`` for
     every group other than the reference. Values may be ``nan``; an absent key never happens, so
     a table built from this has no holes.
+
+    ``contact_radius`` and ``density_radius`` are both required and both explicit. They are two
+    different lengths asking two different questions — "has this cell reached the tumor" and
+    "how crowded is this cell's neighbourhood" — and defaulting one to the other would hide a
+    choice inside a summary whose point is that nothing is chosen after the result is seen.
     """
     if reference not in groups:
         raise KeyError(f"reference {reference!r} is not one of {sorted(groups)}")
@@ -142,6 +191,12 @@ def summarize(
         out[f"{name}_centroid_y"] = cy
         out[f"{name}_gyration"] = radius_of_gyration(pts)
         out[f"{name}_anisotropy"] = anisotropy(pts)
+        spacing = neighbor_spacing(pts)
+        out[f"{name}_spacing_median"] = (
+            float(np.median(spacing)) if len(spacing) else float("nan")
+        )
+        density = local_density(pts, density_radius)
+        out[f"{name}_density_mean"] = float(density.mean()) if len(density) else float("nan")
         if name == reference:
             continue
         out[f"{name}_contact"] = contact_fraction(ref_xy, pts, contact_radius)

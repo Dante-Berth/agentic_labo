@@ -10,7 +10,9 @@ from agentic_labo.summaries.spatial import (
     centroid,
     centroid_distance,
     contact_fraction,
+    local_density,
     nearest_distances,
+    neighbor_spacing,
     radius_of_gyration,
     summarize,
 )
@@ -20,7 +22,9 @@ __all__ = [
     "centroid",
     "centroid_distance",
     "contact_fraction",
+    "local_density",
     "nearest_distances",
+    "neighbor_spacing",
     "radius_of_gyration",
     "summarize",
 ]

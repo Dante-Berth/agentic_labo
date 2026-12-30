@@ -16,7 +16,9 @@ from agentic_labo.summaries import (
     centroid,
     centroid_distance,
     contact_fraction,
+    local_density,
     nearest_distances,
+    neighbor_spacing,
     radius_of_gyration,
     summarize,
 )
@@ -145,7 +147,7 @@ def test_summarize_returns_every_key_for_every_group_even_when_undefined() -> No
         "tumor": np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]]),
         "cd8": np.empty((0, 2)),
     }
-    out = summarize(groups, reference="tumor", contact_radius=15.0)
+    out = summarize(groups, reference="tumor", contact_radius=15.0, density_radius=20.0)
     assert out["cd8_count"] == 0.0
     for key in ("cd8_contact", "cd8_to_tumor", "cd8_nearest_mean", "cd8_nearest_p10"):
         assert key in out
@@ -154,7 +156,7 @@ def test_summarize_returns_every_key_for_every_group_even_when_undefined() -> No
 
 def test_summarize_does_not_measure_the_reference_against_itself() -> None:
     groups = {"tumor": np.array([[0.0, 0.0]]), "cd8": np.array([[1.0, 0.0]])}
-    out = summarize(groups, reference="tumor", contact_radius=5.0)
+    out = summarize(groups, reference="tumor", contact_radius=5.0, density_radius=20.0)
     assert "tumor_contact" not in out
     assert "tumor_to_tumor" not in out
     assert out["cd8_contact"] == 1.0
@@ -163,13 +165,18 @@ def test_summarize_does_not_measure_the_reference_against_itself() -> None:
 def test_summarize_reports_the_same_contact_fraction_as_the_single_function() -> None:
     rng = np.random.default_rng(3)
     groups = {"tumor": rng.uniform(-50, 50, (40, 2)), "cd8": rng.uniform(-200, 200, (60, 2))}
-    out = summarize(groups, reference="tumor", contact_radius=20.0)
+    out = summarize(groups, reference="tumor", contact_radius=20.0, density_radius=20.0)
     assert out["cd8_contact"] == contact_fraction(groups["tumor"], groups["cd8"], 20.0)
 
 
 def test_a_reference_that_is_not_a_group_is_refused() -> None:
     with pytest.raises(KeyError, match="reference 'stroma' is not one of"):
-        summarize({"tumor": np.array([[0.0, 0.0]])}, reference="stroma", contact_radius=1.0)
+        summarize(
+            {"tumor": np.array([[0.0, 0.0]])},
+            reference="stroma",
+            contact_radius=1.0,
+            density_radius=20.0,
+        )
 
 
 def test_a_three_column_table_is_refused_rather_than_read_as_positions() -> None:
@@ -177,3 +184,114 @@ def test_a_three_column_table_is_refused_rather_than_read_as_positions() -> None
     # accepted: the extra column would be read as a coordinate.
     with pytest.raises(ValueError, match=r"\(n, 2\) array of positions"):
         centroid(np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]))
+
+
+# --- neighbor_spacing: the gap nearest_distances cannot measure -------------------------------
+
+
+def test_a_cell_is_not_its_own_nearest_neighbour() -> None:
+    # The whole reason this function exists beside nearest_distances: a self match would make
+    # every spacing exactly zero, and a channel of zeros is silently useless.
+    spacing = neighbor_spacing(np.array([[0.0, 0.0], [3.0, 4.0]]))
+    assert spacing.tolist() == [5.0, 5.0]
+
+
+def test_the_spacing_is_the_nearest_neighbour_not_the_mean_of_all() -> None:
+    # Cells at 0, 1 and 10 on a line: the middle one is 1 away, not 5.
+    spacing = neighbor_spacing(np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0]]))
+    assert spacing.tolist() == [1.0, 1.0, 9.0]
+
+
+def test_one_cell_has_no_neighbour_to_be_spaced_from() -> None:
+    assert len(neighbor_spacing(np.array([[0.0, 0.0]]))) == 0
+
+
+def test_an_empty_population_has_no_spacing() -> None:
+    assert len(neighbor_spacing(np.empty((0, 2)))) == 0
+
+
+def test_the_spacing_is_intensive_where_the_gyration_is_not() -> None:
+    # This is the claim the channel rests on. Two square lattices at the same pitch, one of 25
+    # cells and one of 100: the extent doubles, the spacing does not move at all.
+    small = np.array([[x * 10.0, y * 10.0] for x in range(5) for y in range(5)])
+    large = np.array([[x * 10.0, y * 10.0] for x in range(10) for y in range(10)])
+    assert radius_of_gyration(large) > 2.0 * radius_of_gyration(small)
+    assert np.median(neighbor_spacing(large)) == np.median(neighbor_spacing(small)) == 10.0
+
+
+def test_a_tighter_lattice_gives_a_smaller_spacing() -> None:
+    loose = np.array([[x * 12.0, y * 12.0] for x in range(6) for y in range(6)])
+    tight = np.array([[x * 8.0, y * 8.0] for x in range(6) for y in range(6)])
+    assert float(np.median(neighbor_spacing(tight))) == 8.0
+    assert float(np.median(neighbor_spacing(loose))) == 12.0
+
+
+def test_the_spacing_refuses_a_three_column_table() -> None:
+    with pytest.raises(ValueError, match=r"\(n, 2\) array of positions"):
+        neighbor_spacing(np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]))
+
+
+# --- local_density ----------------------------------------------------------------------------
+
+
+def test_a_cell_does_not_count_itself_as_a_neighbour() -> None:
+    assert local_density(np.array([[0.0, 0.0]]), 10.0).tolist() == [0.0]
+
+
+def test_the_density_counts_every_cell_inside_the_disc() -> None:
+    # Four cells at distance 3, 4, 5 and 20 from the origin cell; a radius of 5 holds three.
+    pts = np.array([[0.0, 0.0], [3.0, 0.0], [0.0, 4.0], [5.0, 0.0], [20.0, 0.0]])
+    assert local_density(pts, 5.0)[0] == 3.0
+
+
+def test_a_cell_exactly_on_the_radius_counts() -> None:
+    assert local_density(np.array([[0.0, 0.0], [7.0, 0.0]]), 7.0)[0] == 1.0
+
+
+def test_a_density_radius_of_zero_is_refused() -> None:
+    with pytest.raises(ValueError, match="radius must be positive"):
+        local_density(np.array([[0.0, 0.0], [1.0, 0.0]]), 0.0)
+
+
+def test_an_empty_population_has_no_density() -> None:
+    assert len(local_density(np.empty((0, 2)), 5.0)) == 0
+
+
+def test_the_density_is_one_value_per_cell() -> None:
+    rng = np.random.default_rng(11)
+    pts = rng.uniform(-50, 50, (37, 2))
+    assert local_density(pts, 15.0).shape == (37,)
+
+
+# --- both are in the fixed read set -------------------------------------------------------------
+
+
+def test_summarize_reports_the_spacing_and_the_density_for_every_group() -> None:
+    rng = np.random.default_rng(5)
+    groups = {"tumor": rng.uniform(-50, 50, (40, 2)), "cd8": rng.uniform(-200, 200, (60, 2))}
+    out = summarize(groups, reference="tumor", contact_radius=20.0, density_radius=20.0)
+    for group in groups:
+        assert out[f"{group}_spacing_median"] == float(np.median(neighbor_spacing(groups[group])))
+        assert out[f"{group}_density_mean"] == float(local_density(groups[group], 20.0).mean())
+
+
+def test_the_two_radii_are_separate_questions_and_separate_arguments() -> None:
+    rng = np.random.default_rng(7)
+    groups = {"tumor": rng.uniform(-50, 50, (40, 2)), "cd8": rng.uniform(-200, 200, (60, 2))}
+    wide = summarize(groups, reference="tumor", contact_radius=20.0, density_radius=60.0)
+    narrow = summarize(groups, reference="tumor", contact_radius=20.0, density_radius=10.0)
+    assert wide["cd8_contact"] == narrow["cd8_contact"]
+    assert wide["tumor_density_mean"] > narrow["tumor_density_mean"]
+
+
+def test_a_lone_cell_has_a_density_of_zero_but_no_spacing() -> None:
+    # The two undefined cases differ deliberately: zero neighbours is a measurement, no
+    # neighbour to be spaced from is not.
+    out = summarize(
+        {"tumor": np.array([[0.0, 0.0]])},
+        reference="tumor",
+        contact_radius=5.0,
+        density_radius=5.0,
+    )
+    assert out["tumor_density_mean"] == 0.0
+    assert math.isnan(out["tumor_spacing_median"])
