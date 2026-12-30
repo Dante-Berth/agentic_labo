@@ -190,28 +190,61 @@ def with_measurement_noise(truth: Observation, rng: np.random.Generator) -> Obse
     )
 
 
-def score(observed: Observation, simulated: Observation | None) -> float:
-    """The discrepancy of one simulation against one pseudo-biopsy. A failed run is infinite."""
+WEIGHTS = ("count", "radius", "spacing")
+
+
+def score(
+    observed: Observation,
+    simulated: Observation | None,
+    *,
+    weights: dict[str, float] | None = None,
+) -> float:
+    """The discrepancy of one simulation against one pseudo-biopsy. A failed run is infinite.
+
+    `weights` is [R3](../../PREREG.md): a weight *w* on a channel divides that channel by
+    `scale / w`, so `None` and every weight at 1 are the same number — R1 and R2 are reproduced
+    exactly, which arm A asserts as its own gate. A weight of 0 **removes** the channel, which is
+    defined because the discrepancy is a mean over channels and not a sum.
+
+    The weighting lives here, in the one definition of the metric the runs used, rather than in the
+    analysis script. A second implementation of a discrepancy is a second thing able to disagree
+    with the first, and nothing would say which of the two produced a published number.
+    """
     if simulated is None:
         return float("inf")
-    return discrepancy(
+    chosen = {name: 1.0 for name in WEIGHTS} if weights is None else dict(weights)
+    if set(chosen) != set(WEIGHTS):
+        raise ValueError(f"weights must name exactly {WEIGHTS}, got {sorted(chosen)}")
+    if any(weight < 0 for weight in chosen.values()):
+        raise ValueError(f"a negative channel weight is not a weighting: {chosen}")
+    built = [
         Channel(
             name="count",
             observed=observed.counts,
             simulated=simulated.counts,
-            scale=COUNT_NOISE,
+            scale=COUNT_NOISE / chosen["count"],
             log=True,
-        ),
+        )
+        if chosen["count"]
+        else None,
         Channel(
             name="radius",
             observed=observed.radii,
             simulated=simulated.radii,
-            scale=RADIUS_NOISE,
-        ),
+            scale=RADIUS_NOISE / chosen["radius"],
+        )
+        if chosen["radius"]
+        else None,
         Channel(
             name="spacing",
             observed=observed.spacings,
             simulated=simulated.spacings,
-            scale=SPACING_NOISE,
-        ),
-    )
+            scale=SPACING_NOISE / chosen["spacing"],
+        )
+        if chosen["spacing"]
+        else None,
+    ]
+    kept = [channel for channel in built if channel is not None]
+    if not kept:
+        raise ValueError("every channel weighted to zero; that is not an observation")
+    return discrepancy(*kept)
