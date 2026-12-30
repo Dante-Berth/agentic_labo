@@ -73,7 +73,11 @@ def written_settings(
     horizon: float = HORIZON,
     interval: float = INTERVAL,
 ) -> Path:
-    """The stock settings file with two numbers changed, and SVG off because nothing reads it."""
+    """The configured settings file with two numbers changed, and SVG off because nothing reads it.
+
+    ``stock_xml`` is read, never written: it lives in the operator's engine checkout, which this
+    repository does not own and does not modify. Everything written goes under ``destination``.
+    """
     text = stock_xml.read_text()
     text = set_cell_parameter(text, cell_type=TUMOR, element="rate", value=rate)
     text = set_cell_parameter(

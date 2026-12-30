@@ -47,6 +47,16 @@ intended; it is reported as written and not relaxed after the fact. The adhesion
 random ends **worse** than the control (0.602 ± 0.254 against 0.581 ± 0.260).
 Entry: [log L306](RESEARCH_LOG.md#L306).
 
+**Correction to the wording below, not to the reading (2026-12-30).** Line 78 and line 95 call the
+forward model "the stock reference model" and "the stock file". That is wrong and it is my error:
+the model is **not** PhysiCell's own template. It is the three-cell-type tumor-microenvironment
+configuration found in the engine checkout this repository was pointed at, and it is **not
+distributed with this repository** — this repository supplies no model, it drives the one the
+operator configures through `PHYSICELL_ROOT`. Every number of R1 stands: the runs, the seeds and
+the parameter values are unchanged, and the engine checkout was read, never written. What changes
+is only that a reader cannot reproduce R1 without that configuration, and the text must not have
+implied otherwise.
+
 **Hypothesis.** On a known truth observed through noisy pseudo-biopsies, a search at a fixed
 budget recovers the tumor cycle rate, and does **not** recover the tumor-tumor adhesion.
 

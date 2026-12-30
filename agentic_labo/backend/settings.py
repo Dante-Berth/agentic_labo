@@ -141,7 +141,7 @@ def set_cell_parameter(
 def set_user_parameter(xml_text: str, *, name: str, value: float | int | str) -> str:
     """Change one `<user_parameters>` entry.
 
-    A user parameter that no C++ line reads is inert: the stock reference model declares
+    A user parameter that no C++ line reads is inert: the model this was written against declares
     `growth_rate`, which no source file mentions, so writing it changes nothing. This function
     cannot know that, which is why a parameter study states where the parameter is read.
     """

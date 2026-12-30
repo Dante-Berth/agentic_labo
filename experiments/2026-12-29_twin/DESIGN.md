@@ -13,7 +13,7 @@ truth was run: **the cycle rate yes, the adhesion no**.
 
 | | |
 |---|---|
-| Forward model | the stock reference model, PhysiCell 1.14.2, horizon 720 min, biopsies at 180/360/540/720 |
+| Forward model | the configured model (see below), PhysiCell 1.14.2, horizon 720 min, biopsies at 180/360/540/720 |
 | θ1 | tumor cycle `phase_transition_rate`, prior log-uniform [1.0e-3, 4.0e-3] /min, truth **2.5e-3** |
 | θ2 | tumor `cell_cell_adhesion_strength`, prior uniform [0.1, 2.0] µm/min, truth **1.0** |
 | Observation | tumor count (lognormal 10%) and radius of gyration (additive, sd 1.0 µm) |
@@ -22,6 +22,28 @@ truth was run: **the cycle rate yes, the adhesion no**.
 | Replicates | 5; replicate *r* uses noise seed 1000+*r* and search seed 2000+*r* |
 | Control | the first proposal of each search, which is a draw from the prior |
 | Simulation seed | 5 everywhere, truth included (common random numbers, see R1) |
+
+## The model is an input, not part of this repository
+
+This repository distributes **no PhysiCell model**. It drives the engine and the configuration that
+the operator points it at through `PHYSICELL_ROOT`, and it only ever **reads** that checkout —
+every file it writes goes to the working directory given on the command line.
+
+The configuration R1 ran on is a three-cell-type tumor-microenvironment model (a proliferating
+tumor, a cytotoxic population and a macrophage population, six rules, a 63 × 63 µm domain,
+`use_2D`) that lives in the engine checkout and is not redistributed here. A reader with a
+different configuration will get different numbers from the same code, which is the point: what is
+reusable here is the protocol, the gates and the search, not this truth value.
+
+Two consequences of that particular domain, measured rather than assumed, both of which matter for
+reading R1:
+
+- **The tumor reaches the boundary.** At 720 min and the higher rates the radius of gyration is
+  17–19 µm in a box of half-width 31.5 µm, so the extent saturates. That is part of why it answers
+  the adhesion **non-monotonically** and why R1 could not recover that parameter from it.
+- **A cell occupies about 4 µm²** at these counts, so the nearest-neighbour spacing is of order
+  1.2 µm. A channel's declared noise has to be set against that scale and not against an intuition
+  formed on a larger model.
 
 ## How to run it
 

@@ -52,6 +52,12 @@ R1's own success line asked for a factor 2 **and** disjoint ±1 sd intervals; th
 second fails by an overlap 0.005 wide, so the outcome is recorded as **partial** rather than
 relaxed after the fact.
 
+**No model ships with this repository.** It drives the engine and the configuration the operator
+points it at through `PHYSICELL_ROOT`, and it only ever reads that checkout. The numbers above were
+obtained on a three-cell-type tumor-microenvironment configuration that is not redistributed here,
+so they are not reproducible as such: what is reusable is the protocol, the gates, the searches and
+the summaries. Point this at your own model and the same code answers the same questions about it.
+
 ## What is not done
 
 - **Calibration** — the point of the repository — is being written now. The first registered study
