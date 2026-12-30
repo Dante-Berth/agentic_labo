@@ -328,14 +328,21 @@ and its worst draw — one replicate drew 0.028 and another 0.398 — so that cl
 of the prior more than the gain of the search. It is reported as registered. The kill clause did
 not fire: both searches beat the control on the rate.
 
-**The adhesion was predicted not to be recovered, and it is worse than that.** Random search ends
-**further from the truth than the prior** (0.602 ± 0.254 against 0.581 ± 0.260): 40 calls spent on
-this parameter are 40 calls that moved it away. The mechanism is visible in one pair of numbers:
-the two methods reach **the same discrepancy** (0.869 and 0.872, a difference far inside their sd)
-while recovering **opposite adhesions** — 1.27 ± 0.65 and 0.86 ± 0.56. The data fit as well at
-either, so the search fills a flat direction with whatever its last proposal held. That is
-[LAW L4](LAWS.md) measured instead of asserted, and the probe's warning was the reason to predict
-it: the adhesion moves the radius of gyration by about 1 µm, which is exactly its declared noise.
+**The adhesion was predicted not to be recovered, and it is not recovered.** The two unpaired means
+are 0.602 ± 0.254 against the control's 0.581 ± 0.260. **This entry first read that gap as a
+direction — "further from the truth than the prior" — and that reading was wrong.** The design
+pairs the selected point against the control on the same noise seed, the same search seed and the
+same 40 calls; the control *is* the first proposal of that very run. [LAW L3](LAWS.md) therefore
+requires the per-replicate difference, which is `[+0.351, −0.023, −0.450, +0.223, 0.000]`, mean
+**+0.020 ± 0.306, se 0.137 — 0.15 standard errors from zero**. Evolution: −0.115 ± 0.366, 0.70 se.
+Neither has a measurable sign. The correct verdict is **not recovered, no measured direction at
+n = 5**, and it is recorded with its arithmetic in the
+[re-analysis](#2026-12-31--the-paired-re-analysis-r1s-adhesion-verdict-had-the-wrong-sign) below.
+
+What survives unchanged is the mechanism: the two methods reach **the same discrepancy** (0.869 and
+0.872, a difference far inside their sd) while recovering **opposite adhesions** — 1.27 ± 0.65 and
+0.86 ± 0.56. The data fit as well at either. And the *rate* clause holds paired as well as
+unpaired: −0.180 ± 0.206 (1.96 se) for random and −0.198 ± 0.181 (2.44 se) for evolution.
 
 **One replicate bought nothing with 40 calls.** In replicate 4 the first prior draw was the best
 point for **both** methods, at an error of 0.028 on the rate. The search is a gain in expectation,
@@ -489,3 +496,95 @@ clause would fire on the selecting arm.
 spread of the error it is meant to move, and the three channels are really two, because the radius
 is inert. The next limit is the channel **set**, not its weights: an observation able to see the
 adhesion independently of the count, in a domain where the extent does not saturate.
+
+## 2026-12-31 — The paired re-analysis: R1's adhesion verdict had the wrong sign
+
+Two critical reviewers read the whole repository and re-analysed the committed records. Neither had
+written any of the three studies. Between them they found three defects that cost no engine time to
+find and that were available **before R2 and R3 were registered**. All three are confirmed here by
+[`reanalyse.py`](experiments/2026-12-29_twin/reanalyse.py), which reads the committed JSON and spends
+zero engine calls, so re-running it is the check.
+
+**1. The flagship verdict was unpaired, and paired it is a null.** R1 concluded "a flat parameter is
+not merely unrecovered, it is actively mis-set" from 0.602 ± 0.254 against a control of 0.581 ± 0.260
+— a gap of 0.021 against a spread of 0.25. The design is paired and
+[LAW L3](LAWS.md) says so in this repository's own words. Paired:
+
+| study | method | paired adhesion difference (selected − control) | se from 0 |
+|---|---|---|---|
+| R1 | random | **+0.020 ± 0.306** `[+0.351, −0.023, −0.450, +0.223, 0.000]` | 0.15 |
+| R1 | evolution | −0.115 ± 0.366 `[+0.479, −0.362, −0.313, −0.380, 0.000]` | 0.70 |
+| R2 | random | **−0.287 ± 0.296** `[−0.324, −0.023, −0.742, −0.323, −0.022]` | 2.17 |
+| R2 | evolution | **−0.421 ± 0.344** `[−0.029, −0.362, −0.847, −0.692, −0.173]` | 2.73 |
+
+R1's verdict is corrected to **not recovered, no measured direction**. And the same arithmetic makes
+**R2's result stronger than its own entry claims**: negative in 5 of 5 replicates for both methods, at
+2.2 and 2.7 standard errors. R2 was read per replicate against a halving threshold, which gave 3 of
+5; the paired difference is the statistic the design hands you, and it is unambiguous. The
+registration asked the weaker question.
+
+Two of R1's five best points sit at index 0 or 1 of 40 (`[19, 21, 20, 1, 0]` random,
+`[21, 25, 1, 29, 0]` evolution), because `explore/search.py` sets the control to the run's own first
+proposal. **A control that can be the selected point is not a control**: three of ten paired
+differences are zero by construction. In R2 no selected point is in the first batch
+(`[37, 21, 13, 23, 36]`, `[17, 25, 25, 23, 31]`).
+
+**2. The oracle inside the evaluated set, which costs nothing and reframes all three studies.** The
+lowest parameter error among the points each search **already paid for**:
+
+| study | method | selected adhesion | best in the evaluated set | selected rate | best in the set |
+|---|---|---|---|---|---|
+| R1 | random | 0.602 | **0.027** | 0.058 | 0.012 |
+| R1 | evolution | 0.466 | **0.024** | 0.040 | 0.010 |
+| R2 | random | 0.295 | **0.027** | 0.091 | 0.012 |
+| R2 | evolution | 0.161 | **0.023** | 0.068 | 0.010 |
+
+Every replicate of every study had a point within 2.5 % of the true adhesion in hand, and the
+discrepancy ranked it below points 16 to 60 % off. **The failure is in the objective's ranking, not
+in the search's coverage.** The oracle rate error is identical between R1 and R2 (0.010 / 0.012),
+which says the added channel changed the ranking and not the coverage — a sharper statement than
+R2's entry makes. R1's and R3's questions were both aimed at the search and at the weighting, which
+is the wrong object.
+
+**3. A constant beats every method, because the truth sits in the middle of the prior.** The truth
+adhesion 1.0 is at u = 0.474 of its prior U[0.1, 2.0] and the truth rate 2.5e-3 at the geometric
+centre of log-U[1e-3, 4e-3]. The estimator "return the prior centre", at **zero engine calls**,
+scores adhesion **0.050** and rate **0.200**, against 0.161 to 0.602 and 0.040 to 0.091 for every
+method in every study. It beats all of them on the adhesion and beats the registered control on the
+rate. The registered control — one prior draw — is a weaker baseline than a constant, so nothing has
+yet had to clear a real bar. **Any method ranking is uninterpretable until the truth is moved off the
+prior centre and the constant is registered as a second control.** That, and not the degeneracy
+argued in [CLOSED.md](CLOSED.md) #5, is the reason to postpone a CMA-ES / BO / ABC-SMC comparison.
+
+**The degeneracy diagnosis itself was wrong.** "Two live channels for two parameters, so re-weighting
+can only trade them" counts channels where a rank statement is needed: there are 12 scalar
+observables for 2 parameters. The reviewer's Fisher analysis over the 399 recorded observations gives
+corr(log rate, adhesion) = **−0.23** and sd(adhesion) = **0.25** against a prior sd of 0.549, i.e.
+weakly identified and close to orthogonal, not degenerate. Every measured result sits exactly at that
+0.25 bound. The distinction changes the next move: degeneracy says no ranking is meaningful, weak
+identification says a ranking is meaningful and should be reported **against the bound**.
+
+**Verdict: two verdicts corrected, one strengthened, and the correction cost zero engine calls.** The
+discipline did not prevent any of the three defects; an audit by someone who had not written the
+studies found all three in an afternoon of arithmetic. That is the honest reading of what four days
+of registration bought, and it is written here rather than in a footnote.
+
+## 2026-12-31 — The four gates reach a study, which until now they never had
+
+Measured, not argued: `check_repeat_is_identical` (B) and `check_dose_arrived` (C) had **zero call
+sites** outside `tests/` and the re-exports in `backend/__init__.py`; `open_study` (gate D's digest
+confrontation) had none outside `tests/test_model_integration.py`; and `twin.spec_for` built every
+`RunSpec` without a `model=`, so **all 800 engine calls of R1, R2 and R3 recorded "gate D not
+requested"** and no result file holds a `model` key. The repository's four-gate claim was a
+declaration that no measurement confronted — the exact failure gate D exists for, committed by the
+repository about itself.
+
+What changed: `run_twin.py` now calls `open_study` once before any engine time, passes the
+declaration to every `RunSpec`, records the per-call gate D verdict in each evaluation and writes the
+model block — name, engine, version, `episodes_per_call`, digests, gate verdict — into the result
+file. That closes the chain result → model → bytes inside the result itself, which the
+[IDEAS.md](IDEAS.md) entry had left open. A dirty engine checkout is now **refused** rather than
+printed: R1 and R2 printed `dirty=` and ran anyway, which records a problem without acting on it.
+
+Gates B and C are still not in a study's path. They are not silently claimed to be: see the README
+row, which now says what runs where.

@@ -39,6 +39,13 @@ Three gates, before any batch. Each one has to be shown **failing** on a deliber
 before it is trusted — a gate that has never failed has never been tested, and a gate that passes
 everything is a decoration.
 
+**What actually runs, measured 2026-12-31, because that sentence was a decoration here too.** Gate A
+runs on every engine call. Gate D runs since 2026-12-31: once per study on the digests, once per call
+on the episode count. Gates **B and C have no call site outside the tests**, so they are checks this
+document describes and no study performs. Each was shown failing on a real case — B on the 56 files
+of two identical runs, C on the diffusion length — and each is unit-tested; neither is in a study's
+path. Where the evidence for a gate was measured in another project, the gate's own section says so.
+
 ### Gate A — the rules loaded
 
 PhysiCell loads a rules CSV relative to the working directory and says nothing when it finds
@@ -166,6 +173,11 @@ wrote against the declared count. That comparison is cheap and has no substitute
 that did run is correct, so A, B and C all pass, and only this one reads the number the budget was
 computed from. `RunSpec.model` carries the declaration into the worker process, so a batch records
 it for every call without the study repeating itself.
+
+**`model=` defaults to `None`, and that default is how this gate went unasked for 800 calls.** R1, R2
+and R3 all built their specs without it. A capability that a study must remember to request is a
+capability a study will forget; the default stays for the tests, and a study that omits it is now the
+exception the code comments name.
 
 *The declaration is generated, never typed.* The only error gate D has caught so far was a
 hand-typed count.

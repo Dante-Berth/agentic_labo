@@ -99,13 +99,36 @@ and re-weighting should recover the rate accuracy R2 traded away for the adhesio
 adhesion error spans 0.221 to 0.366 against a control of 0.295 ± 0.194 — nothing escapes the spread
 of the quantity it is meant to move. Every weighting trades the two parameters in opposite
 directions, and the registered selection rule returned the control itself, so arm B had nothing to
-test and its 200 engine calls were never spent. The reason is in the same arm: with the radius
-channel inert, the discrepancy has **two live channels for two parameters**, and re-weighting two
-channels against each other cannot do better than trade them.
+test and its 200 engine calls were never spent.
 
-**Re-open condition:** arm A is exact for random search only, because a random search's evaluated set
+**The reason first given here was wrong, corrected 2026-12-31.** It said that with the radius inert
+the discrepancy has "two live channels for two parameters", so re-weighting can only trade them. That
+counts channels where a **rank** statement is needed: the observation is 3 channels at 4 biopsy times,
+i.e. **12 scalar observables for 2 parameters**. A Fisher analysis over the 399 recorded observations
+gives corr(log rate, adhesion) = **−0.23** and sd(adhesion) = **0.25** against a prior sd of 0.549 —
+**weakly identified and nearly orthogonal, not degenerate**. Every measured result sits exactly at
+that 0.25 bound, which is the real finding: the bound is the information, not the search.
+
+**The kill clause was also unfalsifiable, and that is why this entry stays closed on weaker grounds
+than it claims.** The clause compared a mean shift against ±1 sd **across replicates** (0.194) rather
+than the standard error of the paired per-replicate difference the design provides. W3 against W1 is
+−0.074 ± 0.252, se 0.113; a threshold at 0.66 of the quantity's own magnitude cannot fire. This is the
+third drafting defect of the same family in three registrations.
+
+**Re-open condition, rewritten.** Two conditions now reopen it, and the first is new: a channel whose
+**declared noise exceeds its measured reproducibility by more than 2x** — the spacing was declared at
+0.05 against a measured seed spread of **0.0144**, so the registration itself down-weighted the one
+live channel it was testing, and declaring it at its measured spread moves sd(adhesion) 0.248 → 0.122.
+That is a correction the kill clause closed by accident. Second, and as before: arm A is exact for
+random search only, because a random search's evaluated set
 does not depend on the weighting that scored it. An adaptive search's **trajectory** does. If a later
 study shows a weighting changing where an evolution strategy or a Bayesian search *goes* — not merely
 which of a fixed set it picks — by more than the spread of the error, the weighting reopens for
-adaptive methods, never for the selection among evaluated points, which is settled. A third **live**
-channel also reopens it: the argument above rests on two live channels for two parameters.
+adaptive methods, never for the selection among evaluated points, which is settled.
+
+**The first condition is already met, so this entry is closed only in part.** 0.05 against 0.0144 is
+3.5x, above the 2x the condition names. What stays closed is *searching over weightings as a free
+criterion*, which is what R3 registered and what arm A answered. What is **open** is declaring each
+channel at its measured reproducibility, which is not a search over criteria but a correction of a
+number the registration got wrong — and which the R3 replay pattern can evaluate exactly, at zero
+engine calls, on the records already committed.

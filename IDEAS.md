@@ -76,14 +76,23 @@ of a result readable without the operator, and a result whose record names no mo
 analysis rather than at run time. The check is cheap to state: take any `results.json` in
 `experiments/`, and the model name must be recoverable from the file alone.
 
-→ **Left 2026-12-30, in force.** `run_once(..., model=...)` writes `model`, `episodes` and
-`gate_d` into every `run.json`, and `RunSpec.model` carries the declaration into the worker
-process. What the idea asked for and did **not** get: the declaration's digests are not compared
-per run. A study rewrites the settings XML on purpose, so a per-run digest goes red on every call
-and teaches its reader to ignore the gate. The digests moved to `model.open_study`, once, on the
-files the study starts from. The part that is still open — refusing at analysis a result whose
-record names no model — is not in force; it needs `results.json` to carry the name, and no study
-writes it yet.
+→ **Left 2026-12-30, and it was marked "in force" while it was not. Corrected 2026-12-31.**
+`run_once(..., model=...)` was written and no study ever passed `model=`: all **800** engine calls of
+R1, R2 and R3 recorded `"gate D not requested"`, and no result file held a `model` key. The capability
+existed, the gate never ran, and this entry asserted the opposite for a day — the same defect the
+whole idea exists to prevent, in the register of the idea itself.
+
+**Now in force, and verified on a real call**: `run_twin.py` calls `open_study` once before any engine
+time, passes the declaration to every `RunSpec`, records the per-call gate D verdict in each
+evaluation, and writes the model block into the result file, so the chain result → model → bytes
+closes inside the result. The check the idea asked for is now possible and was run: a gate-check call
+printed the three digests confronted, 6 rules found, and `wrote 4 episode(s) per call, as declared`.
+
+What the idea asked for and did **not** get: the declaration's digests are not compared per run. A
+study rewrites the settings XML on purpose, so a per-run digest goes red on every call and teaches
+its reader to ignore the gate. The digests sit in `model.open_study`, once, on the files the study
+starts from. Still open: **refusing** at analysis a result whose record names no model. The name is
+now written; nothing yet refuses a file that lacks it.
 
 ---
 
