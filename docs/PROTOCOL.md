@@ -98,6 +98,40 @@ zero in all 3969 voxels of all 20 frames, whatever dose a controller believes it
 is gate C's failing case with nothing broken on purpose. Raising `<initial_condition>` to 0.4
 gives 3969/3969 voxels reached and a peak of 0.0199 after an hour of decay at 5e-2.
 
+### Gate D — the model is the model it says it is
+
+A, B and C each catch a simulation that ran and lied about its result. D catches the step before: a
+simulation that ran the **wrong model** and had no way to say so.
+
+*The failure it was built from.* On 2026-12-30 a closed study, its registration and the README were
+all found to name the wrong model. The configuration driven by every run was whatever happened to
+sit in the engine checkout's `config/`; nothing declared what that was, so nothing could notice.
+Prose would not have caught it. A declaration confronted with a measurement does.
+
+*Check:* every model declares itself in a `model.toml` under [`models/`](../models/README.md), and
+`backend/model.py` refuses the run on any disagreement with the checkout. Four named comparisons —
+engine and version against `VERSION.txt`, cell types and substrate names **in order** against the
+settings XML, the rule count against the rules file, the cell count against the cells file — plus
+a SHA-256 per file.
+
+*Why both.* The digest subsumes the named fields: a diffusion coefficient, a boundary condition, an
+initial value or a cell position can all move while every name and count stays identical. The named
+fields are kept because **a digest says that something changed and never what**, and a refusal
+naming a rule count is actionable where two hexadecimal strings are a bisection.
+
+*Where the named count is not redundant at all.* Gate A compares the rules the engine *added*
+against the rules the CSV *declares*. Both numbers come from the same file, so a truncated CSV
+satisfies gate A. Only a count held outside the file catches that.
+
+*`episodes_per_call` is a price, not a detail.* This checkout's `main.cpp:49` loops
+`for (int i_episode = 0; i_episode < 4; i_episode++)` and the four episodes are bit-identical under
+a fixed seed. One engine call therefore costs four simulations and yields one measurement: R1's 400
+calls were 1600 simulations. A budget in calls is not a budget in compute until this field is read.
+
+*Measured.* The gate refused its own first declaration: `models/tme-three-type/model.toml` declared
+291 cells, taken from `wc -l` minus a header. The file has no trailing newline, so it holds 293
+lines and 292 cells. The off-by-one was caught on the gate's first run against the checkout.
+
 ## 4. Log
 
 Append to [RESEARCH_LOG.md](../RESEARCH_LOG.md) in the session that produced the result, not

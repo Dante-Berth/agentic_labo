@@ -1,0 +1,67 @@
+# The model every result in this repository was measured on, declared.
+#
+# Nothing here is a wish. Every value was read off the engine checkout on 2026-12-30 and is
+# compared back against it by `agentic_labo.backend.model.check_declaration`, which refuses the run
+# on any disagreement.
+
+[model]
+name = "tme-three-type"
+engine = "physicell"
+
+# Read from <PHYSICELL_ROOT>/VERSION.txt, not assumed from a changelog.
+engine_version = "1.14.2"
+
+# Four, and that is the point of declaring it. The engine's own main.cpp:49 loops
+# `for (int i_episode = 0; i_episode < 4; i_episode++)`, and the four episodes are bit-identical
+# under a fixed seed. So one engine call of this model costs four simulations and yields one
+# measurement: every budget expressed in calls is four times the compute it looks like. R1's 400
+# calls were 1600 simulations. The value is 4 because 4 is what the checkout writes; dropping it to
+# 1 is an engine change, and the gate will then require the declaration to follow.
+episodes_per_call = 4
+
+[files]
+# The data files live in the operator's engine checkout, not here. This model is borrowed: read,
+# never written, never redistributed. See README.md.
+root = "engine:config"
+settings = "PhysiCell_settings.xml"
+rules = "cell_rules.csv"
+cells = "cells.csv"
+
+[expect]
+# Declaration order, as the settings XML lists them. Order is compared too: a reordered XML
+# renumbers the cell types, and every index written against the old order becomes wrong silently.
+cell_types = ["tumor", "t_cell", "macrophage"]
+substrates = [
+    "anti_tumoral_factor",
+    "pro_tumoral_factor",
+    "drug_1",
+    "tumor_molecule",
+    "cytokine",
+]
+
+# Gate A compares the rules the engine added against the rules this same CSV declares, so a
+# truncated CSV satisfies gate A. This number lives outside the file and closes that hole.
+rules = 6
+
+# Rows of cells.csv, header excluded. The file has **no trailing newline**, so `wc -l` reports 292
+# and the file holds 293 lines: one header and 292 cells. This field was first declared as 291 from
+# that `wc -l`, and gate D refused it on its first run against the checkout. The off-by-one is the
+# kind of error the gate exists for, and it was caught on the gate's own declaration.
+cells = 292
+
+# SHA-256 over each file's bytes, read off the checkout on 2026-12-30. This subsumes every field
+# above: a diffusion coefficient, a boundary condition, an initial value or a cell position can all
+# move while every name and count stays identical, and only a digest sees that.
+#
+# The named fields are kept anyway, because a digest says that something changed and never what. A
+# refusal naming a rule count is actionable; a refusal naming two hexadecimal strings is a
+# bisection.
+#
+# All three are declared here because this model's files are read and never written — the
+# integration test asserts the mtimes are unchanged after a gate run. A model whose settings XML is
+# rewritten at each run to inject a seed or an output folder must leave `settings` out rather than
+# declare a digest that fails for a reason nobody will investigate twice.
+[expect.digest]
+settings = "sha256:4e07f37aa09247bf9aee6f5f1e8e4d088d5c95f1deba505fc4acf73e373908d1"
+rules = "sha256:600e0eee2d06c7a2ec282b08a95f99e39c480d9093b0d71cfb531a1e265c6d38"
+cells = "sha256:ac315b0be3f6b8d1ae1ca295212434ed7b8035b75428283f176b5188e66c753e"
