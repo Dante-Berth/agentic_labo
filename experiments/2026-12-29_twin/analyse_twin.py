@@ -54,7 +54,7 @@ def main() -> int:
     replicates = written["replicates"]
     methods = sorted({method for entry in replicates for method in entry["methods"]})
 
-    print(f"R1 — truth {dict(zip(names, truth, strict=True))}, "
+    print(f"{written['registered']} — truth {dict(zip(names, truth, strict=True))}, "
           f"budget {written['budget']} calls per method and replicate, "
           f"n = {len(replicates)} replicates")
     print(f"engine {written['engine']['branch']}@{written['engine']['commit'][:8]} "

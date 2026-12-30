@@ -119,3 +119,68 @@ of the cost and the range, not of the truth point, which has not been run:
 The prediction that θ2 is not recovered comes from those last two lines. It is registered as a
 prediction and not as a finding, and the failure mode it describes — a parameter the data cannot
 constrain, named rather than silently fixed — is what [L4](LAWS.md) asks for.
+
+---
+
+## R2 — Does a local-packing channel recover the parameter the extent could not? (registered 2026-12-30, status: open)
+
+**Hypothesis.** Adding the median nearest-neighbour spacing as a third observation channel recovers
+the tumor-tumor adhesion, which [R1](#r1--the-synthetic-twin-does-calibration-beat-drawing-from-the-prior-registered-2026-12-29-status-closed-2026-12-30-partial)
+could not recover from the count and the radius of gyration alone. The rate stays recovered.
+
+**This is a paired design, and that is deliberate.** Everything but the channel is held at R1's
+value: the same truth (2.5e-3, 1.0), the same prior, the same horizon and biopsy times, the same
+simulation seed 5, the same budget of 40, the same noise seeds 1000+r and search seeds 2000+r. The
+noise is drawn in the order counts, radii, spacings, so the count and radius noise of replicate *r*
+is **bit-identical** to R1's, and the first proposal of each search — the control — is the same
+point R1 evaluated. The comparison is therefore per replicate, not between two independent
+experiments, and the control's spread does not enter it.
+
+**Success.** On the adhesion, the relative error is below **half** of R1's error for the same method
+and the same replicate, in at least **4 of the 5** replicates, and the mean over replicates is also
+below half of R1's mean.
+
+*Why this and not R1's criterion.* R1 asked for disjoint ±1 sd intervals against the control and
+failed that clause while passing the factor, because at n = 5 the control's sd is set by its best
+and its worst prior draw. Pairing removes that term instead of relaxing the threshold: the factor 2
+is kept, and a per-replicate sign requirement is **added**. This is a stricter test of the same
+effect, not a weaker one, and it is registered before the channel has ever been scored.
+
+**Kill.** The adhesion error is not below R1's in at least 3 of the 5 replicates. The channel then
+sees the adhesion in a one-factor probe and not in a calibration, and the next thing examined is how
+the three channels are weighted against each other in the discrepancy — not a fourth channel.
+
+**Guard on the rate.** Adding a channel dilutes the others. If the rate error rises above the
+control's mean of R1 (0.238), the observation set has been made worse overall and that is reported
+as a failure of R2 even if the adhesion improves.
+
+**Reads.** Per replicate and per method: recovered θ̂ for both parameters, the relative error of
+each, the error of the control, the best discrepancy, the engine calls, the wall time; and the
+paired difference against R1 on the adhesion. Nothing else. Which of the three channels dominates
+the discrepancy at the best point is exploratory.
+
+**Override.** Nothing.
+
+### What was fixed before this ran
+
+- **The channel** is the median of `neighbor_spacing` over the tumor cells at each biopsy time — the
+  distance from each cell to its nearest other tumor cell, self match excluded.
+- **Its declared noise is 0.05 µm**, additive, set by the rule R1 used for the radius: about four
+  times the run-to-run spread over simulation seeds. Measured on the configured model, that spread
+  is **0.0144 µm** for the spacing and **0.2557 µm** for the radius, and R1 declared the radius at
+  1.0 µm, a factor 3.9. The same factor on the spacing gives 0.056, rounded to 0.05. The noise is
+  not chosen to make the channel work.
+- **A local density was measured and rejected** before registering, at radii 3, 5, 8, 12 and 25 µm.
+  At every radius it tracked the rate (7–9 seed sd) far more than the adhesion (1.6–2.6), so it
+  would have added a second reading of the count. The spacing tracks the adhesion at 9.0 seed sd.
+
+Known from that probe of 17 runs, and the reason to predict success — a probe of one factor at a
+time, not of the calibration, which has not been run:
+
+- At a **matched count** (938–1008 tumor cells, a spread under 1.5 seed sd), the spacing orders the
+  adhesion: 1.216, 1.146, 1.137, 1.086 µm for 0.70, 1.00, 1.40, 2.00. Between 0.10 and 0.70 it is
+  flat to within the seed spread, so the bottom of the prior is expected to stay unresolved.
+- The radius of gyration over the same points is 17.636, 17.483, 18.032, 16.955 — **non-monotone**,
+  which is R1's failure reproduced in one factor.
+- The tumor **reaches the domain wall**: 17–19 µm of gyration in a box of half-width 31.5 µm, so
+  the extent saturates and cannot be the channel for a mechanical parameter here.

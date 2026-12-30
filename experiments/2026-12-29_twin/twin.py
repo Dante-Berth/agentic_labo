@@ -4,9 +4,19 @@ This module touches the world — it writes settings files and reads run directo
 importable from `domain/`, `summaries/` or `explore/`. The arithmetic it needs lives there and is
 only called from here.
 
-The observation is deliberately thin. Four times, two numbers each: the tumor count and the radius
-of gyration of the tumor cells. A biopsy does not return a cell-by-cell dump of a tumor, and a
-calibration that only works on one would not be a calibration of anything that exists.
+The observation is deliberately thin. Four times, three numbers each: the tumor count, the radius
+of gyration of the tumor cells, and the median nearest-neighbour spacing between them. A biopsy
+does not return a cell-by-cell dump of a tumor, and a calibration that only works on one would not
+be a calibration of anything that exists.
+
+The third channel exists because of what R1 measured. With the count and the radius alone, the
+adhesion was not recovered: both searches reached the same discrepancy at opposite adhesions, so
+the data fit equally either way. The radius of gyration is extensive -- it grows with the count --
+and on this domain it also saturates against the wall, which is why it answers the adhesion
+non-monotonically. The spacing is intensive and local, and a probe of 17 runs found it ordering
+the adhesion monotonically at a matched count, over a range of 9 seed sd. A local density at five
+radii was measured in the same probe and rejected: at every radius it tracked the rate (7-9 sd)
+far more than the adhesion (1.6-2.6 sd), so it would have added a second reading of the count.
 """
 
 from __future__ import annotations
@@ -25,7 +35,7 @@ from agentic_labo.backend.settings import (
     set_seed,
 )
 from agentic_labo.results import cell_frames, cell_type_names, frame_xml_for, read_cells
-from agentic_labo.summaries import radius_of_gyration
+from agentic_labo.summaries import neighbor_spacing, radius_of_gyration
 from agentic_labo.summaries.discrepancy import Channel, discrepancy
 
 # Every one of these is registered in PREREG.md R1 and must not be changed while it is open.
@@ -35,6 +45,12 @@ BIOPSIES = (180.0, 360.0, 540.0, 720.0)
 SIMULATION_SEED = 5
 COUNT_NOISE = 0.1                                   # lognormal, in logarithm
 RADIUS_NOISE = 1.0                                  # micrometres, additive
+
+# Added for R2. The spacing channel's noise is set the same way R1 set the radius': about four
+# times the run-to-run spread over simulation seeds, measured on the configured model (0.0144 um
+# for the spacing, 0.2557 um for the radius, which R1 declared at 1.0). It is not tuned to make
+# the channel work -- it is the same rule applied to a second quantity.
+SPACING_NOISE = 0.05                                # micrometres, additive
 TUMOR = "tumor"
 EPISODE = "episode00000000"                         # the engine runs 4 identical ones; see R1
 
@@ -46,12 +62,14 @@ class Observation:
     times: tuple[float, ...]
     counts: tuple[float, ...]
     radii: tuple[float, ...]
+    spacings: tuple[float, ...]
 
     def as_dict(self) -> dict[str, list[float]]:
         return {
             "times": list(self.times),
             "counts": list(self.counts),
             "radii": list(self.radii),
+            "spacings": list(self.spacings),
         }
 
     @staticmethod
@@ -60,6 +78,7 @@ class Observation:
             times=tuple(written["times"]),
             counts=tuple(written["counts"]),
             radii=tuple(written["radii"]),
+            spacings=tuple(written["spacings"]),
         )
 
 
@@ -128,7 +147,7 @@ def observe(run_directory: Path, settings_xml: Path, *, times=BIOPSIES) -> Obser
     types = cell_type_names(settings_xml.read_text())
     frames = cell_frames(run_directory / "output" / EPISODE)
     available = frame_times(frames)
-    counts, radii = [], []
+    counts, radii, spacings = [], [], []
     for wanted in times:
         matching = [
             frame for frame, moment in zip(frames, available, strict=True)
@@ -142,8 +161,16 @@ def observe(run_directory: Path, settings_xml: Path, *, times=BIOPSIES) -> Obser
         cells = read_cells(matching[0], types=types)
         mask = cells.of_type(TUMOR)
         counts.append(float(mask.sum()))
-        radii.append(float(radius_of_gyration(np.column_stack((cells.x[mask], cells.y[mask])))))
-    return Observation(times=tuple(times), counts=tuple(counts), radii=tuple(radii))
+        xy = np.column_stack((cells.x[mask], cells.y[mask]))
+        radii.append(float(radius_of_gyration(xy)))
+        spacing = neighbor_spacing(xy)
+        spacings.append(float(np.median(spacing)) if len(spacing) else float("nan"))
+    return Observation(
+        times=tuple(times),
+        counts=tuple(counts),
+        radii=tuple(radii),
+        spacings=tuple(spacings),
+    )
 
 
 def with_measurement_noise(truth: Observation, rng: np.random.Generator) -> Observation:
@@ -152,10 +179,14 @@ def with_measurement_noise(truth: Observation, rng: np.random.Generator) -> Obse
         rng.normal(0.0, COUNT_NOISE, size=len(truth.counts))
     )
     radii = np.asarray(truth.radii, float) + rng.normal(0.0, RADIUS_NOISE, size=len(truth.radii))
+    spacings = np.asarray(truth.spacings, float) + rng.normal(
+        0.0, SPACING_NOISE, size=len(truth.spacings)
+    )
     return Observation(
         times=truth.times,
         counts=tuple(np.maximum(counts, 1.0)),       # a biopsy that found cells cannot report none
         radii=tuple(radii),
+        spacings=tuple(np.maximum(spacings, 1e-6)),  # a spacing is a distance, never negative
     )
 
 
@@ -176,5 +207,11 @@ def score(observed: Observation, simulated: Observation | None) -> float:
             observed=observed.radii,
             simulated=simulated.radii,
             scale=RADIUS_NOISE,
+        ),
+        Channel(
+            name="spacing",
+            observed=observed.spacings,
+            simulated=simulated.spacings,
+            scale=SPACING_NOISE,
         ),
     )

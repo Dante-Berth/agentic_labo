@@ -1,13 +1,19 @@
-"""Run [R1](../../PREREG.md): the synthetic twin, five replicates, two methods, equal budget.
+"""Run a synthetic-twin study: five replicates, two methods, equal budget.
+
+Which study is `--study`, and it names the section of [PREREG.md](../../PREREG.md) that fixed
+the reading beforehand. R1 ran the count and radius channels; R2 adds the spacing channel and is
+paired against R1 point for point -- same truth, prior, horizon, biopsy times, simulation seed,
+budget, noise seeds and search seeds, with the spacing noise drawn after the first two so R1's
+draws stay bit-identical. The pairing is what lets R2 ask a per-replicate question.
 
     uv run python experiments/2026-12-29_twin/run_twin.py --work /somewhere/with/space
 
 What it does, in order: run the truth once; draw one noisy pseudo-biopsy series per replicate;
-give each method the same budget on the same series; write every number R1 registered into
-`results.json`, and every engine call into `cost.csv`.
+give each method the same budget on the same series; write every number the study registered into
+the `--out` file, and every engine call into `cost.csv`.
 
 **The frames are deleted as they are read.** One call writes up to 55 MB of cell matrices and the
-full design is 400 calls. The observation is four times two numbers; keeping 22 GB of matrices to
+full design is 400 calls. The observation is four times three numbers; keeping 22 GB of matrices to
 hold forty numbers would be a disk full and nothing else. `run.json` and `stdout.log` are kept, so
 gate A's verdict on every call survives. `--keep` turns the deletion off.
 """
@@ -146,8 +152,15 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=1800.0)
     parser.add_argument("--methods", default="random,evolution")
     parser.add_argument("--keep", action="store_true", help="keep the frames of every run")
+    parser.add_argument("--study", default="R1", help="the PREREG.md section this run answers")
     parser.add_argument("--out", type=Path, default=HERE / "results.json")
     arguments = parser.parse_args()
+
+    if arguments.out.exists():
+        # A finished study's numbers are committed. Overwriting them after 2.5 h of engine time
+        # would leave no way to tell which run produced which number.
+        print(f"{arguments.out} already exists; give --out another path", file=sys.stderr)
+        return 1
 
     found = engine()
     if not found.is_built:
@@ -180,11 +193,13 @@ def main() -> int:
         print(f"the truth run failed: {failed}", file=sys.stderr)
         return 1
     truth = observe(Path(truth_report.done[0].result.directory), truth_xml)
-    print(f"truth at {TRUTH}: counts {truth.counts}, radii {[round(r, 2) for r in truth.radii]}",
+    print(f"truth at {TRUTH}: counts {truth.counts}, "
+          f"radii {[round(r, 2) for r in truth.radii]}, "
+          f"spacings {[round(s, 3) for s in truth.spacings]}",
           flush=True)
 
     results = {
-        "registered": "R1",
+        "registered": arguments.study,
         "engine": {"branch": found.branch, "commit": found.commit, "dirty": found.dirty},
         "space": {"names": list(SPACE.names), "low": SPACE.low.tolist(),
                   "high": SPACE.high.tolist()},
