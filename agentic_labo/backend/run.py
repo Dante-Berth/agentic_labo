@@ -37,6 +37,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from agentic_labo.backend.gates import RulesReport, check_rules_loaded
+from agentic_labo.backend.model import ModelDeclaration, check_episodes
 from agentic_labo.config import Engine
 
 FOLDER = re.compile(r"(<folder>)(.*?)(</folder>)", re.DOTALL)
@@ -73,6 +74,9 @@ class RunResult:
     rules_declared: int
     rules_added: int
     gate_a: str
+    model: str | None = None
+    episodes: int = -1
+    gate_d: str = "gate D not requested"
 
     @property
     def path(self) -> Path:
@@ -254,12 +258,22 @@ def run_once(
     timeout: float | None = None,
     overwrite: bool = False,
     binary: Path | None = None,
+    model: ModelDeclaration | None = None,
 ) -> RunResult:
     """Prepare, execute and gate one run. Raises on a void run; the directory is kept either way.
 
     `binary` overrides `engine.project`, which is what lets this function be exercised end to end
     against a stand-in that prints a recorded engine log — the gate is then shown failing and
     passing with no C++ toolchain in the loop.
+
+    `model` is the declaration this run is driving, and it does two things. It writes the model's
+    name into `run.json`, so a result read next month says which model produced it instead of
+    leaving that to a folder name. And it puts the episode count through gate D: a model that
+    declares four episodes per call and writes one has quartered what the budget bought, which no
+    other gate notices because every episode that did run is correct. The declaration's digests are
+    *not* compared here. A study rewrites the settings XML on purpose — that is what a parameter
+    search is — so a per-run digest would go red on every call and teach its reader to ignore it.
+    The digests belong to `model.open_study`, once, on the files the study starts from.
     """
     executable = binary if binary is not None else engine.project
     if not (executable.is_file() and os.access(executable, os.X_OK)):
@@ -317,11 +331,21 @@ def run_once(
             stdout, csv_text, exit_code=exit_code, expect_rules=expect_rules
         )
     except Exception:
-        _write_record(directory, engine, argv, exit_code, seconds, threads, None)
+        _write_record(directory, engine, argv, exit_code, seconds, threads, None, model=model)
         raise
 
-    result = _write_record(directory, engine, argv, exit_code, seconds, threads, report)
-    return result
+    if model is not None:
+        try:
+            episodes = check_episodes(directory, model)
+        except Exception:
+            _write_record(directory, engine, argv, exit_code, seconds, threads, report, model=model)
+            raise
+    else:
+        episodes = -1
+
+    return _write_record(
+        directory, engine, argv, exit_code, seconds, threads, report, model=model, episodes=episodes
+    )
 
 
 def _write_record(
@@ -332,11 +356,23 @@ def _write_record(
     seconds: float,
     threads: int,
     report: RulesReport | None,
+    *,
+    model: ModelDeclaration | None = None,
+    episodes: int = -1,
 ) -> RunResult:
     """Write `run.json`, for a passing run and for a void one alike.
 
     A void run that leaves no record is a run somebody re-reads next week as if it had passed.
     """
+    if model is None:
+        gate_d = "gate D not requested"
+    elif episodes < 0:
+        gate_d = f"gate D VOID on {model.name}"
+    else:
+        gate_d = (
+            f"gate D: {model.name} wrote {episodes} episode(s) per call, as declared "
+            f"({model.engine} {model.engine_version})"
+        )
     result = RunResult(
         directory=str(directory),
         argv=argv,
@@ -349,6 +385,9 @@ def _write_record(
         rules_declared=report.declared if report else -1,
         rules_added=report.added if report else -1,
         gate_a=report.describe() if report else "gate A VOID",
+        model=model.name if model is not None else None,
+        episodes=episodes,
+        gate_d=gate_d,
     )
     (directory / RUN_RECORD).write_text(json.dumps(asdict(result), indent=2) + "\n")
     return result

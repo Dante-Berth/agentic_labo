@@ -78,6 +78,7 @@ __all__ = [
     "engine_version",
     "main",
     "measure",
+    "open_study",
     "read_declaration",
     "render_declaration",
     "resolve_files",
@@ -330,6 +331,38 @@ def check_declaration(
     return report
 
 
+def open_study(
+    name: str,
+    *,
+    engine: Engine,
+    models_root: Path = Path("models"),
+) -> tuple[ModelDeclaration, DeclarationReport]:
+    """Put gate D in front of a study, once, and return the model it is allowed to drive.
+
+    **Gate D belongs to a study, not to a run.** A study deliberately rewrites the settings XML —
+    R1 writes a growth rate and an adhesion into it at every call — so a per-run digest would fail
+    on every call and teach the operator to ignore the gate. What a study must establish is that
+    the files it *starts from* are the declared ones. After that, every parameter it writes is a
+    parameter it chose, and the run record says which model it chose it on.
+
+    This is the call a study script makes before spending engine time. R1 spent 2.5 h without it.
+    """
+    declaration = read_declaration(Path(models_root) / name)
+    settings, rules, cells = resolve_files(declaration, engine_root=engine.root)
+    for path in (settings, rules, cells):
+        if not path.is_file():
+            raise ModelMismatchError(f"{declaration.name} declares {path}, which does not exist")
+    report = check_declaration(
+        declaration,
+        engine=engine,
+        settings_xml_text=settings.read_text(),
+        rules_csv_text=rules.read_text(),
+        cells_csv_text=cells.read_text(),
+        files={"settings": settings, "rules": rules, "cells": cells},
+    )
+    return declaration, report
+
+
 def check_episodes(run_directory: Path, declaration: ModelDeclaration) -> int:
     """How many episodes one engine call wrote, against how many the model declares.
 
@@ -344,8 +377,11 @@ def check_episodes(run_directory: Path, declaration: ModelDeclaration) -> int:
     if found != declaration.episodes_per_call:
         raise ModelMismatchError(
             f"the call wrote {found} episodes, {declaration.name} declares "
-            f"{declaration.episodes_per_call}. Every engine call therefore costs "
-            f"{found / declaration.episodes_per_call:.3g} times what the budget assumes."
+            f"{declaration.episodes_per_call}. One engine call therefore delivers "
+            f"{found / declaration.episodes_per_call:.3g} times the episodes the budget was "
+            f"computed from, and its wall time scales the same way. Neither direction is a "
+            f"detail: fewer means the budget bought less than it was priced for, more means "
+            f"every call was paid for several times over."
         )
     return found
 

@@ -30,6 +30,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from agentic_labo.backend.model import ModelDeclaration
 from agentic_labo.backend.run import RunResult, run_once
 from agentic_labo.config import Engine
 
@@ -53,6 +54,9 @@ class RunSpec:
     extra_config: tuple[Path, ...] = ()
     expect_rules: bool = True
     threads: int = 1
+    model: ModelDeclaration | None = None
+    """The declaration this call drives. Carried into `run.json` and gated on the episode
+    count; it travels to the worker process, so it must stay a plain frozen value."""
 
 
 @dataclass(frozen=True)
@@ -136,6 +140,7 @@ def _execute(engine: Engine, spec: RunSpec, timeout: float | None, attempt: int)
             expect_rules=spec.expect_rules,
             timeout=timeout,
             overwrite=True,
+            model=spec.model,
         )
     except Exception as refused:  # a gate refusal and a crash are both "this run is not readable"
         return Attempt(
@@ -347,6 +352,9 @@ def _result_from_record(record_path: Path, spec: RunSpec) -> RunResult:
         rules_declared=written["rules_declared"],
         rules_added=written["rules_added"],
         gate_a=written["gate_a"],
+        model=written.get("model"),
+        episodes=written.get("episodes", -1),
+        gate_d=written.get("gate_d", "gate D not requested"),
     )
 
 

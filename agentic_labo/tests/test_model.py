@@ -710,7 +710,7 @@ def test_more_episodes_than_declared_names_the_factor(tmp_path):
     run = tmp_path / "run" / "output"
     for index in range(4):
         (run / f"episode{index:08d}").mkdir(parents=True)
-    with pytest.raises(ModelMismatchError, match="costs 4 times"):
+    with pytest.raises(ModelMismatchError, match="delivers 4 times the episodes"):
         check_episodes(tmp_path / "run", declaration(tmp_path))
 
 

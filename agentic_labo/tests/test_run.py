@@ -21,7 +21,9 @@ from pathlib import Path
 
 import pytest
 
-from agentic_labo.backend.gates import RulesNotLoadedError, check_rules_loaded
+from agentic_labo.backend.batch import RunSpec
+from agentic_labo.backend.gates import GateFailure, RulesNotLoadedError, check_rules_loaded
+from agentic_labo.backend.model import ModelDeclaration
 from agentic_labo.backend.run import (
     EngineNotBuiltError,
     RunDirectoryError,
@@ -457,3 +459,119 @@ def test_the_engine_is_launched_with_a_path_relative_to_the_run_directory(
         binary=stand_in,
     )
     assert result.argv[1] == os.path.join("config", "PhysiCell_settings.xml")
+
+
+# --------------------------------------------------------------------------------------------
+# Gate D in the run path: which model, and how many episodes it wrote
+# --------------------------------------------------------------------------------------------
+
+
+def declaration_for(episodes: int) -> ModelDeclaration:
+    """A declaration whose only load-bearing field here is the episode count."""
+    return ModelDeclaration(
+        name="stand-in",
+        engine="physicell",
+        engine_version="1.14.2",
+        episodes_per_call=episodes,
+        files_root="engine:config",
+        settings="PhysiCell_settings.xml",
+        rules="cell_rules.csv",
+        cells="cells.csv",
+        cell_types=("tumor",),
+        substrates=("oxygen",),
+        rule_count=6,
+        cell_rows=1,
+        owned=False,
+        digests={},
+    )
+
+
+def test_a_run_with_no_model_records_that_gate_d_was_not_asked_for(tmp_path, inputs, stand_in):
+    """The default must stay what it was: a study that declares nothing is not told it failed."""
+    xml, csv = inputs
+    result = run_once(
+        fake_engine(tmp_path),
+        directory=tmp_path / "run0",
+        settings_xml=xml,
+        rules_csv=csv,
+        binary=stand_in,
+    )
+    assert result.model is None
+    assert result.episodes == -1
+    assert result.gate_d == "gate D not requested"
+
+
+def test_a_run_that_writes_fewer_episodes_than_declared_is_refused_with_the_price(
+    tmp_path, inputs, stand_in
+):
+    """Four declared, one written: three quarters of the budget bought nothing, silently.
+
+    Every episode that did run is correct, so gates A, B and C all pass. This is the only check
+    that reads the count the budget was computed from.
+    """
+    xml, csv = inputs
+    refusal = "delivers 0.25 times the episodes the budget was computed from"
+    with pytest.raises(GateFailure, match=refusal):
+        run_once(
+            fake_engine(tmp_path),
+            directory=tmp_path / "run0",
+            settings_xml=xml,
+            rules_csv=csv,
+            binary=stand_in,
+            model=declaration_for(4),
+        )
+
+
+def test_a_refused_episode_count_still_leaves_a_record_naming_the_model(
+    tmp_path, inputs, stand_in
+):
+    """Gate A passed and gate D did not. The directory must not read as a plain gate A pass."""
+    xml, csv = inputs
+    with pytest.raises(GateFailure):
+        run_once(
+            fake_engine(tmp_path),
+            directory=tmp_path / "run0",
+            settings_xml=xml,
+            rules_csv=csv,
+            binary=stand_in,
+            model=declaration_for(4),
+        )
+    record = json.loads((tmp_path / "run0" / "run.json").read_text())
+    assert record["gate_a"] == "gate A ok: 6/6 rules loaded"
+    assert record["gate_d"] == "gate D VOID on stand-in"
+    assert record["model"] == "stand-in"
+
+
+def test_a_passing_run_carries_the_model_name_into_its_own_record(tmp_path, inputs, stand_in):
+    """The point of the name: a result read next month says which model produced it."""
+    xml, csv = inputs
+    result = run_once(
+        fake_engine(tmp_path),
+        directory=tmp_path / "run0",
+        settings_xml=xml,
+        rules_csv=csv,
+        binary=stand_in,
+        model=declaration_for(1),
+    )
+    assert result.model == "stand-in"
+    assert result.episodes == 1
+    assert "wrote 1 episode(s) per call, as declared" in result.gate_d
+    record = json.loads((tmp_path / "run0" / "run.json").read_text())
+    assert record["model"] == "stand-in"
+
+
+def test_the_declaration_survives_the_trip_to_a_worker_process(tmp_path, inputs):
+    """`RunSpec` is pickled into the pool, so a declaration that cannot pickle breaks a batch."""
+    import pickle
+
+    xml, csv = inputs
+    spec = RunSpec(
+        name="r0",
+        directory=tmp_path / "run0",
+        settings_xml=xml,
+        rules_csv=csv,
+        model=declaration_for(4),
+    )
+    revived = pickle.loads(pickle.dumps(spec))
+    assert revived.model == spec.model
+    assert revived.model.episodes_per_call == 4
