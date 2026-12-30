@@ -187,7 +187,7 @@ time, not of the calibration, which has not been run:
 
 ---
 
-## R3 — Can the channel weighting recover the rate R2 gave back, without losing the adhesion it won? (registered 2026-12-30, status: open)
+## R3 — Can the channel weighting recover the rate R2 gave back, without losing the adhesion it won? (registered 2026-12-30, status: closed 2026-12-30, **killed on arm A, arm B not run**)
 
 **Hypothesis.** [R2](#r2--does-a-local-packing-channel-recover-the-parameter-the-extent-could-not-registered-2026-12-30-status-closed-2026-12-30-partial)
 bought the adhesion with the rate: the adhesion error fell from 0.466 to 0.161 and the rate error

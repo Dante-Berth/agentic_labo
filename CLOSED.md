@@ -86,3 +86,26 @@ that must pass before a downstream stage. Duplicating it buys nothing and costs 
 **Re-open condition:** if an exported configuration bundle cannot be made to run on the vroom fork
 with a small adapter, the engine coupling is reconsidered — not the construction layer itself.
 That test is step 1 of [NEXT.md](NEXT.md).
+
+---
+
+## 5. Re-weighting the observation channels
+
+**Proposed** by [R2](PREREG.md)'s kill clause and registered as R3: the discrepancy divides each
+channel by its declared noise, so a channel whose noise was set generously is quietly down-weighted,
+and re-weighting should recover the rate accuracy R2 traded away for the adhesion.
+
+**Killed on R3 arm A, for zero engine calls.** Over the five registered weightings, the random-search
+adhesion error spans 0.221 to 0.366 against a control of 0.295 ± 0.194 — nothing escapes the spread
+of the quantity it is meant to move. Every weighting trades the two parameters in opposite
+directions, and the registered selection rule returned the control itself, so arm B had nothing to
+test and its 200 engine calls were never spent. The reason is in the same arm: with the radius
+channel inert, the discrepancy has **two live channels for two parameters**, and re-weighting two
+channels against each other cannot do better than trade them.
+
+**Re-open condition:** arm A is exact for random search only, because a random search's evaluated set
+does not depend on the weighting that scored it. An adaptive search's **trajectory** does. If a later
+study shows a weighting changing where an evolution strategy or a Bayesian search *goes* — not merely
+which of a fixed set it picks — by more than the spread of the error, the weighting reopens for
+adaptive methods, never for the selection among evaluated points, which is settled. A third **live**
+channel also reopens it: the argument above rests on two live channels for two parameters.

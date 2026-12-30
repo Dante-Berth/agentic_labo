@@ -1,0 +1,475 @@
+{
+  "registered": "R3",
+  "arm": "A",
+  "method": "random",
+  "engine_calls": 0,
+  "source": "/home/disc/a.bertin/Documents/Git/agentic_labo/experiments/2026-12-29_twin/results_r2.json",
+  "source_engine": {
+    "branch": "main",
+    "commit": "d5a7016a90b3f9c650347c2ea3c4819aa1b9ce6e",
+    "dirty": false
+  },
+  "truth": [
+    0.0025,
+    1.0
+  ],
+  "gate": "W1 reproduces R2's random result exactly for all replicates",
+  "weightings": {
+    "W1": {
+      "count": 1.0,
+      "radius": 1.0,
+      "spacing": 1.0
+    },
+    "W2": {
+      "count": 1.0,
+      "radius": 1.0,
+      "spacing": 2.0
+    },
+    "W3": {
+      "count": 1.0,
+      "radius": 1.0,
+      "spacing": 4.0
+    },
+    "W4": {
+      "count": 1.0,
+      "radius": 0.0,
+      "spacing": 1.0
+    },
+    "W5": {
+      "count": 1.0,
+      "radius": 0.5,
+      "spacing": 2.0
+    }
+  },
+  "selected": "W1",
+  "selection_rule": "lowest rate error mean among weightings whose adhesion error mean is at or below W1's; ties toward the smaller spacing weight",
+  "kill_clause_moved_outside_one_sd": [],
+  "summary": {
+    "W1": {
+      "weights": {
+        "count": 1.0,
+        "radius": 1.0,
+        "spacing": 1.0
+      },
+      "mean": {
+        "rate": 0.09073312754232485,
+        "adhesion": 0.294647908257788
+      },
+      "sd": {
+        "rate": 0.060983748195511424,
+        "adhesion": 0.19351034164575645
+      },
+      "changed_from_control": [],
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "evaluated": 39,
+          "best_point": [
+            0.0029049786579774394,
+            0.976660984650797
+          ],
+          "best_score": 0.8502936867839639,
+          "relative_error": [
+            0.1619914631909757,
+            0.02333901534920302
+          ]
+        },
+        {
+          "replicate": 1,
+          "evaluated": 40,
+          "best_point": [
+            0.002376458541703395,
+            1.4901305416687345
+          ],
+          "best_score": 1.176008293614342,
+          "relative_error": [
+            0.04941658331864204,
+            0.4901305416687345
+          ]
+        },
+        {
+          "replicate": 2,
+          "evaluated": 40,
+          "best_point": [
+            0.0028812399383025145,
+            1.183177996754574
+          ],
+          "best_score": 1.2954021905862418,
+          "relative_error": [
+            0.15249597532100578,
+            0.1831779967545739
+          ]
+        },
+        {
+          "replicate": 3,
+          "evaluated": 40,
+          "best_point": [
+            0.0023728247583821855,
+            1.4515319208588124
+          ],
+          "best_score": 0.966059952917284,
+          "relative_error": [
+            0.0508700966471258,
+            0.45153192085881244
+          ]
+        },
+        {
+          "replicate": 4,
+          "evaluated": 40,
+          "best_point": [
+            0.0025972287980846873,
+            1.3250600666576162
+          ],
+          "best_score": 0.8228477710562333,
+          "relative_error": [
+            0.03889151923387492,
+            0.3250600666576162
+          ]
+        }
+      ]
+    },
+    "W2": {
+      "weights": {
+        "count": 1.0,
+        "radius": 1.0,
+        "spacing": 2.0
+      },
+      "mean": {
+        "rate": 0.08911400712021719,
+        "adhesion": 0.3450687776468556
+      },
+      "sd": {
+        "rate": 0.06177946868502961,
+        "adhesion": 0.21799901216685308
+      },
+      "changed_from_control": [
+        1,
+        2,
+        3
+      ],
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "evaluated": 39,
+          "best_point": [
+            0.0029049786579774394,
+            0.976660984650797
+          ],
+          "best_score": 1.3922479941467885,
+          "relative_error": [
+            0.1619914631909757,
+            0.02333901534920302
+          ]
+        },
+        {
+          "replicate": 1,
+          "evaluated": 40,
+          "best_point": [
+            0.0024690045804387625,
+            1.6346411541280106
+          ],
+          "best_score": 1.7576813055332225,
+          "relative_error": [
+            0.012398167824495022,
+            0.6346411541280106
+          ]
+        },
+        {
+          "replicate": 2,
+          "evaluated": 40,
+          "best_point": [
+            0.002193171100911657,
+            1.393186760930767
+          ],
+          "best_score": 1.5800325989650352,
+          "relative_error": [
+            0.12273155963533726,
+            0.3931867609307671
+          ]
+        },
+        {
+          "replicate": 3,
+          "evaluated": 40,
+          "best_point": [
+            0.0027738933142910076,
+            1.3491168911686813
+          ],
+          "best_score": 1.122878141796768,
+          "relative_error": [
+            0.10955732571640303,
+            0.3491168911686813
+          ]
+        },
+        {
+          "replicate": 4,
+          "evaluated": 40,
+          "best_point": [
+            0.0025972287980846873,
+            1.3250600666576162
+          ],
+          "best_score": 1.0851755318316842,
+          "relative_error": [
+            0.03889151923387492,
+            0.3250600666576162
+          ]
+        }
+      ]
+    },
+    "W3": {
+      "weights": {
+        "count": 1.0,
+        "radius": 1.0,
+        "spacing": 4.0
+      },
+      "mean": {
+        "rate": 0.1159597940123139,
+        "adhesion": 0.22091401158882426
+      },
+      "sd": {
+        "rate": 0.04765964160409384,
+        "adhesion": 0.18632262968606716
+      },
+      "changed_from_control": [
+        1,
+        2,
+        3
+      ],
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "evaluated": 39,
+          "best_point": [
+            0.0029049786579774394,
+            0.976660984650797
+          ],
+          "best_score": 2.6076378143619023,
+          "relative_error": [
+            0.1619914631909757,
+            0.02333901534920302
+          ]
+        },
+        {
+          "replicate": 1,
+          "evaluated": 40,
+          "best_point": [
+            0.0021334322442875535,
+            0.9861326761621463
+          ],
+          "best_score": 2.428949712416411,
+          "relative_error": [
+            0.1466271022849786,
+            0.013867323837853718
+          ]
+        },
+        {
+          "replicate": 2,
+          "evaluated": 40,
+          "best_point": [
+            0.002193171100911657,
+            1.393186760930767
+          ],
+          "best_score": 2.106027981538804,
+          "relative_error": [
+            0.12273155963533726,
+            0.3931867609307671
+          ]
+        },
+        {
+          "replicate": 3,
+          "evaluated": 40,
+          "best_point": [
+            0.0027738933142910076,
+            1.3491168911686813
+          ],
+          "best_score": 1.5911789480850365,
+          "relative_error": [
+            0.10955732571640303,
+            0.3491168911686813
+          ]
+        },
+        {
+          "replicate": 4,
+          "evaluated": 40,
+          "best_point": [
+            0.0025972287980846873,
+            1.3250600666576162
+          ],
+          "best_score": 1.7831757785204598,
+          "relative_error": [
+            0.03889151923387492,
+            0.3250600666576162
+          ]
+        }
+      ]
+    },
+    "W4": {
+      "weights": {
+        "count": 1.0,
+        "radius": 0.0,
+        "spacing": 1.0
+      },
+      "mean": {
+        "rate": 0.09073312754232485,
+        "adhesion": 0.294647908257788
+      },
+      "sd": {
+        "rate": 0.060983748195511424,
+        "adhesion": 0.19351034164575645
+      },
+      "changed_from_control": [],
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "evaluated": 39,
+          "best_point": [
+            0.0029049786579774394,
+            0.976660984650797
+          ],
+          "best_score": 0.9510526660784024,
+          "relative_error": [
+            0.1619914631909757,
+            0.02333901534920302
+          ]
+        },
+        {
+          "replicate": 1,
+          "evaluated": 40,
+          "best_point": [
+            0.002376458541703395,
+            1.4901305416687345
+          ],
+          "best_score": 1.3647260233578646,
+          "relative_error": [
+            0.04941658331864204,
+            0.4901305416687345
+          ]
+        },
+        {
+          "replicate": 2,
+          "evaluated": 40,
+          "best_point": [
+            0.0028812399383025145,
+            1.183177996754574
+          ],
+          "best_score": 1.2338976444440737,
+          "relative_error": [
+            0.15249597532100578,
+            0.1831779967545739
+          ]
+        },
+        {
+          "replicate": 3,
+          "evaluated": 40,
+          "best_point": [
+            0.0023728247583821855,
+            1.4515319208588124
+          ],
+          "best_score": 0.7089447559038956,
+          "relative_error": [
+            0.0508700966471258,
+            0.45153192085881244
+          ]
+        },
+        {
+          "replicate": 4,
+          "evaluated": 40,
+          "best_point": [
+            0.0025972287980846873,
+            1.3250600666576162
+          ],
+          "best_score": 0.6317682107640679,
+          "relative_error": [
+            0.03889151923387492,
+            0.3250600666576162
+          ]
+        }
+      ]
+    },
+    "W5": {
+      "weights": {
+        "count": 1.0,
+        "radius": 0.5,
+        "spacing": 2.0
+      },
+      "mean": {
+        "rate": 0.07737656130636175,
+        "adhesion": 0.3655517835848819
+      },
+      "sd": {
+        "rate": 0.062495280313598335,
+        "adhesion": 0.22322327566871977
+      },
+      "changed_from_control": [
+        1,
+        2
+      ],
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "evaluated": 39,
+          "best_point": [
+            0.0029049786579774394,
+            0.976660984650797
+          ],
+          "best_score": 1.3595424041546758,
+          "relative_error": [
+            0.1619914631909757,
+            0.02333901534920302
+          ]
+        },
+        {
+          "replicate": 1,
+          "evaluated": 40,
+          "best_point": [
+            0.0024690045804387625,
+            1.6346411541280106
+          ],
+          "best_score": 1.6997841786638126,
+          "relative_error": [
+            0.012398167824495022,
+            0.6346411541280106
+          ]
+        },
+        {
+          "replicate": 2,
+          "evaluated": 40,
+          "best_point": [
+            0.002193171100911657,
+            1.393186760930767
+          ],
+          "best_score": 1.4668998538157385,
+          "relative_error": [
+            0.12273155963533726,
+            0.3931867609307671
+          ]
+        },
+        {
+          "replicate": 3,
+          "evaluated": 40,
+          "best_point": [
+            0.0023728247583821855,
+            1.4515319208588124
+          ],
+          "best_score": 0.964913534795948,
+          "relative_error": [
+            0.0508700966471258,
+            0.45153192085881244
+          ]
+        },
+        {
+          "replicate": 4,
+          "evaluated": 40,
+          "best_point": [
+            0.0025972287980846873,
+            1.3250600666576162
+          ],
+          "best_score": 0.9323961766347159,
+          "relative_error": [
+            0.03889151923387492,
+            0.3250600666576162
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -430,3 +430,62 @@ accident is charged to a method.
 recovered adhesion falls by a factor 3 and the error by a factor 2 to 3 — but it misses the
 registered 4-of-5 threshold at 3 of 5, and it costs accuracy on the rate, which doubled. The next
 step is the registered one: weight the channels, not add a fourth.
+
+---
+
+## 2026-12-30 — R3 arm A: the weighting is closed, and the radius channel does nothing
+
+**Run.** [R3](PREREG.md) arm A as registered: the five registered weightings, re-scored on R2's
+record, random search, **zero engine calls**. `RandomSearch.ask` draws from the prior and never
+reads a score, so a replicate's 40 evaluated points are fixed by its search seed whatever weighting
+scored them; re-scoring them and re-taking the argmin is that search exactly, not an approximation
+of it. Script [`weigh_channels.py`](experiments/2026-12-29_twin/weigh_channels.py), result in
+[`results_r3_arm_a.json`](experiments/2026-12-29_twin/results_r3_arm_a.json). Wall time: seconds.
+
+**The arm's own gate passed.** At W1 the re-scoring reproduces R2's random-search result for all 5
+replicates, the selected point and both errors, exactly.
+
+| | count | radius | spacing | rate | adhesion | point changed vs W1 |
+|---|---|---|---|---|---|---|
+| W1 | 1 | 1 | 1 | 0.091 ± 0.061 | 0.295 ± 0.194 | (control) |
+| W2 | 1 | 1 | 2 | 0.089 ± 0.062 | 0.345 ± 0.218 | 1, 2, 3 |
+| W3 | 1 | 1 | 4 | 0.116 ± 0.048 | **0.221 ± 0.186** | 1, 2, 3 |
+| W4 | 1 | **0** | 1 | 0.091 ± 0.061 | 0.295 ± 0.194 | **none** |
+| W5 | 1 | 0.5 | 2 | **0.077 ± 0.062** | 0.366 ± 0.223 | 1, 2 |
+
+**The radius channel contributes exactly nothing to the selection.** W4 deletes it and changes **no
+replicate**: the same selected point in all 5, the same errors to the last digit. R2's log suspected
+the channel on a one-factor probe — the radius of gyration is non-monotone in the adhesion, 17.636,
+17.483, 18.032, 16.955 for 0.70, 1.00, 1.40, 2.00 — and this measures its influence on the
+calibration at zero. The tumor reaches the domain wall at 17–19 µm of gyration in a box of
+half-width 31.5 µm, so the extent saturates; a saturated summary cannot order anything. R1 spent
+2.5 h with two channels of which one was already inert, and nothing in R1 could have shown that,
+because R1 had no second geometric channel to delete it against.
+
+**Verdict: R3 is closed by its own kill clause, on arm A, for zero engine calls.** The clause
+registered that if no weighting moves the random-search adhesion error outside ±1 sd of W1's
+0.295 ± 0.194, the weights do not matter at the scale the error varies over and the direction is
+closed rather than pending. None does: the extremes are 0.221 and 0.366, both inside. The
+registered selection rule — lowest rate error mean among the weightings holding the adhesion at or
+below W1's — returns **W1 itself**, so arm B would have re-run R2's evolution at R2's own weighting
+and had nothing to test. **Arm B is not run.** 200 engine calls and about 1.6 core-hours were
+registered, and the free arm closed the question before any of them was spent.
+
+**The trade reappears at every weighting, which is the same fact as R2's.** W5 buys the best rate
+(0.077) and pays on the adhesion (0.366); W3 buys the best adhesion (0.221) and pays on the rate
+(0.116). Each weighting moves the two errors in opposite directions, and no registered point does
+both. With one inert channel of three, the discrepancy effectively has two live channels for two
+parameters, and re-weighting two channels against each other cannot do better than trade them.
+
+**What the closure does not cover, and it is a real limit.** Arm A is exact for random search only.
+The evolution strategy proposes from its own scores, so a weighting changes **where it goes**, not
+merely which of a fixed set wins. The clause therefore closes *weights change which point wins among
+an evaluated set* and leaves *weights change the trajectory of an adaptive search* untested. That is
+written as the re-open condition in [CLOSED.md](CLOSED.md). It was registered this way knowingly,
+and the registration said arm A selects while arm B tests; what was not foreseen is that the kill
+clause would fire on the selecting arm.
+
+**Verdict:** the channel weighting is closed as a direction — no registered weighting escapes the
+spread of the error it is meant to move, and the three channels are really two, because the radius
+is inert. The next limit is the channel **set**, not its weights: an observation able to see the
+adhesion independently of the count, in a domain where the extent does not saturate.
