@@ -14,11 +14,14 @@ from agentic_labo.backend.model import (
     ModelDeclaration,
     ModelDeclarationError,
     ModelMismatchError,
+    capture,
     check_declaration,
     check_episodes,
     digest_of,
     engine_version,
+    measure,
     read_declaration,
+    render_declaration,
     resolve_files,
 )
 from agentic_labo.config import Engine
@@ -525,6 +528,174 @@ def test_no_digest_declared_needs_no_paths(tmp_path):
     )
     assert report.ok
     assert report.found_digests == {}
+
+
+# --- capture: where a refused model goes ---------------------------------------------------------
+
+
+def test_a_capture_never_writes_into_the_engine_checkout(tmp_path):
+    """Every gate reads the checkout and never writes it. The rescue path keeps that rule."""
+    files = data_files(tmp_path)
+    engine = fake_engine(tmp_path / "e")
+    with pytest.raises(ModelDeclarationError, match="never writes it"):
+        capture(
+            "rescued",
+            engine=engine,
+            settings=files["settings"],
+            rules=files["rules"],
+            cells=files["cells"],
+            into=engine.root / "config" / "models",
+            episodes_per_call=1,
+        )
+
+
+def test_a_capture_never_overwrites_an_earlier_one(tmp_path):
+    """The point is to keep the earlier state, so a second capture takes a second name."""
+    files = data_files(tmp_path)
+    engine = fake_engine(tmp_path / "e")
+    (tmp_path / "out" / "rescued").mkdir(parents=True)
+    with pytest.raises(ModelDeclarationError, match="already exists"):
+        capture(
+            "rescued",
+            engine=engine,
+            settings=files["settings"],
+            rules=files["rules"],
+            cells=files["cells"],
+            into=tmp_path / "out",
+            episodes_per_call=1,
+        )
+
+
+def test_a_capture_from_a_versionless_checkout_is_refused_not_guessed(tmp_path):
+    files = data_files(tmp_path)
+    with pytest.raises(ModelDeclarationError, match="states no version"):
+        capture(
+            "rescued",
+            engine=fake_engine(tmp_path / "e", version=None),
+            settings=files["settings"],
+            rules=files["rules"],
+            cells=files["cells"],
+            into=tmp_path / "out",
+            episodes_per_call=1,
+        )
+
+
+def test_borrowing_is_refused_when_the_files_are_not_in_the_checkout(tmp_path):
+    """A borrowed declaration names <engine>/config. It must not name files that are elsewhere."""
+    files = data_files(tmp_path)
+    with pytest.raises(ModelDeclarationError, match="Capture it owned instead"):
+        capture(
+            "rescued",
+            engine=fake_engine(tmp_path / "e"),
+            settings=files["settings"],
+            rules=files["rules"],
+            cells=files["cells"],
+            into=tmp_path / "out",
+            episodes_per_call=1,
+            borrow=True,
+        )
+
+
+def test_a_capture_is_a_model_that_passes_gate_d(tmp_path):
+    """A generated declaration that disagrees with its own files is a bug in the generator."""
+    files = data_files(tmp_path)
+    engine = fake_engine(tmp_path / "e")
+    where = capture(
+        "rescued",
+        engine=engine,
+        settings=files["settings"],
+        rules=files["rules"],
+        cells=files["cells"],
+        into=tmp_path / "out",
+        episodes_per_call=4,
+        note="captured because the settings digest went red",
+    )
+    saved = read_declaration(where)
+    assert saved.owned is True
+    assert saved.episodes_per_call == 4
+    assert saved.cell_types == ("tumor", "immune")
+    assert saved.rule_count == 3
+    assert saved.cell_rows == 2
+    assert set(saved.digests) == {"settings", "rules", "cells"}
+    settings, rules, cells = resolve_files(saved, engine_root=engine.root)
+    report = check_declaration(
+        saved,
+        engine=engine,
+        settings_xml_text=settings.read_text(),
+        rules_csv_text=rules.read_text(),
+        cells_csv_text=cells.read_text(),
+        files={"settings": settings, "rules": rules, "cells": cells},
+    )
+    assert report.ok
+    assert "captured because the settings digest went red" in (where / "model.toml").read_text()
+
+
+def test_a_capture_copies_the_bytes_so_the_checkout_may_move_on(tmp_path):
+    """The whole purpose: the refused state survives the next edit to the checkout."""
+    files = data_files(tmp_path)
+    engine = fake_engine(tmp_path / "e")
+    before = digest_of(files["settings"])
+    where = capture(
+        "rescued",
+        engine=engine,
+        settings=files["settings"],
+        rules=files["rules"],
+        cells=files["cells"],
+        into=tmp_path / "out",
+        episodes_per_call=1,
+    )
+    files["settings"].write_text(SETTINGS + "<!-- edited after the capture -->\n")
+    saved_settings, _, _ = resolve_files(read_declaration(where), engine_root=engine.root)
+    assert digest_of(saved_settings) == before
+    assert digest_of(files["settings"]) != before
+
+
+def test_the_refusal_names_the_command_that_saves_the_state(tmp_path):
+    """A refusal that names no action is a refusal the operator works around."""
+    files = data_files(tmp_path)
+    found = with_digests(tmp_path, files)
+    files["settings"].write_text(SETTINGS + "<!-- moved -->\n")
+    report = check_declaration(
+        found,
+        engine=fake_engine(tmp_path / "e"),
+        settings_xml_text=files["settings"].read_text(),
+        rules_csv_text=RULES,
+        cells_csv_text=CELLS,
+        files=files,
+        refuse=False,
+    )
+    assert "backend.model capture" in report.disagreements[0]
+    assert "destroys the only copy" in report.disagreements[0]
+
+
+def test_a_generated_declaration_is_read_back_identically(tmp_path):
+    """Generated, never typed: the one error this gate has caught was a hand-typed count."""
+    files = data_files(tmp_path)
+    engine = fake_engine(tmp_path / "e")
+    measured = measure(
+        engine=engine,
+        settings=files["settings"],
+        rules=files["rules"],
+        cells=files["cells"],
+        episodes_per_call=2,
+    )
+    text = render_declaration(
+        "generated",
+        measured,
+        files_root="files",
+        settings="PhysiCell_settings.xml",
+        rules="cell_rules.csv",
+        cells="cells.csv",
+    )
+    (tmp_path / "g").mkdir()
+    (tmp_path / "g" / "model.toml").write_text(text)
+    saved = read_declaration(tmp_path / "g")
+    assert saved.cell_types == measured["cell_types"]
+    assert saved.substrates == measured["substrates"]
+    assert saved.rule_count == measured["rules"]
+    assert saved.cell_rows == measured["cells"]
+    assert saved.digests == measured["digests"]
+    assert saved.episodes_per_call == 2
 
 
 # --- the episode count, which is a price --------------------------------------------------------

@@ -67,6 +67,39 @@ A digest **declared and not compared** is refused outright. Gate D requires the 
 any digest is declared, because a check that reads like a check and is not one is the exact failure
 this gate exists for.
 
+## When the digest goes red
+
+Do not re-declare it. That destroys the only copy of the state that caused the refusal, and trades a
+silently wrong model for a silently erased one. Save it first:
+
+```sh
+python -m agentic_labo.backend.model capture --name <name> --episodes-per-call <n>
+python -m agentic_labo.backend.model check models/<name>
+```
+
+`capture` copies the three files as they are **now** into `models/<name>/files/` and generates the
+declaration from them. The divergent state becomes an owned model like any other: drivable,
+comparable against the model it diverged from, citable in the log. The disagreement becomes a
+measurement, which is the only form in which it is worth anything.
+
+Three refusals guard the rescue itself:
+
+- it never writes inside the engine checkout — every gate here reads a checkout and never writes it,
+  and a rescue path is the worst place to break that;
+- it never overwrites an earlier capture, because keeping the earlier state is the whole point;
+- it puts its own output through gate D before reporting success, because a generated declaration
+  that disagrees with its own files is a bug in the generator.
+
+`--borrow` writes the declaration without copying. It **records** the state; it does not preserve
+it, and the files can still change underneath. Capture owned unless there is a reason not to.
+
+## Generated, never typed
+
+`capture` also writes a first declaration. Prefer it to typing one: the only error gate D has caught
+so far was a hand-typed cell count, read off `wc -l` on a file with no trailing newline. Running
+`capture` against the checkout reproduces `tme-three-type`'s declaration field for field, which is
+what makes that declaration trustworthy rather than merely re-typed.
+
 ## Borrowed or owned
 
 `root = "engine:config"` means the data files live in the operator's engine checkout. The model is

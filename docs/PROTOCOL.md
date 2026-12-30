@@ -128,9 +128,33 @@ satisfies gate A. Only a count held outside the file catches that.
 a fixed seed. One engine call therefore costs four simulations and yields one measurement: R1's 400
 calls were 1600 simulations. A budget in calls is not a budget in compute until this field is read.
 
+*A refusing gate needs somewhere to put what it refused.* Facing a red digest, the only move an
+operator has is to re-declare it — and that destroys the only copy of the state that caused the
+refusal. The gate would trade a silently wrong model for a silently erased one. So the refusal names
+a command instead:
+
+```sh
+python -m agentic_labo.backend.model capture --name <name> --episodes-per-call <n>
+python -m agentic_labo.backend.model check models/<name>
+```
+
+`capture` copies the three files as they are **now** into `models/<name>/files/` and writes a
+generated declaration beside them. The divergent state becomes an owned model like any other: it can
+be driven, compared against the model it diverged from, and cited in the log. A disagreement becomes
+a measurement. The capture refuses to write inside the engine checkout, refuses to overwrite an
+earlier capture — keeping the earlier state is the point — and is itself put through gate D before
+it is reported, because a generated declaration that disagrees with its own files is a bug in the
+generator.
+
+*The declaration is generated, never typed.* The only error gate D has caught so far was a
+hand-typed count.
+
 *Measured.* The gate refused its own first declaration: `models/tme-three-type/model.toml` declared
 291 cells, taken from `wc -l` minus a header. The file has no trailing newline, so it holds 293
-lines and 292 cells. The off-by-one was caught on the gate's first run against the checkout.
+lines and 292 cells. The off-by-one was caught on the gate's first run against the checkout. Running
+`capture` on the same checkout afterwards regenerates that declaration field for field — 292 cells
+and the same three digests — which is what makes the corrected version trustworthy rather than
+merely re-typed.
 
 ## 4. Log
 

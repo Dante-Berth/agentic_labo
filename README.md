@@ -27,6 +27,11 @@ Gate D is the one that caught its own author: the first declaration said 291 cel
 minus a header, and the file has no trailing newline, so it holds 292. A gate is worth what it
 refuses.
 
+And a gate that refuses needs somewhere to put what it refused. Facing a red digest, the only move
+left is to re-declare it, which destroys the only copy of the state that caused the refusal. So the
+refusal names a command: `capture` saves the files as they are now as an owned model with a
+generated declaration, and the disagreement becomes a second model that can be driven and compared.
+
 A fifth one lives in the output format: a cell frame is a matrix whose rows are named by the
 frame's own XML, and **a label name is not a row number**. On the reference model, 76 labels span
 133 rows, every multi-component label shifts the ones after it (row 20 is `pressure`, `dead` is at
@@ -34,7 +39,7 @@ frame's own XML, and **a label name is not a row number**. On the reference mode
 wrong one is invisible. The reader in `results/cells.py` refuses an ambiguous name instead of
 picking one, and refuses a gap or an overlap in the label offsets.
 
-Status: 399 unit tests, 8 integration tests against a built PhysiCell 1.14.2, green.
+Status: 407 unit tests, 8 integration tests against a built PhysiCell 1.14.2, green.
 
 ## The second result: what a calibration recovers, and what it only appears to
 
