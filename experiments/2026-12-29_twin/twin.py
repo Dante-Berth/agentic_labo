@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 from agentic_labo.backend.batch import RunSpec
+from agentic_labo.backend.model import ModelDeclaration
 from agentic_labo.backend.settings import (
     enable_save,
     set_cell_parameter,
@@ -118,13 +119,23 @@ def spec_for(
     settings_xml: Path,
     rules_csv: Path,
     cells_csv: Path,
+    model: ModelDeclaration | None = None,
 ) -> RunSpec:
+    """One engine call, with the declaration it is allowed to be.
+
+    `model` is gate D at the call: `run_once` compares the episodes this call actually wrote
+    against `episodes_per_call` and writes the verdict into `run.json`. R1 and R2 ran with it
+    `None`, so all 800 of their calls recorded "gate D not requested" -- a gate the repository
+    declared and never asked. Keeping the default `None` is what let that happen silently, so a
+    study that omits it is now the exception, not the shape of the code.
+    """
     return RunSpec(
         name=name,
         directory=directory,
         settings_xml=settings_xml,
         rules_csv=rules_csv,
         extra_config=(cells_csv,),
+        model=model,
     )
 
 

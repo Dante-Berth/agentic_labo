@@ -54,7 +54,7 @@ and are absent from a clone: git stores no empty directory, and
 |---|---|---|---|
 | `agentic_labo/domain/` | yes | `paired.py`, `layout.py` | the model as data: parameter sets, bounds, the layout geometry, the rules table, the paired reading. No I/O. |
 | `agentic_labo/summaries/` | yes | `spatial.py` | PhysiCell output → numbers. Contact fraction, radius of gyration, anisotropy, nearest distances. One function per summary, each with the units in its docstring. |
-| `agentic_labo/tests/` | — | 412 tests + 10 integration | names state the invariant, not the function under test. The integration tests are deselected unless `PHYSICELL_ROOT` points at a build. |
+| `agentic_labo/tests/` | — | 413 tests + 10 integration | names state the invariant, not the function under test. The integration tests are deselected unless `PHYSICELL_ROOT` points at a build. |
 | `agentic_labo/explore/` | yes | planned | the search itself: CMA-ES, the acquisition function, the ABC-SMC kernel. Takes an objective as an argument, never builds one. |
 | `agentic_labo/calib/` | no | planned | the calibration studies: a method, a budget, a model, a data set. One folder per study. |
 | `agentic_labo/backend/` | no | `gates.py`, `model.py`, `run.py` | one run and its four gates. Batch, `taskset` placement, retry, `retries.log` and `cost.csv` are planned. |

@@ -44,6 +44,7 @@ from twin import (  # noqa: E402
 )
 
 from agentic_labo.backend.batch import run_batch  # noqa: E402
+from agentic_labo.backend.model import open_study  # noqa: E402
 from agentic_labo.config import engine  # noqa: E402
 from agentic_labo.explore import (  # noqa: E402
     EvolutionSearch,
@@ -89,6 +90,7 @@ def evaluate_points(
     timeout: float,
     observed: Observation,
     seen: list,
+    model,
 ) -> np.ndarray:
     """Run one batch of proposals and score each one. A refused run scores infinity, not nothing."""
     settings_xml, rules_csv, cells_csv = stock
@@ -108,6 +110,7 @@ def evaluate_points(
                 settings_xml=written,
                 rules_csv=rules_csv,
                 cells_csv=cells_csv,
+                model=model,
             )
         )
         prepared.append((name, written, float(rate), float(adhesion)))
@@ -131,6 +134,7 @@ def evaluate_points(
                 "score": value if np.isfinite(value) else None,
                 "seconds": entry.seconds,
                 "ok": entry.ok,
+                "gate_d": entry.result.gate_d if entry.ok and entry.result else None,
                 "observation": simulated.as_dict() if simulated else None,
             }
         )
@@ -152,7 +156,16 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=1800.0)
     parser.add_argument("--methods", default="random,evolution")
     parser.add_argument("--keep", action="store_true", help="keep the frames of every run")
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="run against an engine checkout with uncommitted changes (the commit then names "
+        "bytes that were not the ones built)",
+    )
     parser.add_argument("--study", default="R1", help="the PREREG.md section this run answers")
+    parser.add_argument(
+        "--model", default="tme-three-type", help="the models/ declaration this study drives"
+    )
     parser.add_argument("--out", type=Path, default=HERE / "results.json")
     arguments = parser.parse_args()
 
@@ -166,6 +179,16 @@ def main() -> int:
     if not found.is_built:
         print(f"{found.project} is not built; run make in {found.root}", file=sys.stderr)
         return 1
+    if found.dirty and not arguments.allow_dirty:
+        # The commit recorded in every result file is then a name for bytes that were not the ones
+        # built. Printing the flag and running anyway, which is what R1 and R2 did, records the
+        # problem without acting on it.
+        print(
+            f"{found.root} has uncommitted changes; the commit {found.commit[:8]} would name "
+            f"bytes that are not the ones built. Commit them, or pass --allow-dirty.",
+            file=sys.stderr,
+        )
+        return 1
     stock = stock_configuration(found.root)
     work = arguments.work
     record = work / "record"
@@ -173,6 +196,20 @@ def main() -> int:
 
     started = time.monotonic()
     print(f"engine {found.branch}@{found.commit[:8]} dirty={found.dirty}", flush=True)
+
+    # --- gate D, once, before any engine time is spent -------------------------------------
+    # The digests are confronted here and not per call, because every call deliberately rewrites
+    # the settings XML. What this establishes is that the files the study *starts from* are the
+    # declared ones; after that, every parameter written is a parameter the study chose.
+    declaration, declaration_report = open_study(
+        arguments.model, engine=found, models_root=HERE.parents[1] / "models"
+    )
+    print(
+        f"gate D: {declaration.describe()}, {declaration.episodes_per_call} episode(s) per call, "
+        f"{len(declaration_report.found_digests)} digest(s) confronted, "
+        f"{declaration_report.found_rule_count} rule(s) declared and found",
+        flush=True,
+    )
 
     # --- the truth, once -----------------------------------------------------------------
     truth_xml = written_settings(
@@ -184,6 +221,7 @@ def main() -> int:
         settings_xml=truth_xml,
         rules_csv=stock[1],
         cells_csv=stock[2],
+        model=declaration,
     )
     truth_report = run_batch(
         found, [truth_spec], workers=1, timeout=arguments.timeout, record=record
@@ -201,6 +239,18 @@ def main() -> int:
     results = {
         "registered": arguments.study,
         "engine": {"branch": found.branch, "commit": found.commit, "dirty": found.dirty},
+        # The chain result -> model -> bytes, closed in the result file itself. R1 and R2 recorded
+        # the engine and not the model, so neither of their numbers can name what it was measured on
+        # without reading a commit date.
+        "model": {
+            "name": declaration.name,
+            "engine": declaration.engine,
+            "engine_version": declaration.engine_version,
+            "episodes_per_call": declaration.episodes_per_call,
+            "borrowed_from": declaration.files_root if declaration.borrowed else None,
+            "digests": declaration_report.found_digests,
+            "gate_d_ok": declaration_report.ok,
+        },
         "space": {"names": list(SPACE.names), "low": SPACE.low.tolist(),
                   "high": SPACE.high.tolist()},
         "truth": {"point": TRUTH.tolist(), "observation": truth.as_dict()},
@@ -242,6 +292,7 @@ def main() -> int:
                     timeout=arguments.timeout,
                     observed=observed,
                     seen=seen,
+                    model=declaration,
                 ),
                 budget=arguments.budget,
             )
