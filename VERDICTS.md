@@ -23,6 +23,7 @@ second time by accident.
 | 2026-12-29 | One PhysiCell checkout or four? | **One**, with `upstream` / `accelerated` / `<model>-model` branches; the speedup denominator becomes a branch name instead of a directory name ([log L89](RESEARCH_LOG.md#L89)) |
 | 2026-12-29 | Is "posterior instead of point for RL training" novel? | **No** — BayesSim/NPDR/BayRn/DROPO already did it in robotics, DROPO with the point comparison and a misspecified arm; and Ghosh et al. give counterexamples. Open: the ABM regime ([prior art](docs/PRIOR_ART.md), [log L118](RESEARCH_LOG.md#L118)) |
 | 2026-12-29 | Does any model-parameter calibration code exist in the trees this repository inherits from? | **No** — no CMA-ES, BO, ABC, `scipy.optimize`, optuna or skopt anywhere; the one file named for calibration calibrates a critic, not the model. Two IC generators and five spatial summaries do exist ([inventory](docs/INVENTORY.md)) |
+| 2026-12-30 | Does a local-packing channel recover the adhesion R1 could not? | **Partially** — the spread of the recovered adhesion falls by a factor 3 and the error by 2 to 3, but 3 of 5 replicates where 4 of 5 was registered, and the rate error doubles; two of the three misses are one replicate where both searches re-selected their own R1 point ([log](RESEARCH_LOG.md), [R2](PREREG.md)) |
 
 ## Promoted from here
 

@@ -122,7 +122,7 @@ constrain, named rather than silently fixed — is what [L4](LAWS.md) asks for.
 
 ---
 
-## R2 — Does a local-packing channel recover the parameter the extent could not? (registered 2026-12-30, status: open)
+## R2 — Does a local-packing channel recover the parameter the extent could not? (registered 2026-12-30, status: closed 2026-12-30, **partial**)
 
 **Hypothesis.** Adding the median nearest-neighbour spacing as a third observation channel recovers
 the tumor-tumor adhesion, which [R1](#r1--the-synthetic-twin-does-calibration-beat-drawing-from-the-prior-registered-2026-12-29-status-closed-2026-12-30-partial)

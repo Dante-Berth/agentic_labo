@@ -354,3 +354,79 @@ column before CMA-ES, BO and ABC-SMC are compared.
 guessing, and names the one it cannot. What it does not yet have is a second observation channel
 able to see the adhesion: until one exists, step 3's posterior will be wide in that direction for a
 reason that is in the data, not in the method.
+
+---
+
+## 2026-12-30 — R2: a local-packing channel, against the parameter R1 could not recover
+
+**Run.** [R2](PREREG.md) as registered, paired with R1 to the letter: same truth
+(rate 0.0025, adhesion 1.0), same 40 calls per method and replicate, same 5 noise and search
+seeds, same two methods. The only change is a **third observation channel** — the median
+nearest-neighbour spacing at each of the four biopsy times — and its noise, 0.05, fixed before the
+run at four times the spread the seeds showed. The pairing is literal and was verified before
+launch: R2's truth observation prints the same counts and the same radii as R1's, to every digit.
+190 min, 400 engine calls, results in
+[`experiments/2026-12-29_twin/results_r2.json`](experiments/2026-12-29_twin/results_r2.json).
+
+**The registered reading.** Relative error |θ̂ − θ|/θ, mean ± 1 sd over the 5 replicates.
+
+| | rate | adhesion | discrepancy at the best point | s per call |
+|---|---|---|---|---|
+| evolution | 0.068 ± 0.034 | **0.161 ± 0.098** | 0.979 ± 0.189 | 125.0 ± 129.8 |
+| random | 0.091 ± 0.061 | **0.295 ± 0.194** | 1.022 ± 0.207 | 73.4 ± 31.6 |
+| control (one prior draw) | 0.238 ± 0.162 | 0.581 ± 0.260 | 2.171 ± 0.837 | — |
+| *R1, same replicates* | *0.040 ± 0.041* | *0.466 ± 0.260* | *0.872 ± 0.254* | *87.9 ± 41.6* |
+
+**Verdict: partial — 3 of 5, where 4 of 5 was registered.** R2 asked for the adhesion error below
+**half** of R1's, for the same method and the same replicate, in at least 4 of 5 replicates, and
+the mean below half. The mean clause holds for both methods (0.161 against half of 0.466; 0.295
+against half of 0.602, by 0.006). The per-replicate clause gives **3 of 5** for both methods:
+
+| replicate | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| evolution R1 | 0.826 | 0.151 | 0.613 | 0.395 | 0.347 |
+| evolution R2 | 0.318 | 0.151 | **0.078** | **0.082** | 0.174 |
+| random R1 | 0.698 | 0.490 | 0.475 | 0.997 | 0.347 |
+| random R2 | **0.023** | 0.490 | **0.183** | **0.452** | 0.325 |
+
+The kill clause did not fire either: it needed *not below R1's* in at least 3 of 5, and R2 is below
+in 4 of 5 and never above. So the registration's own instruction applies — examine the channel
+weighting, not a fourth channel.
+
+**Two of the three misses are one fact, and it is not a weak effect.** In replicate 1 both methods
+selected the **identical best point** in R1 and in R2 — verified on the recorded coordinates, not
+on the rounded error. The new channel did not change which point won, so the error could not move.
+Where the channel did change the selected point, in 4 replicates of 5, the adhesion error fell
+**every time, for both methods, 8 of 8**. The criterion counted replicates; what it measured in two
+of them was whether a search re-selected its own point.
+
+**The flat direction is no longer flat, and that is the result.** R1's two methods reached the same
+discrepancy while recovering **opposite** adhesions, 0.86 ± 0.56 and 1.27 ± 0.65 — the signature of
+a direction the data did not constrain. With the spacing channel they recover 1.069 ± 0.189 and
+1.285 ± 0.210: the spread across replicates falls by a factor **3** for both methods. Both remain
+*above* the truth, which the error means do not show and which the next study has to explain.
+
+**The rate guard passed, and the rate still got worse.** The guard refused R2 if the rate error
+rose above the control's 0.238. It did not: 0.040 → 0.068 for evolution, 0.058 → 0.091 for random.
+But both **nearly doubled**, which the guard as written does not catch, because it was set against
+the control instead of against R1. A third channel enters the same unweighted sum as the other two,
+so it necessarily dilutes the two that were already working. That is the weighting question the
+kill clause points at, now with a number attached.
+
+**The engine time is not what it looks like, and the difference is one replicate.** Evolution reads
+at 125.0 ± 129.8 s per call against R1's 87.9 ± 41.6 — an sd larger than the mean, and a slowest
+call of 813 s. In R1 the per-call time is explained by the simulated population to r = 0.984
+(`seconds = 21.4 + 0.0591 × final count`); in R2 that correlation falls to 0.57 for evolution. The
+excess over the size model is **2.25 core-hours of the 6.94**, and **2.10 of those 2.25 sit in
+replicate 2 alone**; every other replicate is within ±0.07 h. The slow calls ran 3 to 4.6 times
+their predicted time at an unchanged population size. This is a contention window on the machine,
+cause not established, not a property of the method or of the new channel: the engine is
+deterministic given its seed, so only the wall time moved. Evolution's cost net of that window is
+**4.69 core-hours against R1's 4.88** for the same 200 calls, and random is unchanged at 4.08
+against 4.10. **A cost reported in core-hours needs the size model beside it**, or a scheduling
+accident is charged to a method.
+
+**Verdict:** the third channel recovers the parameter R1 named as unrecoverable — the spread of the
+recovered adhesion falls by a factor 3 and the error by a factor 2 to 3 — but it misses the
+registered 4-of-5 threshold at 3 of 5, and it costs accuracy on the rate, which doubled. The next
+step is the registered one: weight the channels, not add a fourth.
