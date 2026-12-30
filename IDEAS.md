@@ -76,6 +76,15 @@ of a result readable without the operator, and a result whose record names no mo
 analysis rather than at run time. The check is cheap to state: take any `results.json` in
 `experiments/`, and the model name must be recoverable from the file alone.
 
+→ **Left 2026-12-30, in force.** `run_once(..., model=...)` writes `model`, `episodes` and
+`gate_d` into every `run.json`, and `RunSpec.model` carries the declaration into the worker
+process. What the idea asked for and did **not** get: the declaration's digests are not compared
+per run. A study rewrites the settings XML on purpose, so a per-run digest goes red on every call
+and teaches its reader to ignore the gate. The digests moved to `model.open_study`, once, on the
+files the study starts from. The part that is still open — refusing at analysis a result whose
+record names no model — is not in force; it needs `results.json` to carry the name, and no study
+writes it yet.
+
 ---
 
 ## 2026-12-30 — Should gate D name the microenvironment's conditions, now that it hashes them?

@@ -146,6 +146,27 @@ earlier capture — keeping the earlier state is the point — and is itself put
 it is reported, because a generated declaration that disagrees with its own files is a bug in the
 generator.
 
+*Where the gate sits: once per study, and once per call, for different reasons.* A study rewrites
+the settings XML on purpose — a parameter search is nothing else — so a digest compared on every
+call would go red on every call and teach its reader to ignore it. The digests therefore belong to
+one call at the top of a study:
+
+```python
+declaration, report = open_study("tme-three-type", engine=engine)
+```
+
+It resolves the declared files, confronts every named field and every digest with the disk, and
+hands back the model the study is then allowed to drive. After that, every parameter the study
+writes is a parameter it chose. R1 spent 2.5 h of engine time without this call.
+
+Per call, only two things are recorded and one is checked. `run_once(..., model=declaration)`
+writes `model`, `episodes` and `gate_d` into `run.json`, so a result read next month names its
+model instead of leaving that to a folder name; and it compares the episodes the call actually
+wrote against the declared count. That comparison is cheap and has no substitute: every episode
+that did run is correct, so A, B and C all pass, and only this one reads the number the budget was
+computed from. `RunSpec.model` carries the declaration into the worker process, so a batch records
+it for every call without the study repeating itself.
+
 *The declaration is generated, never typed.* The only error gate D has caught so far was a
 hand-typed count.
 

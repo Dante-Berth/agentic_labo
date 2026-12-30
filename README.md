@@ -39,7 +39,7 @@ frame's own XML, and **a label name is not a row number**. On the reference mode
 wrong one is invisible. The reader in `results/cells.py` refuses an ambiguous name instead of
 picking one, and refuses a gap or an overlap in the label offsets.
 
-Status: 407 unit tests, 8 integration tests against a built PhysiCell 1.14.2, green.
+Status: 412 unit tests, 10 integration tests against a built PhysiCell 1.14.2, green.
 
 ## The second result: what a calibration recovers, and what it only appears to
 
