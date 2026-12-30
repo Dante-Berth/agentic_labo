@@ -184,3 +184,107 @@ time, not of the calibration, which has not been run:
   which is R1's failure reproduced in one factor.
 - The tumor **reaches the domain wall**: 17–19 µm of gyration in a box of half-width 31.5 µm, so
   the extent saturates and cannot be the channel for a mechanical parameter here.
+
+---
+
+## R3 — Can the channel weighting recover the rate R2 gave back, without losing the adhesion it won? (registered 2026-12-30, status: open)
+
+**Hypothesis.** [R2](#r2--does-a-local-packing-channel-recover-the-parameter-the-extent-could-not-registered-2026-12-30-status-closed-2026-12-30-partial)
+bought the adhesion with the rate: the adhesion error fell from 0.466 to 0.161 and the rate error
+rose from 0.040 to 0.068, both for the evolution strategy. The discrepancy is the root mean square
+over channels, each divided by its declared noise, so a third channel of equal weight necessarily
+dilutes the two that were already working. Re-weighting the three channels recovers at least half of
+the lost rate accuracy while keeping the adhesion gain. This is the move R2's own kill clause named,
+and no fourth channel is added.
+
+**Two arms, and only one of them costs engine time.**
+
+*Arm A — re-scoring, zero engine calls.* `RandomSearch.ask` draws from the prior with its own
+generator and never reads a score, so the 40 points a replicate evaluated are fixed by the search
+seed alone, whatever weighting scored them. Re-scoring those recorded points under a new weighting
+and taking the new argmin is therefore **not an approximation of** the random search at that
+weighting — it is that search, exactly. Every evaluation of R2 stores its clean simulated
+observation and every replicate stores its noisy pseudo-biopsy, so the whole arm reads
+`results_r2.json` and spends nothing. Arm A covers the five registered weightings below, random
+search only.
+
+*Arm B — the test, 200 engine calls.* The evolution strategy proposes from its own scores, so a
+weighting changes which points it evaluates and it cannot be re-scored. Arm B runs it at the **one**
+weighting arm A selects, over the same 5 replicates and the same budget of 40. Expected cost about
+1.6 core-hours, read net of the size model (see R2's log).
+
+**Arm A selects, arm B tests, and they are not the same data.** Arm A chooses the weighting; its own
+numbers are therefore a selection and are reported as such, never as a result. Arm B is new engine
+calls at a criterion fixed below before arm A has been run.
+
+**The registered weightings.** Multipliers on (count, radius, spacing); a weight *w* on a channel
+means dividing that channel by `scale / w`, so W1 reproduces R2 exactly.
+
+| | count | radius | spacing | what it asks |
+|---|---|---|---|---|
+| W1 | 1 | 1 | 1 | R2 itself, the control |
+| W2 | 1 | 1 | 2 | does the spacing deserve more than parity? |
+| W3 | 1 | 1 | 4 | and much more? |
+| W4 | 1 | 0 | 1 | does the radius still contribute once the spacing is there? |
+| W5 | 1 | 0.5 | 2 | the radius demoted rather than removed |
+
+No weighting outside this table is scored. A grid that grows after the numbers are seen is a search
+over criteria.
+
+**Arm A's own gate, and it is not optional.** At W1 the re-scoring must reproduce R2's random-search
+result for all 5 replicates — the same selected point and the same error, exactly. A re-scoring that
+cannot reproduce the run it re-scores measures its own bug. *Measured before registering: all 399
+successful evaluations of R2 re-score to a difference of exactly 0, so the mechanism is known to be
+exact; the per-replicate selection is still asserted as a gate, because the argmin is the part the
+digests do not cover.*
+
+**Selection rule for arm A — fixed now.** The weighting carried to arm B is the one with the lowest
+**rate** error mean among those whose adhesion error mean is at or below W1's (0.295 for random
+search). If no weighting satisfies that, the kill clause below applies. Ties are broken toward the
+smaller spacing weight, because the smaller change to a registered metric is the one to prefer.
+
+**Success (arm B, the evolution strategy, 5 replicates).** Both at once:
+
+- the **rate** error mean is **below 0.054** — half way back from R2's 0.068 to R1's 0.040 — and
+- the **adhesion** error mean is **not above 0.200**, which is R2's 0.161 plus a quarter of its
+  spread of 0.098.
+
+*Why two thresholds and not one combined number.* The object under test is a trade, and any single
+number that combines the two parameters would need a weighting of its own, which is the very thing
+being measured. Both parameters are named, both are given a direction, and neither can be bought
+with the other.
+
+**Kill.** No registered weighting moves the random-search adhesion error outside ±1 sd of its R2
+value, 0.295 ± 0.194. The weights then do not matter at the scale the error varies over, the channel
+set is what limits the recovery, and the weighting direction is closed rather than left pending —
+which is the clause this study's entry in [IDEAS.md](IDEAS.md) wrote for itself.
+
+**Guard against R2's counting trap.** R2's per-replicate criterion was met in 3 of 5, and two of the
+three misses were replicates where the search re-selected its own R1 point, so nothing could move.
+R3 therefore reports, for every replicate and every arm, **whether the selected point changed** from
+the weighting it is compared against. A replicate that re-selects its own point is reported and
+counted, never dropped: dropping it after the fact would be choosing the sample from the result.
+
+**Guard on the discrepancy.** The discrepancy at the best point is **not comparable across
+weightings** — the metric itself is what changed — so it is not read as a result in either arm. Only
+the recovered parameters and their errors are.
+
+**Reads.** Per replicate, per arm and per weighting: the selected point, the relative error of both
+parameters, whether the selected point changed, and for arm B the engine calls, the wall time and
+the core-hours net of the size model. Which channel dominates the discrepancy at the best point
+stays exploratory.
+
+**Override.** Nothing.
+
+### What is fixed before this runs
+
+- **The truth, the prior, the horizon, the biopsy times, the simulation seed, the budget of 40 and
+  the noise and search seeds are R2's**, which are R1's. R3 is the third study on the same pairing,
+  so a replicate index means the same thing in all three.
+- **The declared noises do not change.** 0.05 µm on the spacing, and R1's values on the count and
+  the radius. A weighting multiplies a channel in the discrepancy; it does not restate what the
+  measurement noise is. Changing both at once would make the two indistinguishable.
+- **W4 sets the radius weight to 0, which removes a channel.** The discrepancy is a mean over
+  channels, so removing one is defined and comparable; this is noted because R2's log reports the
+  radius as non-monotone in the adhesion, which is a reason to suspect the channel of adding noise
+  rather than information.
