@@ -40,11 +40,13 @@ before it is trusted — a gate that has never failed has never been tested, and
 everything is a decoration.
 
 **What actually runs, measured 2026-12-31, because that sentence was a decoration here too.** Gate A
-runs on every engine call. Gate D runs since 2026-12-31: once per study on the digests, once per call
-on the episode count. Gates **B and C have no call site outside the tests**, so they are checks this
-document describes and no study performs. Each was shown failing on a real case — B on the 56 files
-of two identical runs, C on the diffusion length — and each is unit-tested; neither is in a study's
-path. Where the evidence for a gate was measured in another project, the gate's own section says so.
+runs on every engine call. Gate D runs once per study on the digests and once per call on the episode
+count. Gates B and C are called by `study.confirm_gates`, which a study runs once, before its own
+calls: two engine calls, compared file by file, then the dose read out of the second's last frame.
+A study that never calls it is not thereby exempt — its record carries `gates.requested = false`,
+which is the distinction gate D had to learn after 800 calls were recorded as not requested. Each
+gate was shown failing on a real case: B on the 56 files of two identical runs, C on the diffusion
+length. Where the evidence for a gate was measured in another project, its own section says so.
 
 ### Gate A — the rules loaded
 
@@ -132,6 +134,14 @@ Prose would not have caught it. A declaration confronted with a measurement does
 engine and version against `VERSION.txt`, cell types and substrate names **in order** against the
 settings XML, the rule count against the rules file, the cell count against the cells file — plus
 a SHA-256 per file.
+
+*A model may hold more than three data files.* `[files.variants]` declares one initial condition per
+arm of a comparison, each digested and compared like any other file. The engine reads only
+`cells.csv`, so a study that compares arms writes the arm's file over `cells.csv` **in the run's own
+directory** and records which one it wrote. Without the field the arm files would be the one part of
+a model gate D cannot see: undeclared, undigested, and free to change between the day the arms were
+designed and the day they were driven. Choosing an arm stays the study's choice; the files it chooses
+between are the model's.
 
 *Why both.* The digest subsumes the named fields: a diffusion coefficient, a boundary condition, an
 initial value or a cell position can all move while every name and count stays identical. The named

@@ -23,6 +23,7 @@ from agentic_labo.backend.model import (
     read_declaration,
     render_declaration,
     resolve_files,
+    resolve_variants,
 )
 from agentic_labo.config import Engine
 
@@ -733,3 +734,135 @@ def test_directories_that_are_not_episodes_are_not_counted(tmp_path):
     (run / "svg").mkdir()
     (run / "notes.txt").write_text("not a directory")
     assert check_episodes(tmp_path / "run", declaration(tmp_path)) == 1
+
+
+# --- a model may hold several initial conditions, and gate D must see all of them ---------------
+
+VARIANTS = """
+[files.variants]
+cold = "cells_cold.csv"
+hot = "cells_hot.csv"
+"""
+
+
+def with_variants(tmp_path, text: str = VARIANTS) -> ModelDeclaration:
+    """The toy declaration, owned, carrying two arm files beside the three ordinary ones."""
+    owned = TOML.replace('root = "engine:config"', 'root = "files"')
+    head, expect = owned.split("[expect]", 1)
+    return declaration(tmp_path, head + text.strip() + "\n\n[expect]" + expect)
+
+
+def test_a_model_with_one_initial_condition_declares_no_variants(tmp_path):
+    assert declaration(tmp_path).variants == {}
+
+
+def test_the_variants_are_read_as_names_to_files(tmp_path):
+    assert with_variants(tmp_path).variants == {"cold": "cells_cold.csv", "hot": "cells_hot.csv"}
+
+
+def test_an_empty_variants_table_is_refused_rather_than_read_as_none(tmp_path):
+    """"No variants" and "a variants table I forgot to fill" must not look the same."""
+    with pytest.raises(ModelDeclarationError, match="non-empty table"):
+        with_variants(tmp_path, "[files.variants]\n")
+
+
+@pytest.mark.parametrize("name", ["settings", "rules", "cells", "root"])
+def test_a_variant_may_not_take_the_name_of_an_ordinary_file_key(tmp_path, name):
+    """The digest table is keyed by file key: a collision would redirect one digest to another."""
+    with pytest.raises(ModelDeclarationError, match="already a \\[files\\] key"):
+        with_variants(tmp_path, f'[files.variants]\n{name} = "cells_other.csv"\n')
+
+
+def test_a_variant_whose_value_is_not_a_file_name_is_refused(tmp_path):
+    with pytest.raises(ModelDeclarationError, match="non-empty file name"):
+        with_variants(tmp_path, '[files.variants]\ncold = ""\n')
+
+
+def test_a_variant_resolves_beside_the_model_s_own_files(tmp_path):
+    found = with_variants(tmp_path)
+    resolved = resolve_variants(found, engine_root=tmp_path / "engine")
+    assert resolved == {
+        "cold": tmp_path / "m" / "files" / "cells_cold.csv",
+        "hot": tmp_path / "m" / "files" / "cells_hot.csv",
+    }
+
+
+def test_a_model_without_variants_resolves_to_nothing_rather_than_guessing(tmp_path):
+    assert resolve_variants(declaration(tmp_path), engine_root=tmp_path / "engine") == {}
+
+
+def test_a_variant_may_carry_a_digest_now_that_it_is_a_files_key(tmp_path):
+    owned = TOML.replace('root = "engine:config"', 'root = "files"')
+    head, expect = owned.split("[expect]", 1)
+    found = declaration(tmp_path, head + VARIANTS.strip() + "\n\n[expect]" + expect
+                        + '\n[expect.digest]\ncold = "sha256:' + "a" * 64 + '"\n')
+    assert found.digests == {"cold": "sha256:" + "a" * 64}
+
+
+def test_a_digest_for_an_undeclared_variant_is_still_refused(tmp_path):
+    """Widening the allowed keys must not widen them to anything at all."""
+    owned = TOML.replace('root = "engine:config"', 'root = "files"')
+    head, expect = owned.split("[expect]", 1)
+    with pytest.raises(ModelDeclarationError, match="not a \\[files\\] key"):
+        declaration(
+            tmp_path,
+            head + VARIANTS.strip() + "\n\n[expect]" + expect
+            + '\n[expect.digest]\nlukewarm = "sha256:' + "a" * 64 + '"\n',
+        )
+
+
+def test_a_changed_arm_file_is_refused_although_the_engine_reads_only_cells(tmp_path):
+    """The failure this field exists for: an arm redesigned between the day it was declared and
+    the day it was driven, invisible to every other comparison because the engine never opens it.
+    """
+    files = data_files(tmp_path)
+    arm = files["cells"].parent / "cells_cold.csv"
+    arm.write_text(CELLS)
+    found = with_variants(tmp_path)
+    lines = ["", "[expect.digest]", f'cold = "{digest_of(arm)}"']
+    owned = TOML.replace('root = "engine:config"', 'root = "files"')
+    head, expect = owned.split("[expect]", 1)
+    found = declaration(
+        tmp_path,
+        head + '[files.variants]\ncold = "cells_cold.csv"\n\n[expect]' + expect
+        + "\n".join(lines) + "\n",
+    )
+    arm.write_text(CELLS + "2,2,0,tumor\n")
+    report = check_declaration(
+        found,
+        engine=fake_engine(tmp_path / "e"),
+        settings_xml_text=SETTINGS,
+        rules_csv_text=RULES,
+        cells_csv_text=CELLS,
+        files={"cold": arm},
+        refuse=False,
+    )
+    assert any("cold" in line for line in report.disagreements)
+
+
+def test_a_generated_declaration_carries_the_variants_it_measured(tmp_path):
+    files = data_files(tmp_path)
+    arm = files["cells"].parent / "cells_cold.csv"
+    arm.write_text(CELLS)
+    measured = measure(
+        engine=fake_engine(tmp_path / "e"),
+        settings=files["settings"],
+        rules=files["rules"],
+        cells=files["cells"],
+        episodes_per_call=1,
+        variants={"cold": arm},
+    )
+    text = render_declaration(
+        "toy",
+        measured,
+        files_root="files",
+        settings="PhysiCell_settings.xml",
+        rules="cell_rules.csv",
+        cells="cells.csv",
+    )
+    (tmp_path / "files").mkdir(exist_ok=True)
+    assert '[files.variants]' in text
+    assert read_declaration(write_declaration(tmp_path / "m", text)).variants == {
+        "cold": "cells_cold.csv"
+    }
+    assert read_declaration(tmp_path / "m").digests["cold"] == digest_of(arm)

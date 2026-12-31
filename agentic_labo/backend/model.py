@@ -82,6 +82,7 @@ __all__ = [
     "read_declaration",
     "render_declaration",
     "resolve_files",
+    "resolve_variants",
 ]
 
 DECLARATION = "model.toml"
@@ -107,6 +108,15 @@ class ModelDeclaration:
     `files_root` is deliberately allowed to be the string `"engine:config"`. A model whose data
     files live in the engine checkout is a model this repository **borrows** rather than owns, and
     that is a fact about provenance worth recording in the declaration instead of in a comment.
+
+    `variants` exists because a model can hold several initial conditions, one per arm of a
+    comparison, and the engine reads only one of them — it reads `cells`. A study that compares
+    arms writes the arm's file over `cells.csv` **in the run's own directory**. Without this field
+    the arm files would be the one part of the model gate D does not see: undeclared, undigested,
+    and able to change between the day the arms were designed and the day they were driven, which
+    is the failure this whole module exists for. A variant is declared, digested and compared like
+    any other data file. It is a *file name*, not a parameter: a study still records which one it
+    wrote, because choosing an arm stays the study's choice and not the model's.
     """
 
     name: str
@@ -124,6 +134,7 @@ class ModelDeclaration:
     owned: bool
     digests: dict[str, str]                          # file key -> "sha256:..."; may be empty
     directory: Path | None = None
+    variants: dict[str, str] = field(default_factory=dict)   # arm name -> cells file
 
     @property
     def borrowed(self) -> bool:
@@ -172,6 +183,7 @@ def read_declaration(path: Path) -> ModelDeclaration:
     expect = _table(document, "expect", path)
 
     files_root = _string(files, "root", path, "files")
+    variants = _variants(files, path)
     return ModelDeclaration(
         name=_string(model, "name", path, "model"),
         engine=_string(model, "engine", path, "model"),
@@ -186,8 +198,9 @@ def read_declaration(path: Path) -> ModelDeclaration:
         rule_count=_integer(expect, "rules", path, "expect"),
         cell_rows=expect.get("cells") if isinstance(expect.get("cells"), int) else None,
         owned=files_root != ENGINE_CONFIG,
-        digests=_digests(expect, path),
+        digests=_digests(expect, path, variants=variants),
         directory=path.parent,
+        variants=variants,
     )
 
 
@@ -204,6 +217,19 @@ def resolve_files(declaration: ModelDeclaration, *, engine_root: Path) -> tuple[
     else:
         root = declaration.directory / declaration.files_root
     return (root / declaration.settings, root / declaration.rules, root / declaration.cells)
+
+
+def resolve_variants(declaration: ModelDeclaration, *, engine_root: Path) -> dict[str, Path]:
+    """Where this model's declared variant initial conditions are, by arm name. May be empty."""
+    if not declaration.variants:
+        return {}
+    if declaration.borrowed:
+        root = Path(engine_root) / "config"
+    elif declaration.directory is None:
+        raise ModelDeclarationError(f"{declaration.name} owns its files but has no directory")
+    else:
+        root = declaration.directory / declaration.files_root
+    return {name: root / value for name, value in declaration.variants.items()}
 
 
 def engine_version(engine_root: Path) -> str | None:
@@ -349,7 +375,8 @@ def open_study(
     """
     declaration = read_declaration(Path(models_root) / name)
     settings, rules, cells = resolve_files(declaration, engine_root=engine.root)
-    for path in (settings, rules, cells):
+    variants = resolve_variants(declaration, engine_root=engine.root)
+    for path in (settings, rules, cells, *variants.values()):
         if not path.is_file():
             raise ModelMismatchError(f"{declaration.name} declares {path}, which does not exist")
     report = check_declaration(
@@ -358,7 +385,7 @@ def open_study(
         settings_xml_text=settings.read_text(),
         rules_csv_text=rules.read_text(),
         cells_csv_text=cells.read_text(),
-        files={"settings": settings, "rules": rules, "cells": cells},
+        files={"settings": settings, "rules": rules, "cells": cells, **variants},
     )
     return declaration, report
 
@@ -421,6 +448,7 @@ def measure(
     rules: Path,
     cells: Path,
     episodes_per_call: int,
+    variants: dict[str, Path] | None = None,
 ) -> dict:
     """Read every quantity a declaration declares, off the files as they are now.
 
@@ -441,7 +469,9 @@ def measure(
             "settings": digest_of(settings),
             "rules": digest_of(rules),
             "cells": digest_of(cells),
+            **{name: digest_of(path) for name, path in sorted((variants or {}).items())},
         },
+        "variants": {name: Path(path).name for name, path in sorted((variants or {}).items())},
     }
 
 
@@ -454,6 +484,7 @@ def render_declaration(
     rules: str,
     cells: str,
     note: str = "",
+    generator: str = "`backend.model capture`",
 ) -> str:
     """The `model.toml` text for what was measured. Generated, never typed."""
     version = measured["engine_version"]
@@ -462,7 +493,7 @@ def render_declaration(
             "the engine states no version; a declaration cannot be generated from a checkout "
             "whose version cannot be read, because the field would have to be guessed"
         )
-    lines = [f"# {name}, captured from the files on disk. Generated by `backend.model capture`."]
+    lines = [f"# {name}, captured from the files on disk. Generated by {generator}."]
     if note:
         lines += [f"# {line}" for line in note.splitlines()]
     lines += [
@@ -478,6 +509,7 @@ def render_declaration(
         f'settings = "{settings}"',
         f'rules = "{rules}"',
         f'cells = "{cells}"',
+        *_variant_lines(measured.get("variants") or {}),
         "",
         "[expect]",
         "cell_types = [" + ", ".join(f'"{x}"' for x in measured["cell_types"]) + "]",
@@ -492,6 +524,13 @@ def render_declaration(
         "",
     ]
     return "\n".join(lines)
+
+
+def _variant_lines(variants: dict[str, str]) -> list[str]:
+    """The `[files.variants]` block, or nothing when the model has one initial condition."""
+    if not variants:
+        return []
+    return ["", "[files.variants]", *[f'{key} = "{value}"' for key, value in variants.items()]]
 
 
 def capture(
@@ -609,12 +648,41 @@ def _inside(candidate: Path, folder: Path) -> bool:
     return True
 
 
-def _digests(expect: dict, path: Path) -> dict[str, str]:
+def _variants(files: dict, path: Path) -> dict[str, str]:
+    """Read `[files.variants]`: arm name -> cells file. Absent is allowed; malformed is not.
+
+    A name that collides with `settings`, `rules` or `cells` is refused, because the digest table
+    is keyed by file key and a collision would silently redirect one file's digest to another's.
+    """
+    found = files.get("variants")
+    if found is None:
+        return {}
+    if not isinstance(found, dict) or not found:
+        raise ModelDeclarationError(
+            f"{path} [files.variants] must be a non-empty table of name -> file; leave it out "
+            f"entirely for a model with one initial condition"
+        )
+    variants: dict[str, str] = {}
+    for key, value in found.items():
+        if key in ("settings", "rules", "cells", "root"):
+            raise ModelDeclarationError(
+                f"{path} [files.variants] names {key!r}, which is already a [files] key"
+            )
+        if not isinstance(value, str) or not value.strip():
+            raise ModelDeclarationError(
+                f"{path} [files.variants] {key} must be a non-empty file name, got {value!r}"
+            )
+        variants[key] = value.strip()
+    return variants
+
+
+def _digests(expect: dict, path: Path, *, variants: dict[str, str] | None = None) -> dict[str, str]:
     """Read `[expect.digest]`. Absent is allowed; a malformed entry is not.
 
-    The keys are the `[files]` keys — `settings`, `rules`, `cells` — so a model may declare a
-    digest for some files and not others.
+    The keys are the `[files]` keys — `settings`, `rules`, `cells`, and any declared variant — so
+    a model may declare a digest for some files and not others.
     """
+    allowed = ("settings", "rules", "cells", *(variants or {}))
     found = expect.get("digest")
     if found is None:
         return {}
@@ -622,7 +690,7 @@ def _digests(expect: dict, path: Path) -> dict[str, str]:
         raise ModelDeclarationError(f"{path} [expect.digest] must be a table of file -> digest")
     digests: dict[str, str] = {}
     for key, value in found.items():
-        if key not in ("settings", "rules", "cells"):
+        if key not in allowed:
             raise ModelDeclarationError(
                 f"{path} [expect.digest] names {key!r}, which is not a [files] key"
             )
