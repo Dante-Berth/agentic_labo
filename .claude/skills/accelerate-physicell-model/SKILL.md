@@ -1,106 +1,129 @@
 ---
 name: accelerate-physicell-model
-description: How to make a PhysiCell model run faster (the accelerated branch's BioFVM SoA/LOD solver, mechanics pre-filter, dt_diffusion check, thread placement, one process per core, optional GPU), with the measured gains and the correctness check each one needs. Use before changing a solver, a dt, a build flag or a thread setting, and when a model feels slow.
+description: How to make a PhysiCell model run faster without changing its results — where the time goes, which techniques to try in which order, the correctness check each one needs, and the thread and core placement rules. Use before changing a solver, a diffusion time step, a build flag or a thread setting, and when a model feels slow.
 ---
 
 # Accelerating a PhysiCell model
 
-Speed is the **only** thing this skill is about. The `accelerated` branch of PhysiCell changes no
-result: it is the same model format, the same rules, the
-same substrates. If a speed change moves a number, that is a bug, which is why every item below
-carries its correctness check.
+Speed is the **only** subject of this skill. A speed change must not move a result; if it does, that
+is a bug. Every technique below therefore carries the check that shows it did not.
 
-Rule of the repo: a speedup counts only if the results match the reference. Time nothing before you have a check.
-All numbers below come from `BENCHMARKS.md` and `exploration/perf_bench/REPORT.md` (i7-13800H, median of 3 or more runs, one pinned P-core unless stated). Read those two files for tables, commits and reproduction scripts.
+Two rules govern everything here.
+
+- **Write the correctness check before you time anything.** A faster wrong number is worse than a
+  slow right one, and the check is what separates them.
+- **A measured factor belongs to the model it was measured on.** Grid size, substrate count, cell
+  count and diffusion coefficients each move the profile by more than any technique below. Reusing a
+  factor without re-measuring it on the model at hand is a claim, not a measurement.
+
+Numbers measured on one reference model are kept in
+[reference/measured-numbers.md](reference/measured-numbers.md), with the machine and the model they
+belong to. Read them as evidence of what a technique can give, never as what it will give here.
 
 ## Workflow
 
-1. **Measure the baseline.** Idle machine, `OMP_NUM_THREADS=1 taskset -c 0 ./project config.xml`, median of 3 runs. For physigym use `exploration/lod2d_bench/drive.py` (ms per gym step, per-step hashes of obs, reward, flags).
-2. **Profile.** Use wall-clock timers or `exploration/perf_bench/tools/sampler.c` (SIGPROF, build with `EXTRA_FLAGS=-g`). `perf` is blocked on this machine and callgrind understates diffusion, because the Thomas chains run at low IPC. Rebuild `PhysiCell_cell_container.o` with `-DPHYSICELL_PROFILE_STEP` for the phases of `update_all_cells`.
-3. **Pick the technique from where the time goes** (ladder below).
-4. **Write the correctness check first** (section "Correctness"), then time.
-5. **Report** the number with n, machine, thread count and the check that passed.
+1. **Measure the baseline.** Idle machine, one pinned physical core, one thread, median of at least
+   three runs: `OMP_NUM_THREADS=1 taskset -c 0 ./project config.xml`. Record n, the machine and the
+   thread count with the number.
+2. **Profile before choosing.** Wall-clock timers around the phases of `update_all_cells`, or a
+   SIGPROF sampler. `perf` may be blocked; `callgrind` understates diffusion, because the Thomas
+   chains run at low instructions per cycle.
+3. **Pick the technique from where the time actually goes**, using the ladder below — not from the
+   ladder's order.
+4. **Write the correctness check**, then time.
+5. **Report** the number with n, the machine, the thread count and the check that passed.
 
-## Where the time goes, and what to do
+## Where the time goes
 
-Typical 2D physigym model today: diffusion about 57%, mechanics 12%, gradients 8%, observations 0.4 to 1.4 ms per step.
+Profile a 2D model and the time is usually dominated by diffusion, then cell mechanics, then
+gradients; observations and the Python bridge are small but not free. A 3D model with a large grid
+inverts nothing but widens the diffusion share further.
 
-| Cost | Technique (already in the fork unless marked opt-in) | Measured gain |
-|---|---|---|
-| Diffusion | BioFVM CPU rewrite: SoA layout, flat Thomas coefficients, compact D>0 and D=0 lists, lazy AoS/SoA sync, fused secretion | classic run 16.6 to 10.2 s (1.63x); physigym random policy 215 to 52 ms/step at 8 threads (4.1x) |
-| Diffusion, 2D | Vectorised LOD_2D sweeps, Dirichlet voxel cache, contiguous D=0 decay | 110.9 to 70.7 ms/step (1.57x) |
-| Diffusion, 2D and 3D | By-reference hot calls, fused x-sweep, vectorised 3D LOD | 71.6 to 57.0 ms/step (1.26x); 3D 2.7x on 1 thread |
-| Mechanics | Exact pre-filter on a packed per-voxel copy of `agent_grid`, one SIMD pass per voxel | 1.04 to 1.06x (December); part of the 1.26x above |
-| Gradients | Computed lazily, only when a signal reads them | 1.09x |
-| Reset | Removed `system("sleep 1")` after loading cells from CSV | reset 1030 to 11 to 24 ms |
-| Observations | Raw-buffer substrate getters, numpy binning, cached KD-tree | image modes 67.2 to 51.0 ms/step |
-| Big 3D grids only | CUDA solver, picked at run time when the grid is 3D and has at least `BIOFVM_GPU_MIN_VOXELS` voxels (default 1,000,000) | 1.1x at 256K voxels, 1.6x at 2M, 2.0x at 4M; never used by a 2D model |
-| Large `dt_diffusion` (opt-in) | Fewer diffusion steps per mechanics step; decide with `exploration/dt_check` | changes trajectories, see below |
-| Opt-in solvers | `BIOFVM_SOLVER=cn_adi` (2D, needs r = D dt / dx^2 at most 1), `BIOFVM_CELL_STEP=exp_strang`, `BIOFVM_LOD_RECIPROCAL=1` | LOD_RECIPROCAL 1.67 to 1.74x in part 1; none of these is bit-identical |
+The useful quantity is not the share, it is the **cost model**: `step = R + c·n`, where `n` is the
+number of diffusion sub-steps per mechanics step, `c` their unit cost and `R` everything else.
+Measure `R` and `c` on the model at hand. They bound every diffusion technique: a diffusion solver
+made infinitely fast gives at most `(R + c·n) / R`. Measuring that ceiling first is the cheapest way
+to avoid optimising something that cannot pay.
 
-Net on the reference model (64 µm domain, uniform disc action): 110.9 to about 49 ms per gym step (2.3x), 12 envs from 37.7 to 73.4 gym steps/s.
-Against upstream PhysiCell on 17 sample projects (1 thread): BioFVM alone 2.52x geometric mean (1.0 to 8.8x), full fork 3.05x. Diffusion-heavy projects gain most (template 10.5x), fibre mechanics gains nothing (physimess 1.0x). A model with few substrates and many cells will gain less than one with many substrates on a fine grid, so profile before you promise a factor.
+## The ladder
 
-## Choosing dt_diffusion
+In the order to try them, each with its correctness check.
 
-A larger dt_diffusion is the biggest free gain for a new model and the one most likely to be wrong. Use `exploration/dt_check`:
+1. **The diffusion time step.** The largest free gain for a new model and the one most likely to be
+   wrong. Not a stability question: the LOD solver is unconditionally stable and still loses
+   accuracy as `D·dt/dx²` grows, so a stability indicator is not the criterion — a field test
+   against a Richardson-extrapolated reference is, followed by a paired-seed study on the outcome
+   the model is for. Accept a value only when admissibility, the field test and the seed study all
+   pass, and name the validated value in the model's own README. The admissible limit depends on
+   `V_cell / V_voxel`, so a limit derived from synthetic rates is not the limit of a real episode.
+   Trap: when a decision step lasts `T + dt` minutes, episodes at two different `dt` have different
+   durations — compare them in minutes, not in steps.
+2. **The random number generator and wasted draws.** A faster uniform generator is bit-identical and
+   costs nothing to adopt. Skipping draws whose probability is zero or negative obeys the same model
+   law but consumes a different random stream, so it needs a paired-seed study, not a diff.
+3. **The mechanics interaction voxel.** Shrinking it cuts the neighbour search, and the only
+   constraint is that it stay at least as large as the largest interaction distance — about
+   `1.25·(r_i + r_j)` for the largest two cells in the model. Set it from that model's own radii;
+   the default is not a constant of nature. Mechanics is O(N²) whenever the voxel covers the whole
+   domain, which is what happens on a small domain: the gain is therefore largest on a small domain
+   and smallest on a large one.
+4. **Lazy gradients.** Compute them only when a signal reads them. Bit-identical.
+5. **More simulations per machine**, when the work is a sweep, a set of gates or reinforcement
+   learning. Throughput scales with physical cores, and this usually beats every solver change
+   above. One single-thread process per core, each in its own working directory, because output is
+   written relative to the current directory.
+6. **A GPU solver**, only for large 3D grids. A grid that fits in cache will lose: a kernel launch
+   can cost as much as the whole step it replaces.
 
-1. Build: `exploration/dt_check/build.sh` gives `dt_check_harness`.
-2. Run `dt_check.py PROJECT_DIR --harness ...`. It checks (1) admissibility from the XML, (2) stability indicators, (3) a strict field test against a Richardson reference, (4) a paired-seed test (`exploration/dt_seeds`) on the quantity you care about (cell counts, Phi).
-3. Keep the value only if all four pass. Name the validated value in the model README.
+Opt-in solvers (alternative cell-step integrators, reciprocal forms, Crank-Nicolson ADI) can pay,
+but none of them is bit-identical, and an ADI scheme has a real stability limit in `r = D·dt/dx²`
+that a large time step will cross. Each one needs the paired-seed study of item 1.
 
-LOD (the default solver) is unconditionally stable but loses accuracy when D dt / dx^2 is large, so stability is not the criterion. The field test is.
+## Correctness
+
+Match the check to what the change can break.
+
+| Change | Check |
+|---|---|
+| Diffusion solver, same arithmetic | Same run, diff the fields at one thread; expect agreement to about 1e-14 |
+| Mechanics | Keep the original behind an environment variable and diff the two in the same binary; expect exactly 0 |
+| Whole program, bit-identical claim | Byte-compare every output file of two runs, or compare per-step hashes of the observation, the reward and the flags |
+| Observation code | Per-pixel comparison, plus one full episode A/B |
+| Any change that is **not** bit-identical | Paired-seed study on the model's own outcome, with the limit stated: a study over k seeds excludes only differences above some fraction of a standard deviation, and that fraction belongs in the report |
+| Timing itself | Interleaved A/B, not A-then-B |
 
 ## Threads and placement
 
-- One simulation, big grid: one thread per physical P-core, `OMP_NUM_THREADS=6 OMP_PROC_BIND=true taskset -c 0,2,4,6,8,10 ./project`, and the same value in `<omp_num_threads>`. Never all logical CPUs, never E-cores (20 to 60% slower, 45 to 270% with all 20 threads), hyper-threading gains nothing.
-- Small grids (63x63 to 100x100): 1 thread is fastest for `template` (1.92 s against 2.92 s on 6 threads).
-- Many simulations (RL, seed sweeps, gates): one single-thread process per core, each in its own cwd because output goes to `output/` relative to the cwd. The fork on 1 thread is about as fast as upstream on 6. On a synchronous vec-env the E-cores (1.6x slower) set the pace, so use P-core threads only. `run.py` defaults to 12 envs with `--rl_threads 0`.
-- Keep `schedule(static)`. A test with guided, dynamic and dynamic,4 on 44 loops was 1.3 to 3.4x slower than static. Do not add `-ffast-math`: it breaks bit-identity and the hot loops are already hand-written AVX2.
-
-## Correctness (every speedup, before timing)
-
-- BioFVM change: `make verify` (same run, diff the fields, 1 thread, passes at 5e-14) or extend `BioFVM/tests/test_diffusion_cuda_integration.cpp`.
-- Mechanics change: keep the original as a `*_baseline` function behind an environment variable and run `make verify-mech` (expected diff 0.000e+00). `PHYSICELL_MECH_BASELINE=1` selects the frozen baseline.
-- Whole program: `exploration/perf_bench/tools/run_classic.sh BIN CFG OUT` then `tools/same_outputs.sh A B` (byte compare of every output file), or per-step hashes with `lod2d_bench/drive.py`.
-- Observation code: `tools/obs_pixel_check.py`, `tools/obs_episode_ab.py`.
-- Timing A/B: `tools/ab_time.sh N CFG BIN_A BIN_B` (interleaved).
-- A change that is not bit-identical (larger dt, cn_adi, exp_strang, LOD_RECIPROCAL) needs a paired-seed study on the model's own outcome, as the fork did for 17 projects over 30 seeds: same count in 15 of 17 projects, no test rejected equality. State the limit of that test (with 30 seeds it excludes differences above about 0.5 SD).
-
-## Recommendations from the acceleration review (exploration/acceleration_review.md, 12 December 2026)
-
-Measured on one reference model (64 x 64 grid, 5 substrates, about 160 cells, 1 thread). Cost model: step = R + c n with R = 27 ms and c = 34 us per diffusion step, so an infinitely fast diffusion solver gives at most 1.76x. Re-measure on any other model before you reuse a factor.
-
-Profile of one gym step at dt 0.025 (45 ms): diffusion 16.6 ms (37%), velocity 10.2 (23%), cell-cell interactions 9.5 (21%), Python and bridge 2.8, secretion and uptake 2.1, the rest 3.1.
-
-Ranked, in the order to try them:
-
-1. **`dt_diffusion` 0.05 to 0.1 with LOD and `BIOFVM_CELL_STEP=exp_strang`.** 300 seeds per arm: equivalent to dt 0.01, every 95% CI within 0.24 SD. Paired speed against dt 0.01: dt 0.1 2.50x, dt 0.05 2.11x, dt 0.025 with both options 2.01x. LOD stays positive at every dt; the error grows linearly with dt (order 1.07). CN-ADI is unstable from r about 5.7, so it is excluded at 0.1. Trap: a gym step lasts 15 + dt minutes, so compare episode lengths in minutes, not in steps. An earlier note advised 0.05 to 0.1 from synthetic tests whose rates were 10x too weak; the limit must include the factor V_cell / V_voxel (about 3 for 2 to 3 um^3 cells in 1 um^3 voxels). Always run the real-episode seed study.
-2. **Faster `UniformRandom`** (default now, bit-identical, 2 full episodes and 6 episodes against the earlier study): 48 to 35 ns per draw, cell-cell interactions 12.6 to 8.4 ms, wall -10%.
-3. **`PHYSICELL_SKIP_ZERO_DRAWS=1`** (opt-in, same model law, different random stream): no draw when the probability is 0 or less. Interactions 13.2 to 2.95 ms.
-4. **`PHYSICELL_MECH_VOXEL=5`** (opt-in, default 30 um): the voxel must stay at least as large as the largest interaction distance (1.25 (r_i + r_j), about 2.8 um for the cells of that model). Velocity per cell 541 ns at 30 um, 370 at 5 um. Items 3 and 4 together: wall 55.9 to 39.2 ms (-30%) on one seed; seed study at 300 seeds: equivalent, 1.21x at dt 0.025. On any other model, set the voxel from its own largest cell radius; the default is not a constant of nature.
-5. **More envs per machine.** Throughput scales with physical cores. EnvPool-style async stepping beats Python subprocesses by 2.8x in the literature, but the physigym singletons force one env per process.
-6. **Not yet done:** skip the tridiagonal solve for D = 0 substrates (decay only, rho / (1 + lambda dt); needs a measurement because the loop already vectorises over substrates); SIMD across independent lines (BioFVM-B layout, gain unknown at 4096 voxels); Morton sorting of cells (low priority, hot data is small); float32 fields (at most 1.2x on the step, needs a seed study).
-
-Rejected or not worth it here, with the reason:
-- GPU, MPI, distributed BioFVM: a 4096-voxel grid fits in cache and a GPU launch costs about as much as the whole 34 us step. A GPU pays only with many envs in one kernel.
-- Parallelising over mechanics voxels: slower in Clasca et al. 2023 (empty voxels, imbalance).
-- Freezing a slow substrate (cytokine D 0.003 set to 0): 7% error after 15 min, 29% after 240 min.
-- Coarser voxels (dx 2): changes the model.
-- Exact DCT diffusion: same accuracy as LOD at dt 0.076 but 5x the cost per step; second-order CN with exp_strang gave only 4% over LOD at 0.025.
-- Learned surrogates and world models: they change the problem, so they need their own validation.
+- **One simulation on a large grid**: one thread per **physical** performance core, bound
+  (`OMP_NUM_THREADS=6 OMP_PROC_BIND=true taskset -c 0,2,4,6,8,10 ./project`), and the same value in
+  `<omp_num_threads>`. Never all logical CPUs: hyper-threading gains nothing here. Never efficiency
+  cores: on a synchronous vectorised environment they set the pace for everyone.
+- **A small grid**: one thread is often fastest. Parallel overhead exceeds the work.
+- **Many simulations**: one single-thread process per physical core beats one multi-threaded
+  simulation, by a wide margin.
+- Keep `schedule(static)`. Dynamic and guided schedules were measurably slower on these loops.
+- Do not add `-ffast-math`: it breaks bit-identity, and hand-written vector loops gain nothing.
 
 ## Pitfalls
 
-- Bit-identity holds at 1 OpenMP thread only. With more threads multi-cell-per-voxel secretion is order dependent, even upstream.
-- GCC contracts `a += c*b` to FMA and `-mfpmath=both` puts some scalar operations on x87, so unrelated code changes can flip 1 ulp. Identity claims hold only under the same flags. PGO (+0.7%) and LTO (+2.5%) were rejected for this reason.
-- After any header change run `rm -f *.o`: the Makefile has no header dependencies.
-- After changing `custom_modules/extending/physicellmodule.cpp`, reinstall the extension (`pip install --no-deps --no-build-isolation custom_modules/extending`), or physigym runs the old code.
-- Pin cores and threads when timing. Oversubscription, E-cores and link-order alignment each move timings by 10% or more. The Makefile pins alignment of the hot BioFVM objects.
-- Mechanics is O(N^2) whenever the 30 um mechanics voxel covers the whole domain, which is the case for a 63 um domain. A domain an order of magnitude larger does not have that problem, so the pre-filter gain is smaller there. Not measured on such a model.
-- Leave `fakebin/sleep` on `PATH` when you time an upstream build, because upstream sleeps 1 s on cell loading.
-- `worm` segfaulted once in 3 runs at 6 threads in both builds. Do not run untested threaded models unattended.
+- **Bit-identity holds at one OpenMP thread only.** With more threads, secretion by several cells in
+  one voxel is order dependent — upstream too.
+- **Compiler details flip the last bit.** Contraction to FMA and x87 scalar paths mean an unrelated
+  code change can move a result by 1 ulp. An identity claim is only valid under the same flags.
+  Profile-guided optimisation and link-time optimisation were rejected for this reason: a few
+  percent is not worth losing the diff check.
+- **Rebuild after a header change** if the Makefile has no header dependencies, and reinstall the
+  Python extension after changing its source, or the old object keeps running.
+- **Pin cores and threads when timing.** Oversubscription, efficiency cores and link-order alignment
+  each move a timing by 10% or more — more than most of the techniques above.
+- **Upstream may sleep.** Some builds sleep for a second when loading cells from a file; neutralise
+  it before timing an upstream baseline, or the baseline is a sleep.
+- A threaded model that has never run threaded can segfault intermittently. Do not run one
+  unattended.
 
-## Not measured
+## What this skill does not cover
 
-Bit-identity above 1 thread, 3D through physigym, 3D grids with Dirichlet nodes, a non-AVX2 build, episodes with many more cells, and any model whose diffusion time step was inherited from another model rather than validated on its own.
+Bit-identity above one thread, 3D through a Python bridge, non-vector builds, and any model whose
+diffusion time step was inherited from another model instead of validated on its own. Learned
+surrogates and reduced models are not accelerations: they change the problem and need their own
+validation.

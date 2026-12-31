@@ -7,7 +7,7 @@ retyping them would have lost the provenance without gaining anything.
 
 | Skill | State here |
 |---|---|
-| `accelerate-physicell-model` | header rewritten, body **generalised**: the numbers are kept, the model they were measured on is no longer treated as the model |
+| `accelerate-physicell-model` | **adapted**: the skill is now general procedure only — no dated review, no path into a tree that does not exist here. Every measured number moved to `accelerate-physicell-model/reference/measured-numbers.md`, which states the model, the machine and the 1.76x ceiling they sit under |
 | `physicell-model-building` | header rewritten, body **generalised** the same way |
 | `physigym-rl` | **rewritten** around the contract (hooks, one env per process, which choices are conditions) rather than around one study's arms |
 | `rapport-cours` | writes into `reports/<date>/<name>/`, which does **not** exist yet |
@@ -19,7 +19,7 @@ engine. The engine is PhysiCell; the fork is its `accelerated` branch and brings
 
 ## What is stale in them, and what to do about it
 
-They still name absolute paths of the tree they were written in: a `dt_check` directory, a
+The ones not yet adapted still name absolute paths of the tree they were written in: a `dt_check` directory, a
 reference-model clone, a particular virtual environment, a per-experiment report script. Those
 paths are correct **there**. Here the replacement is `agentic_labo/config.py`, the only module that
 resolves an engine root ([docs/INTEGRATION.md](../../docs/INTEGRATION.md)).
@@ -29,8 +29,11 @@ instruction about where to find it now. A measured number in them stays valid fo
 was measured on** ([LAW L7](../../LAWS.md)) — mostly a 64 µm toy model, which is neither a larger
 model nor whatever this repository builds next.
 
-Adapting one is a small commit of its own: change the paths, keep every number and every "not
-measured" line exactly as it is.
+Adapting one is a small commit of its own, and `accelerate-physicell-model` is the worked example of
+what "adapted" means here: **the skill states the procedure, a `reference/` file beside it holds the
+numbers with the model and machine they were measured on.** A skill that narrates what this owner
+did on one model routes an agent toward that model. Keep every number and every "not measured" line
+exactly as it is — move them, never delete them.
 
 ## The measured content worth knowing before reading them
 
