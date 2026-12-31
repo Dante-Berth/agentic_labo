@@ -9,10 +9,14 @@ five skills pointed one directory too shallow — ``../../LAWS.md`` from
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
+
+from agentic_labo.study import REGISTRATION
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -75,16 +79,128 @@ def test_every_study_asks_for_gate_d():
     key. The capability was written on 2026-12-30 and wired into no study, while README.md, IDEAS.md
     and docs/PROTOCOL.md all stated that a batch records the model for every call. Nothing could
     fail, because nothing compared the claim to the code. This is that comparison.
+
+    Widened 2026-12-31: the glob was ``run_*.py``, which left the two scripts that spend engine
+    time without that prefix outside the only test of the gate, and the check was the string
+    ``open_study(`` alone, which a script satisfies while still building every ``RunSpec`` with
+    ``model=None`` — the original failure, exactly. Both markers are now required, on every script
+    that calls ``run_batch``.
     """
-    scripts = sorted(REPO.glob("experiments/*/run_*.py"))
+    scripts = [
+        path
+        for path in sorted(REPO.glob("experiments/*/*.py"))
+        if "run_batch(" in path.read_text(encoding="utf-8")
+    ]
     assert scripts, "the glob found no study script; the test would pass vacuously"
     silent = [
         path.relative_to(REPO)
         for path in scripts
-        if "open_study(" not in path.read_text(encoding="utf-8")
+        for marker in ("open_study(", "model=")
+        if marker not in path.read_text(encoding="utf-8")
     ]
     assert not silent, (
-        f"{silent} spend engine time without calling open_study, so their runs record "
-        "'gate D not requested' and their results cannot name the model they measured. "
-        "Call open_study once before the first engine call and pass the declaration to every spec."
+        f"{silent} spend engine time without calling open_study, or without passing the "
+        "declaration to a spec, so their runs record 'gate D not requested' and their results "
+        "cannot name the model they measured. Prefer agentic_labo.study.evaluate, where the "
+        "declaration comes from the Study and cannot be left out."
+    )
+
+
+def tracked_files(pattern: str) -> list[Path]:
+    """Files git actually tracks. A glob also sees what was never committed, which is the point."""
+    listed = subprocess.run(
+        ["git", "ls-files", "--", pattern],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listed.returncode != 0:
+        pytest.skip("not a git checkout, so trackedness cannot be read")
+    return [REPO / line for line in listed.stdout.splitlines() if line]
+
+
+def registrations() -> dict[str, str]:
+    """``{"R1": "closed 2026-12-30, partial", ...}`` read from PREREG.md's own section headings."""
+    found = {}
+    for line in (REPO / "PREREG.md").read_text(encoding="utf-8").splitlines():
+        match = REGISTRATION.match(line)
+        if match:
+            found[match.group(1)] = match.group(4).replace("**", "").strip()
+    return found
+
+
+def test_prereg_declares_registrations_this_test_can_read():
+    assert len(registrations()) >= 2, (
+        "no `## R<n> — <title> (registered <date>, status: …)` heading parsed; either the format "
+        "changed or the two tests below would pass vacuously."
+    )
+
+
+def test_every_closed_registration_has_a_tracked_result_file():
+    """A conclusion whose numbers are not committed is a conclusion nobody can re-derive.
+
+    Measured 2026-12-31: `shape_probe.py` made `--out` optional, defaulting to None. It ran 53
+    engine calls, closed a research direction in CLOSED.md, and wrote no record at all — its
+    24-channel table survives only as prose retyped into RESEARCH_LOG.md. Meanwhile the re-analysis
+    script states that re-running it *is* the check, because every number it prints is a function
+    of a committed file. That property is what this test requires of every closed registration.
+    """
+    records = tracked_files("experiments/**/*.json")
+    assert records, "no tracked result file; the test would pass vacuously"
+    texts = {path: path.read_text(encoding="utf-8") for path in records}
+    orphan = [
+        name
+        for name, status in registrations().items()
+        if not status.startswith("open")
+        and not any(f'"registered": "{name}"' in text for text in texts.values())
+    ]
+    assert not orphan, (
+        f"{orphan} are registered as finished and no tracked JSON under experiments/ carries "
+        '"registered": "<name>". Write the record with agentic_labo.study.write_record, which '
+        "has no optional output path, and commit it."
+    )
+
+
+def test_every_result_file_declares_what_it_answers():
+    """A result file states its registration, or states that it spent no engine call.
+
+    The two forms are the honest distinction between a study and a correction: a study carries
+    `registered`, a re-analysis carries `what` and `engine_calls: 0`. A third form, a file that
+    says neither, is a set of numbers with no claim attached.
+    """
+    nameless = []
+    for path in tracked_files("experiments/**/*.json"):
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(document, dict):
+            continue
+        named = document.get("registered")
+        if named is not None:
+            if named not in registrations():
+                nameless.append(f"{path.relative_to(REPO)} names {named!r}, absent from PREREG.md")
+            continue
+        if "what" not in document or document.get("engine_calls") != 0:
+            nameless.append(
+                f"{path.relative_to(REPO)} carries neither a registration nor "
+                "('what', engine_calls: 0)"
+            )
+    assert not nameless, nameless
+
+
+def test_no_experiment_script_hard_codes_an_absolute_path():
+    """A path from one machine makes a script that only this machine can run.
+
+    Measured 2026-12-31: one of three scripts opened with `REPO = Path("/home/<user>/...")`, while
+    README.md invites a reader to point the repository at their own model. `Path(__file__)` costs
+    one line and is the only form that travels.
+    """
+    guilty = [
+        f"{path.relative_to(REPO)}:{number}"
+        for path in sorted(REPO.glob("experiments/*/*.py"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+        if ("/home/" in line or "/Users/" in line) and not line.lstrip().startswith("#")
+    ]
+    assert not guilty, (
+        f"{guilty} name an absolute path from one machine. Derive it from Path(__file__), or "
+        "read it from the environment as config.engine does."
     )

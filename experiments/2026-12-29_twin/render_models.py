@@ -37,9 +37,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/disc/a.bertin/Documents/Git/agentic_labo")
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]          # never an absolute path: the README says "point it at your model"
 sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(REPO / "experiments/2026-12-29_twin"))
+sys.path.insert(0, str(HERE))
 
 from twin import SIMULATION_SEED, TUMOR, spec_for  # noqa: E402
 
