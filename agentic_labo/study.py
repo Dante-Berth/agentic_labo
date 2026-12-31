@@ -44,6 +44,7 @@ from agentic_labo.backend.model import (
     ModelDeclaration,
     open_study,
     resolve_files,
+    resolve_variants,
 )
 from agentic_labo.config import Engine, engine
 from agentic_labo.explore.space import Space, relative_error
@@ -84,12 +85,24 @@ class Study:
     record: Path
     out: Path
     keep: bool
+    variants: tuple[Path, ...] = ()
     started: float = field(default_factory=time.monotonic)
 
     @property
     def settings_xml(self) -> Path:
         """The stock settings file: read, never written. Each call writes its own copy."""
         return self.files[0]
+
+    @property
+    def config(self) -> tuple[Path, ...]:
+        """Every data file the model declares, which is what travels to a run's `config/`.
+
+        The reference `cells` file **and** every arm of `[files.variants]`, because which arm the
+        engine opens is named inside the settings XML. A run that shipped only the arm its settings
+        name would be a run whose configuration cannot be compared to its neighbour's; a run that
+        shipped only the reference would silently have no file to open at all.
+        """
+        return (self.files[2], *self.variants)
 
 
 @dataclass(frozen=True)
@@ -181,6 +194,9 @@ def open_experiment(
         declaration=declaration,
         report=report,
         files=resolve_files(declaration, engine_root=found.root),
+        variants=tuple(
+            resolve_variants(declaration, engine_root=found.root).values()
+        ),
         work=work,
         record=work / "record",
         out=out,
@@ -362,7 +378,7 @@ def evaluate(
     points = np.atleast_2d(np.asarray(points, float))
     if seeds is not None and len(seeds) != len(points):
         raise StudyRefused(f"{len(seeds)} seeds for {len(points)} points")
-    _, rules_csv, cells_csv = study.files
+    _, rules_csv, _ = study.files
 
     specs, prepared = [], []
     for index, point in enumerate(points):
@@ -376,7 +392,7 @@ def evaluate(
                 directory=study.work / "runs" / name,
                 settings_xml=written,
                 rules_csv=rules_csv,
-                extra_config=(cells_csv,),
+                extra_config=study.config,
                 # Not a default. `RunSpec.model` is optional, and taking that default is how 800
                 # engine calls recorded "gate D not requested" while three documents said the
                 # opposite. Here the declaration cannot be left out: it comes from the Study.
@@ -493,7 +509,7 @@ def confirm_gates(
                 "settings with one thread, or pass repeat=False and say so in the record."
             )
 
-    _, rules_csv, cells_csv = study.files
+    _, rules_csv, _ = study.files
     names = ("confirm_a", "confirm_b") if repeat else ("confirm_a",)
     written = {"confirm_a": first}
     if repeat:
@@ -507,7 +523,7 @@ def confirm_gates(
             directory=study.work / "runs" / name,
             settings_xml=written[name],
             rules_csv=rules_csv,
-            extra_config=(cells_csv,),
+            extra_config=study.config,
             model=study.declaration,
         )
         for name in names

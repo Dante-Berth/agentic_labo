@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -151,6 +152,26 @@ def test_the_zero_cost_baseline_is_scored_against_the_truth_it_is_given():
     assert baselines["prior_centre"]["point"] == pytest.approx([2.0e-3, 1.05])
     # The two numbers R4 registered before this code existed.
     assert baselines["prior_centre"]["relative_error"] == pytest.approx([0.618, 1.625], abs=1e-3)
+
+
+# --- what travels to a run's config ------------------------------------------------------------
+
+
+def test_every_declared_arm_travels_to_the_run_and_not_only_the_one_the_settings_name(
+    tmp_path: Path,
+):
+    """Measured 2026-12-31 on `models/tme-cold`, whose three arms are three `cells` files.
+
+    `evaluate` shipped `files[2]` alone. A study that drives an arm names it inside the settings
+    XML, so the engine would have opened `cells_excluded.csv` in a `config/` that held only
+    `cells.csv` -- a run with no initial condition, which PhysiCell reports as zero cells loaded
+    and not as an error.
+    """
+    study = a_study(tmp_path)
+    assert study.config == (tmp_path / "c.csv",)
+
+    with_arms = replace(study, variants=(tmp_path / "a.csv", tmp_path / "b.csv"))
+    assert with_arms.config == (tmp_path / "c.csv", tmp_path / "a.csv", tmp_path / "b.csv")
 
 
 # --- which registrations a study may run -------------------------------------------------------
