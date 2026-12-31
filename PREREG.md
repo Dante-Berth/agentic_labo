@@ -288,3 +288,119 @@ stays exploratory.
   channels, so removing one is defined and comparable; this is noted because R2's log reports the
   radius as non-monotone in the adhesion, which is a reason to suspect the channel of adding noise
   rather than information.
+
+---
+
+## R4 — With the truth off the prior's centre and a constant registered against it, does calibration beat both controls? (registered 2026-12-31, status: open)
+
+**Why this study exists at all.** The paired re-analysis of R1 and R2 (RESEARCH_LOG, 2026-12-31)
+showed that R1's headline comparison is a null — the random search beats its own control by
++0.020 ± 0.306 on the adhesion, 0.15 standard errors from zero — and that a **constant**, the
+geometric and arithmetic centre of the prior, reaches a relative error of 0.200 on the rate and
+0.050 on the adhesion at **zero engine calls**, which is better than any of the four
+method × study arms achieved on the adhesion. Neither R1 nor R2 registered that constant, so
+neither can state that calibration beat it. Worse, the truth sits at the prior's own centre
+(2.5e-3 against a geometric centre of 2.0e-3, 1.0 against an arithmetic centre of 1.05), so the
+constant's advantage is partly an artefact of where the truth was put.
+
+R4 removes both defects at once, and adds the measurement the channel screen says is missing.
+
+**Hypothesis.** With the truth moved off the prior's centre, calibration on the `tme-nucleus`
+model beats **both** registered controls — one prior draw, and the prior-centre constant — on both
+parameters.
+
+**The truth moves.** Rate at the quantile u = 0.15 of the log-uniform prior over [1e-3, 4e-3],
+which is 1.236e-3; adhesion 0.40, against an arithmetic prior centre of 1.05. Both are inside the
+prior and neither is at a bound. The relative error of the prior-centre constant at this truth is
+0.618 on the rate and 1.625 on the adhesion, so the constant is no longer the thing to beat by
+default: it is a control that calibration should beat easily, and failing to beat it would be a
+severe result rather than an embarrassing coincidence.
+
+**Two controls, both registered, both scored.**
+
+1. **One prior draw** — the search's own first proposal, as in R1, R2 and R3. Paired per replicate
+   by construction.
+2. **The prior-centre constant** — rate 2.0e-3 (the geometric centre of a log prior), adhesion 1.05
+   (the arithmetic centre of a linear one). It costs no engine call and is the same point in every
+   replicate, so it enters as a fixed reference and not as a paired term.
+
+**The model changes, and this is the one registration where that is the point.** R4 runs
+`tme-nucleus`, not `tme-three-type`. The channel screen, run on R1's and R2's own 399 evaluated
+points, contracts the adhesion by **1.0-fold** under R1's observation — the design learned nothing
+— at a sensitivity alignment of −0.932, and finds three of the four radius channels dead at 2 noise
+units. `tme-nucleus` seeds a compact tumor nucleus (73 cells, radius of gyration 5.72 µm against
+`tme-three-type`'s 17.06 µm in a box of half-width 31.5 µm) and adds one rule,
+`tumor, pressure, decreases, cycle entry` at a `half_max` of 1.2 calibrated on the measured tumor
+pressure of `tme-three-type` itself (means 0.727, 0.927, 1.084, 1.452 at the four biopsy times,
+maximum 3.61). Nothing else differs: the same three cell types in the same order, the same five
+substrates, the same counts of 48 t cells and 16 macrophages, the same settings XML bytes.
+
+**No number from R4 is comparable to a number from R1, R2 or R3,** and none will be reported as
+such. The pairing those three shared is broken here deliberately, on both the truth and the model.
+
+**Success.** On **each** parameter, separately:
+
+- the relative error is below the paired prior-draw control's in at least **4 of the 5** replicates,
+  and
+- the mean relative error over replicates is below **0.550 on the rate** and below **0.813 on the
+  adhesion**.
+
+**The two thresholds do not have the same provenance, and the difference is the point.** The
+adhesion threshold is half the prior-centre constant's error, the rule R4 was first written with.
+The rate threshold is **not**: half the constant's error would be 0.309, and the channel screen
+says that number is unreachable on this model before any engine call is made. The threshold was
+therefore set from the screen and not from the rule, and this paragraph records that it was, so
+that no later reader takes 0.550 for a criterion chosen on principle.
+
+**What the screen measured, on 48 points of `tme-nucleus`, before R4 runs.** The rate is bounded at
+0.000611 against a prior spread of 0.000800, a contraction of 1.3-fold, which at the R4 truth of
+1.236e-3 is a relative error of **0.494**. The adhesion is bounded at 0.215 against a prior spread
+of 0.549, a contraction of 2.6-fold, which at the R4 truth of 0.40 is a relative error of **0.536**.
+The sensitivity alignment of the two parameters is **−0.973: a ridge**. The nucleus did what it was
+built to do — only `radius_180` is now dead, against three dead radius channels on
+`tme-three-type`, so the extent channel is live — but contact inhibition made the two parameters
+nearly inseparable, because a fast tumor densifies and stops while a loose one spreads, and both
+move the count and the radius in the same combination.
+
+**So the rate clause is weak by construction and is declared weak.** At 0.550 it still sits below
+the prior-centre constant's own rate error of 0.618, so passing it still means beating the centre
+of the prior — but by 11%, not by a factor of two. A rate success at this threshold is evidence
+that the search found the ridge, not that it resolved the rate. The adhesion clause is the one that
+carries weight: its 0.813 against an achievable 0.536 is a real margin.
+
+**The screen is run again on R4's own 400 points when it finishes, and both contractions and the
+alignment are reported next to the result.** A success at 1.0-fold contraction would be a
+coincidence and is to be read as one.
+
+**Kill.** The relative error on the adhesion is not below the prior-centre constant's (1.625) in at
+least 3 of the 5 replicates. A calibration that cannot beat the centre of its own prior, at a truth
+placed far from that centre, is not a calibration, and the next thing examined is the observation
+and not the search.
+
+**Reads.** Per replicate and per method: the recovered θ̂ for both parameters, the relative error of
+each, the prior-draw control's error, the prior-centre constant's error, the best discrepancy, the
+engine calls and the wall time; the paired difference against the prior-draw control per replicate,
+with its mean, standard deviation and standard error; and the channel screen on the pooled
+evaluated points. Nothing else. Which channel dominates the discrepancy at the best point stays
+exploratory.
+
+**Override.** Nothing.
+
+### What is fixed before this runs
+
+- **The prior is R1's**: rate log-uniform over [1e-3, 4e-3], adhesion uniform over [0.1, 2.0]. Only
+  the truth inside it moves.
+- **The horizon, the biopsy times, the three channels and their declared noises are R2's**: 720 min,
+  biopsies at 180, 360, 540 and 720, count in logarithm at 0.1, radius additive at 1.0 µm, spacing
+  additive at 0.05 µm. The screen says the spacing is the only live channel for the adhesion, so
+  this is the full observation and not a reduced one.
+- **The budget is 40 engine calls per method per replicate**, as in R1, R2 and R3. One call is four
+  bit-identical episodes, so 40 calls are 160 simulations.
+- **Five replicates**, noise seeds 1000+r and search seeds 2000+r, simulation seed 5.
+- **The two methods are not independent.** `run_twin.py` builds both searches from
+  `np.random.default_rng(SEARCH_SEED + replicate)`, so the evolution strategy's first generation is
+  the random search's first batch: 6 of 40 points coincide in every replicate. This was true of R1,
+  R2 and R3 and was never registered. It is registered here, and no claim of the form "method A
+  beats method B" will be made from R4.
+- **Gate D names `tme-nucleus`**, whose declaration was generated from the files on disk and not
+  typed, and the study reads the files the gate confronted rather than the engine checkout's.
