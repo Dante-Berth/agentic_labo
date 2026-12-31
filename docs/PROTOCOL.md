@@ -60,6 +60,13 @@ count of the CSV that was written. Equal, or the run is void. Not "the file exis
 The same seed, run twice, must give the same output. When it does not, every difference measured
 afterwards is partly noise of unknown size.
 
+*Where it is called:* `study.confirm_gates`, the step a study opens with, before its batch. Gates
+A and D fire inside every call because they cost nothing; gates B and C cost engine calls, so they
+are paid twice once rather than twice per point. The call refuses outright when the settings
+declare more than one OpenMP thread, and its verdict is stamped into the result record under
+`gates`, so it outlives the run tree that `drop_frames` deletes minutes later. A study that never
+calls it writes `{"requested": false}` there: absent and not requested must not read alike.
+
 *Check:* two runs at one seed, compared field by field. An earlier bridge measurement is the model
 for the readout: cell counts matched for 510 simulated minutes, and because a bit-identical
 standalone control existed alongside, a divergence of 1e-15 was readable as a real event rather
@@ -88,6 +95,11 @@ record claims otherwise.
 
 A commanded dose is not a delivered dose. The action may be clipped, the substrate may not
 diffuse to the cells, or the boundary condition may hold the centre at zero.
+
+*Where it is called:* `study.confirm_gates(..., substrate=..., expect_dose=...)`, the same opening
+step as gate B, on the last microenvironment frame of the first confirmation run. An untreated arm
+passes `expect_dose=False`, which is a claim and not an exemption: a control whose field shows the
+drug refuses.
 
 *Check:* measure the substrate field itself, not the action. The domain and the diffusion length
 decide what the action can do ([L9](../LAWS.md)): on a 64 µm domain at D = 0.3 the diffusion

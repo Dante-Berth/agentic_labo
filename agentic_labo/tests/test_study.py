@@ -15,13 +15,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from agentic_labo.backend.gates import DoseReport, RepeatReport
 from agentic_labo.backend.model import DeclarationReport, ModelDeclaration
 from agentic_labo.config import Engine
 from agentic_labo.explore import Parameter, Space
 from agentic_labo.study import (
     STAMPED,
+    Confirmation,
     Study,
     StudyRefused,
+    confirm_gates,
     registration_status,
     seeds_for,
     write_record,
@@ -225,3 +228,113 @@ def test_the_output_path_is_not_optional(tmp_path: Path):
     study = a_study(tmp_path)
     assert study.out == tmp_path / "out.json"
     assert write_record(study, {"x": 1}) == study.out
+
+
+# --- gates B and C, as a step a study opens with ------------------------------------------
+
+
+def a_confirmation() -> Confirmation:
+    return Confirmation(
+        repeat=RepeatReport(
+            compared=12,
+            identical=tuple(f"output/f{i}.mat" for i in range(11)),
+            differing=(),
+            provenance_only=("output/initial.xml",),
+            only_in_first=(),
+            only_in_second=(),
+        ),
+        dose=DoseReport(
+            substrate="drug_1",
+            voxels=4096,
+            reached=312,
+            peak=0.41,
+            mean=0.004,
+            region_voxels=256,
+            region_reached=240,
+            region_peak=0.41,
+            outside_peak=0.02,
+        ),
+        seconds=61.5,
+    )
+
+
+def writes_threads(count: int):
+    """A `write_settings` that declares `count` OpenMP threads, and nothing else."""
+
+    def write(stock: Path, destination: Path, point, seed) -> Path:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
+            f"<PhysiCell_settings><parallel><omp_num_threads>{count}"
+            "</omp_num_threads></parallel></PhysiCell_settings>",
+            encoding="utf-8",
+        )
+        return destination
+
+    return write
+
+
+def test_gate_b_is_refused_before_the_run_when_the_settings_declare_several_threads(
+    tmp_path: Path,
+):
+    """Above one thread the comparison fails for a reason that is not the model.
+
+    Multi-cell-per-voxel secretion is order dependent above one OpenMP thread, upstream included.
+    A gate B run at eight threads reports a red model and means a red thread count, which is the
+    worst kind of verdict: it looks like a finding. The refusal comes before the engine call, so
+    this test needs no engine.
+    """
+    with pytest.raises(StudyRefused, match="one thread only"):
+        confirm_gates(
+            a_study(tmp_path),
+            np.array([2.0e-3, 1.0]),
+            write_settings=writes_threads(8),
+        )
+
+
+def test_one_thread_passes_the_thread_test_and_reaches_the_engine(tmp_path: Path):
+    """The same call at one thread gets past the refusal; what stops it next is the fake engine."""
+    with pytest.raises(Exception) as failure:
+        confirm_gates(
+            a_study(tmp_path),
+            np.array([2.0e-3, 1.0]),
+            write_settings=writes_threads(1),
+        )
+    assert "one thread only" not in str(failure.value)
+
+
+def test_the_record_states_that_gates_b_and_c_were_not_requested(tmp_path: Path):
+    """Absent is not the same as not requested, and the file has to say which.
+
+    Gate D spent 800 engine calls recorded as "not requested" while three documents said it ran.
+    The block is written either way so that reading the file answers the question.
+    """
+    write_record(a_study(tmp_path), {"x": 1})
+    document = json.loads((tmp_path / "out.json").read_text())
+    assert document["gates"] == {
+        "requested": False,
+        "why": "the study did not call confirm_gates",
+    }
+
+
+def test_the_record_carries_what_gates_b_and_c_measured(tmp_path: Path):
+    """The verdict outlives the run tree, which `drop_frames` deletes minutes later."""
+    write_record(a_study(tmp_path), {"x": 1}, confirmation=a_confirmation())
+    gates = json.loads((tmp_path / "out.json").read_text())["gates"]
+    assert gates["requested"] is True
+    assert gates["repeat"] == {
+        "compared": 12,
+        "identical": 11,
+        "provenance_only": 1,
+        "differing": 0,
+    }
+    assert gates["dose"]["substrate"] == "drug_1"
+    assert gates["dose"]["reached"] == 312
+    assert gates["dose"]["region_reached"] == 240
+    assert gates["seconds"] == pytest.approx(61.5)
+
+
+def test_a_study_cannot_write_its_own_gate_block(tmp_path: Path):
+    """`gates` is stamped, like `model`: a study that writes it can write a green one."""
+    assert "gates" in STAMPED
+    with pytest.raises(StudyRefused, match="gates"):
+        write_record(a_study(tmp_path), {"gates": {"requested": True}})

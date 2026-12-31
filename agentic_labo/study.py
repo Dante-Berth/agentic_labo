@@ -33,6 +33,12 @@ from pathlib import Path
 import numpy as np
 
 from agentic_labo.backend.batch import RunSpec, run_batch
+from agentic_labo.backend.gates import (
+    DoseReport,
+    RepeatReport,
+    check_dose_arrived,
+    check_repeat_is_identical,
+)
 from agentic_labo.backend.model import (
     DeclarationReport,
     ModelDeclaration,
@@ -41,6 +47,11 @@ from agentic_labo.backend.model import (
 )
 from agentic_labo.config import Engine, engine
 from agentic_labo.explore.space import Space, relative_error
+from agentic_labo.results.microenvironment import (
+    microenvironment_frames,
+    read_microenvironment,
+    substrate_names,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -238,7 +249,9 @@ def zero_cost_baselines(space: Space, truth: np.ndarray) -> dict:
     }
 
 
-STAMPED = ("registered", "engine", "model", "space", "baselines", "wall_seconds")
+STAMPED = (
+    "registered", "engine", "model", "space", "baselines", "gates", "wall_seconds",
+)
 
 
 def write_record(
@@ -247,6 +260,7 @@ def write_record(
     *,
     space: Space | None = None,
     truth: np.ndarray | None = None,
+    confirmation: Confirmation | None = None,
 ) -> Path:
     """Write the result file with the provenance stamped, and refuse a payload that overrides it.
 
@@ -287,6 +301,14 @@ def write_record(
             "gate_d_ok": report.ok,
         },
         **payload,
+        # Gates B and C, or the statement that they were not requested. Written either way, and
+        # from the harness rather than from the study, for the reason gate D is: a block that is
+        # absent when the gate did not run reads exactly like a block nobody thought to add.
+        "gates": (
+            {"requested": False, "why": "the study did not call confirm_gates"}
+            if confirmation is None
+            else {"requested": True, **confirmation.as_dict()}
+        ),
         "wall_seconds": time.monotonic() - study.started,
     }
     if space is not None:
@@ -392,3 +414,146 @@ def evaluate(
         for spec in specs:
             drop_frames(spec.directory)
     return out
+
+
+THREADS = re.compile(r"<omp_num_threads>\s*(\d+)\s*</omp_num_threads>")
+
+
+@dataclass(frozen=True)
+class Confirmation:
+    """What gates B and C said about one point, before any number is read from the study."""
+
+    repeat: RepeatReport | None
+    dose: DoseReport | None
+    seconds: float
+    directories: tuple[Path, Path] | None = None
+
+    def as_dict(self) -> dict:
+        """The block that goes into the result record, so the verdict outlives the run tree."""
+        return {
+            "repeat": None if self.repeat is None else {
+                "compared": self.repeat.compared,
+                "identical": len(self.repeat.identical),
+                "provenance_only": len(self.repeat.provenance_only),
+                "differing": len(self.repeat.differing),
+            },
+            "dose": None if self.dose is None else {
+                "substrate": self.dose.substrate,
+                "voxels": self.dose.voxels,
+                "reached": self.dose.reached,
+                "peak": self.dose.peak,
+                "mean": self.dose.mean,
+                "region_reached": self.dose.region_reached,
+                "outside_peak": self.dose.outside_peak,
+            },
+            "seconds": self.seconds,
+        }
+
+
+def confirm_gates(
+    study: Study,
+    point: np.ndarray,
+    *,
+    write_settings: Callable[[Path, Path, np.ndarray, int | None], Path],
+    seed: int | None = None,
+    substrate: str | None = None,
+    expect_dose: bool = True,
+    region: np.ndarray | None = None,
+    threshold: float = 0.0,
+    repeat: bool = True,
+    timeout: float | None = None,
+) -> Confirmation:
+    """Run one point twice and put gates B and C on the result, before the study's batch.
+
+    Gate A fires inside every call and gate D inside every `RunSpec`, so those two cost nothing to
+    keep. Gates B and C cost engine calls, which is why they are a separate step a study opens
+    with rather than a per-call check: two calls once, not two per point.
+
+    - **Gate B** compares the two output trees byte for byte. It is the only test that the
+      configuration the study believes it is running is the whole configuration: a difference here
+      means a number read from either run is a number read from an unknown model.
+    - **Gate C** measures the substrate field of the first run. `expect_dose=False` is how an
+      untreated arm states its intent, and it refuses a control that shows the drug.
+
+    Raises `StudyRefused` when the settings declare more than one OpenMP thread, because above one
+    thread multi-cell-per-voxel secretion is order dependent and the comparison would fail for a
+    reason that is not the model's. `repeat=False` keeps gate C alone, for a study whose settings
+    cannot be brought down to one thread.
+    """
+    point = np.asarray(point, float).ravel()
+    first = write_settings(study.settings_xml, study.work / "inputs" / "confirm_a.xml", point, seed)
+    text = first.read_text(encoding="utf-8")
+
+    if repeat:
+        declared = THREADS.search(text)
+        if declared and int(declared.group(1)) != 1:
+            raise StudyRefused(
+                f"gate B was asked for and {first} declares {declared.group(1)} OpenMP threads. "
+                "Bit-identity holds at one thread only, upstream included; write the confirmation "
+                "settings with one thread, or pass repeat=False and say so in the record."
+            )
+
+    _, rules_csv, cells_csv = study.files
+    names = ("confirm_a", "confirm_b") if repeat else ("confirm_a",)
+    written = {"confirm_a": first}
+    if repeat:
+        written["confirm_b"] = write_settings(
+            study.settings_xml, study.work / "inputs" / "confirm_b.xml", point, seed
+        )
+
+    specs = [
+        RunSpec(
+            name=name,
+            directory=study.work / "runs" / name,
+            settings_xml=written[name],
+            rules_csv=rules_csv,
+            extra_config=(cells_csv,),
+            model=study.declaration,
+        )
+        for name in names
+    ]
+    # One process at a time: the two calls are a comparison, not a throughput problem, and sharing
+    # the cores would make a timing difference into a candidate explanation for a byte difference.
+    report = run_batch(study.engine, specs, workers=1, timeout=timeout, record=study.record)
+    seconds = sum(entry.seconds for entry in report.entries)
+
+    failed = [entry.name for entry in report.entries if not entry.ok]
+    if failed:
+        raise StudyRefused(
+            f"the confirmation calls did not finish ({', '.join(failed)}); gates B and C have "
+            "nothing to read, so the study stops here rather than reporting them as not requested"
+        )
+
+    repeat_report = None
+    if repeat:
+        repeat_report = check_repeat_is_identical(
+            specs[0].directory / "output", specs[1].directory / "output"
+        )
+
+    dose_report = None
+    if substrate is not None:
+        frames = microenvironment_frames(specs[0].directory / "output")
+        if not frames:
+            raise StudyRefused(
+                f"gate C was asked for {substrate} and the run wrote no microenvironment frame; "
+                "check that the settings save the microenvironment at all"
+            )
+        frame = read_microenvironment(frames[-1], names=substrate_names(text))
+        dose_report = check_dose_arrived(
+            frame.of(substrate),
+            substrate=substrate,
+            expect_dose=expect_dose,
+            region=region,
+            threshold=threshold,
+        )
+
+    directories = tuple(spec.directory for spec in specs) if study.keep else None
+    if not study.keep:
+        for spec in specs:
+            drop_frames(spec.directory)
+    return Confirmation(
+        repeat=repeat_report,
+        dose=dose_report,
+        seconds=seconds,
+        directories=directories,  # type: ignore[arg-type]
+    )
