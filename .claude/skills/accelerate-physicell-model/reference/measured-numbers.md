@@ -35,6 +35,17 @@ steps/s.
 template); a fibre-mechanics project gained **nothing** (1.0x). This spread is the reason the skill
 tells you to profile before promising a factor.
 
+## The three limits, evaluated on that model
+
+- **Diffusion**: `D = 3 µm²/min`, `dx = 1 µm`, so `0.3·dx²/D = 0.1 min`. At the production step
+  `dt = 0.01` the diffusion number was `0.03`, a factor 10 under the rule — which is why raising it
+  was free.
+- **Reactions**: the fastest substance had `r_max = 3.1 /min` after the `V_cell/V_voxel` factor
+  (cells 2–3 µm³ in 1 µm³ voxels, so every configured cell rate counted 2–3 times). Analytic error
+  of the implicit step at the response time: **1.5% at dt 0.01, 3.8% at dt 0.025, 13.8% at dt 0.1**.
+  The reaction limit, not the diffusion one, is what binds on that model.
+- **Other clocks**: `dt_mechanics = 0.1`, and the step must divide it exactly.
+
 ## The ladder, as measured
 
 1. **Diffusion time step 0.05–0.1 with LOD and an exponential-Strang cell step.** 300 seeds per arm:

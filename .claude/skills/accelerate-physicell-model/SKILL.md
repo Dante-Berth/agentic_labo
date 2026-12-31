@@ -45,19 +45,66 @@ Measure `R` and `c` on the model at hand. They bound every diffusion technique: 
 made infinitely fast gives at most `(R + c·n) / R`. Measuring that ceiling first is the cheapest way
 to avoid optimising something that cannot pay.
 
+## Why the diffusion time step is the first thing to raise
+
+This is the largest free gain on a new model, and the only one justified by the arithmetic of the
+solver rather than by a benchmark. **BioFVM integrates both diffusion and the cell reactions
+implicitly**, so neither has a stability limit: a larger `dt` costs accuracy and nothing else. A
+stability indicator is therefore not the criterion — and this is what most people get wrong, because
+an explicit scheme would have a hard limit and this one does not.
+
+Three different things can be the fastest process in the model, and each one gives a limit:
+
+```
+dt_max = min( 0.1 / r_max ,  0.3 · dx² / D_max ,  dt_mechanics )
+```
+
+The 0.1 and the 0.3 are rules of thumb. What is exact is the error each one controls.
+
+**Limit 1, the reactions.** A cell drives its voxel's density `p` toward a target `T` with secretion
+rate `S` and removes it with uptake rate `U`: `dp/dt = S(T − p) − U·p`, advanced implicitly as
+
+```
+p_new = (p_old + dt·c·S·T) / (1 + dt·c·(S + U)) ,     c = V_cell / V_voxel
+```
+
+so the only quantity that matters is `dt·c·(S+U)`: the size of one jump compared with the cell's own
+response time. **The error of the fastest change is about half of `rate · dt`** — linear, with no
+threshold. The limit is then
+
+```
+r_max = decay + (S + U) · V_cell / V_voxel        ⇒   dt ≤ 0.1 / r_max
+```
+
+i.e. at least ten steps inside the fastest response time. The `V_cell / V_voxel` factor is the trap:
+it is applied inside BioFVM and not written in the XML, so cells larger than a voxel react several
+times harder than the configured rate. A limit derived without it is wrong by that factor, and
+synthetic tests that ignore it understate every rate.
+
+**Limit 2, the diffusion.** The implicit LOD step solves a tridiagonal system per direction with
+`c1 = D·dt/dx²`, the diffusion number: how far molecules spread per step, in voxels squared. Being
+implicit, it is stable for **any** `dt`. What degrades is the accuracy, and it degrades **by spatial
+feature width**: at the same diffusion number, a bump three voxels wide suffers orders of magnitude
+more error than one thirty voxels wide. This is the whole reason a large `dt` is admissible — a
+smooth field is almost free, and the `0.3 · dx² / D_max` rule exists only to protect sharp features.
+So the question to ask about a model is not "how large is `dt`" but **"how sharp is the sharpest
+feature the field actually carries"**. A model whose gradients are smooth can go far past the rule;
+a model with a point source cannot.
+
+**Limit 3, the other clocks.** `dt ≤ dt_mechanics`, and `dt` must divide `dt_mechanics`,
+`dt_phenotype` and the decision interval exactly, or the sub-stepping drifts.
+
+**Then validate.** The three limits bound the step; they do not prove the model's own outcome is
+unchanged. Accept a value only when admissibility, a field test against a Richardson-extrapolated
+reference **and** a paired-seed study on the outcome the model exists for all pass, and name the
+validated value in that model's README. Trap: when a decision step lasts `T + dt` minutes, two
+values of `dt` give episodes of different durations — compare them in minutes, never in steps.
+
 ## The ladder
 
-In the order to try them, each with its correctness check.
+In the order to try them, each with its correctness check. Item 1 is the section above.
 
-1. **The diffusion time step.** The largest free gain for a new model and the one most likely to be
-   wrong. Not a stability question: the LOD solver is unconditionally stable and still loses
-   accuracy as `D·dt/dx²` grows, so a stability indicator is not the criterion — a field test
-   against a Richardson-extrapolated reference is, followed by a paired-seed study on the outcome
-   the model is for. Accept a value only when admissibility, the field test and the seed study all
-   pass, and name the validated value in the model's own README. The admissible limit depends on
-   `V_cell / V_voxel`, so a limit derived from synthetic rates is not the limit of a real episode.
-   Trap: when a decision step lasts `T + dt` minutes, episodes at two different `dt` have different
-   durations — compare them in minutes, not in steps.
+1. **The diffusion time step**, as derived above.
 2. **The random number generator and wasted draws.** A faster uniform generator is bit-identical and
    costs nothing to adopt. Skipping draws whose probability is zero or negative obeys the same model
    law but consumes a different random stream, so it needs a paired-seed study, not a diff.
