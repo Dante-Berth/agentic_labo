@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 from agentic_labo.backend.batch import RunSpec, run_batch
+from agentic_labo.backend.model import open_study
 from agentic_labo.backend.settings import (
     block_of,
     enable_save,
@@ -75,6 +76,12 @@ def main() -> int:
     arguments = parser.parse_args()
 
     this_engine = engine()
+    # Gate D, once, before any engine time: a timing taken on a model that is not the declared
+    # model is a timing of nothing. Instrumentation does not exempt a script from this — the
+    # repository's own invariant refuses a `run_batch` call with no declaration behind it.
+    declaration, gate_d = open_study(
+        "tme-nucleus", engine=this_engine, models_root=REPO / "models"
+    )
     work = arguments.work or (REPO / "experiments" / "2026-12-31_domain_cost" / "work")
     stock = MODEL / "PhysiCell_settings.xml"
 
@@ -91,6 +98,7 @@ def main() -> int:
                     settings_xml=written(stock, work / "inputs" / f"{name}.xml", size=size, dx=dx),
                     rules_csv=MODEL / "cell_rules.csv",
                     extra_config=(MODEL / "cells.csv",),
+                    model=declaration,
                 )
             )
             design[name] = {"size_um": size, "dx_um": dx, "voxels": int((size / dx) ** 2)}
@@ -121,8 +129,8 @@ def main() -> int:
     arguments.out.write_text(
         json.dumps(
             {
-                "measurement": "the wall cost of a 2D domain, by size and voxel size",
-                "registered": None,
+                "what": "the wall cost of a 2D domain, by size and voxel size",
+                "engine_calls": len(specs),
                 "why_unregistered": (
                     "instrumentation: it fixes a design number before a study is registered, and "
                     "it tests no hypothesis"
@@ -132,7 +140,12 @@ def main() -> int:
                     "commit": this_engine.commit,
                     "dirty": this_engine.dirty,
                 },
-                "model": "models/tme-nucleus (cells and rules unchanged; only the mesh moves)",
+                "model": {
+                    "name": declaration.name,
+                    "note": "cells and rules unchanged; only the mesh moves",
+                    "digests": gate_d.found_digests,
+                    "gate_d_ok": gate_d.ok,
+                },
                 "host": {"node": platform.node(), "machine": platform.machine()},
                 "simulated_minutes": MINUTES,
                 "threads": 1,

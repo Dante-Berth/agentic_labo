@@ -163,11 +163,19 @@ def test_every_closed_registration_has_a_tracked_result_file():
 
 
 def test_every_result_file_declares_what_it_answers():
-    """A result file states its registration, or states that it spent no engine call.
+    """A result file states its registration, or states why it has none.
 
-    The two forms are the honest distinction between a study and a correction: a study carries
-    `registered`, a re-analysis carries `what` and `engine_calls: 0`. A third form, a file that
-    says neither, is a set of numbers with no claim attached.
+    Three forms, and no fourth. A **study** carries `registered`, naming an open or closed section
+    of PREREG.md. A **re-analysis** carries `what` and `engine_calls: 0`: it spent nothing, so
+    there was nothing to pre-register. **Instrumentation** — a timing, a cost surface, a number
+    that fixes a design parameter before a hypothesis exists — spends engine calls and tests no
+    hypothesis; it carries `what`, its `engine_calls`, and `why_unregistered`, which is the
+    sentence a reader needs in order to believe the first two.
+
+    Added 2026-12-31 with the domain-cost measurement, which is the first file of the third kind.
+    The requirement is stricter than the second form, not looser: instrumentation must say what it
+    measured, what it spent, and why no registration covers it. A file carrying none of the three
+    forms is still a set of numbers with no claim attached, and still fails.
     """
     nameless = []
     for path in tracked_files("experiments/**/*.json"):
@@ -179,10 +187,16 @@ def test_every_result_file_declares_what_it_answers():
             if named not in registrations():
                 nameless.append(f"{path.relative_to(REPO)} names {named!r}, absent from PREREG.md")
             continue
-        if "what" not in document or document.get("engine_calls") != 0:
+        if "what" not in document:
+            nameless.append(f"{path.relative_to(REPO)} has no registration and no 'what'")
+            continue
+        calls = document.get("engine_calls")
+        if calls == 0:
+            continue
+        if not isinstance(calls, int) or calls < 0 or not document.get("why_unregistered"):
             nameless.append(
-                f"{path.relative_to(REPO)} carries neither a registration nor "
-                "('what', engine_calls: 0)"
+                f"{path.relative_to(REPO)} spends engine calls outside a registration and does "
+                "not carry both an integer 'engine_calls' and a 'why_unregistered'"
             )
     assert not nameless, nameless
 

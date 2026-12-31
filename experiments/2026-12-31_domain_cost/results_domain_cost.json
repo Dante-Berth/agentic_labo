@@ -1,13 +1,22 @@
 {
-  "measurement": "the wall cost of a 2D domain, by size and voxel size",
-  "registered": null,
+  "what": "the wall cost of a 2D domain, by size and voxel size",
+  "engine_calls": 17,
   "why_unregistered": "instrumentation: it fixes a design number before a study is registered, and it tests no hypothesis",
   "engine": {
     "branch": "main",
     "commit": "d5a7016a90b3f9c650347c2ea3c4819aa1b9ce6e",
     "dirty": false
   },
-  "model": "models/tme-nucleus (cells and rules unchanged; only the mesh moves)",
+  "model": {
+    "name": "tme-nucleus",
+    "note": "cells and rules unchanged; only the mesh moves",
+    "digests": {
+      "cells": "sha256:0e5f576fe641af82d48a5e20e6f50abbacd57a12651643413c1166d07cd9a307",
+      "rules": "sha256:7957d933f9f8cada8c6cd14228a37cfd5b124d1a1c2c27a410ef9b8fdd3ebf7b",
+      "settings": "sha256:4e07f37aa09247bf9aee6f5f1e8e4d088d5c95f1deba505fc4acf73e373908d1"
+    },
+    "gate_d_ok": true
+  },
   "host": {
     "node": "port-bertin-l",
     "machine": "x86_64"
@@ -26,137 +35,137 @@
       "dx_um": 1.0,
       "voxels": 4096,
       "ok": true,
-      "seconds": 5.804,
-      "seconds_per_simulated_hour": 5.804
+      "seconds": 5.815,
+      "seconds_per_simulated_hour": 5.815
     },
     "d64_x2": {
       "size_um": 64.0,
       "dx_um": 2.0,
       "voxels": 1024,
       "ok": true,
-      "seconds": 4.789,
-      "seconds_per_simulated_hour": 4.789
+      "seconds": 4.79,
+      "seconds_per_simulated_hour": 4.79
     },
     "d64_x5": {
       "size_um": 64.0,
       "dx_um": 5.0,
       "voxels": 163,
       "ok": true,
-      "seconds": 4.512,
-      "seconds_per_simulated_hour": 4.512
+      "seconds": 4.502,
+      "seconds_per_simulated_hour": 4.502
     },
     "d128_x1": {
       "size_um": 128.0,
       "dx_um": 1.0,
       "voxels": 16384,
       "ok": true,
-      "seconds": 10.369,
-      "seconds_per_simulated_hour": 10.369
+      "seconds": 10.139,
+      "seconds_per_simulated_hour": 10.139
     },
     "d128_x2": {
       "size_um": 128.0,
       "dx_um": 2.0,
       "voxels": 4096,
       "ok": true,
-      "seconds": 5.848,
-      "seconds_per_simulated_hour": 5.848
+      "seconds": 5.84,
+      "seconds_per_simulated_hour": 5.84
     },
     "d128_x5": {
       "size_um": 128.0,
       "dx_um": 5.0,
       "voxels": 655,
       "ok": true,
-      "seconds": 4.694,
-      "seconds_per_simulated_hour": 4.694
+      "seconds": 4.675,
+      "seconds_per_simulated_hour": 4.675
     },
     "d128_x10": {
       "size_um": 128.0,
       "dx_um": 10.0,
       "voxels": 163,
       "ok": true,
-      "seconds": 4.522,
-      "seconds_per_simulated_hour": 4.522
+      "seconds": 4.512,
+      "seconds_per_simulated_hour": 4.512
     },
     "d256_x1": {
       "size_um": 256.0,
       "dx_um": 1.0,
       "voxels": 65536,
       "ok": true,
-      "seconds": 39.439,
-      "seconds_per_simulated_hour": 39.439
+      "seconds": 49.71,
+      "seconds_per_simulated_hour": 49.71
     },
     "d256_x2": {
       "size_um": 256.0,
       "dx_um": 2.0,
       "voxels": 16384,
       "ok": true,
-      "seconds": 11.307,
-      "seconds_per_simulated_hour": 11.307
+      "seconds": 10.447,
+      "seconds_per_simulated_hour": 10.447
     },
     "d256_x5": {
       "size_um": 256.0,
       "dx_um": 5.0,
       "voxels": 2621,
       "ok": true,
-      "seconds": 5.468,
-      "seconds_per_simulated_hour": 5.468
+      "seconds": 5.349,
+      "seconds_per_simulated_hour": 5.349
     },
     "d256_x10": {
       "size_um": 256.0,
       "dx_um": 10.0,
       "voxels": 655,
       "ok": true,
-      "seconds": 4.72,
-      "seconds_per_simulated_hour": 4.72
+      "seconds": 4.701,
+      "seconds_per_simulated_hour": 4.701
     },
     "d256_x20": {
       "size_um": 256.0,
       "dx_um": 20.0,
       "voxels": 163,
       "ok": true,
-      "seconds": 4.569,
-      "seconds_per_simulated_hour": 4.569
+      "seconds": 4.539,
+      "seconds_per_simulated_hour": 4.539
     },
     "d400_x1": {
       "size_um": 400.0,
       "dx_um": 1.0,
       "voxels": 160000,
       "ok": true,
-      "seconds": 86.102,
-      "seconds_per_simulated_hour": 86.102
+      "seconds": 79.564,
+      "seconds_per_simulated_hour": 79.564
     },
     "d400_x2": {
       "size_um": 400.0,
       "dx_um": 2.0,
       "voxels": 40000,
       "ok": true,
-      "seconds": 24.847,
-      "seconds_per_simulated_hour": 24.847
+      "seconds": 24.38,
+      "seconds_per_simulated_hour": 24.38
     },
     "d400_x5": {
       "size_um": 400.0,
       "dx_um": 5.0,
       "voxels": 6400,
       "ok": true,
-      "seconds": 6.74,
-      "seconds_per_simulated_hour": 6.74
+      "seconds": 6.702,
+      "seconds_per_simulated_hour": 6.702
     },
     "d400_x10": {
       "size_um": 400.0,
       "dx_um": 10.0,
       "voxels": 1600,
       "ok": true,
-      "seconds": 5.039,
-      "seconds_per_simulated_hour": 5.039
+      "seconds": 5.025,
+      "seconds_per_simulated_hour": 5.025
     },
     "d400_x20": {
       "size_um": 400.0,
       "dx_um": 20.0,
       "voxels": 400,
       "ok": true,
-      "seconds": 4.602,
-      "seconds_per_simulated_hour": 4.602
+      "seconds": 4.604,
+      "seconds_per_simulated_hour": 4.604
     }
   },
-  "wall_seconds": 233.50604867498623
+  "wall_seconds": 235.4181445929862
 }
