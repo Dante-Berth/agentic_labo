@@ -61,7 +61,14 @@ SPACE = Space(
         Parameter(name="adhesion", low=0.1, high=2.0),
     )
 )
-TRUTH = np.array([2.5e-3, 1.0])
+TRUTH = np.array([2.5e-3, 1.0])         # R1's, R2's and R3's; R4 moves it with --truth
+
+# The centre of the prior, which is a policy that spends no engine time: "return the middle".
+# R1's truth sat at u = 0.474 of its own prior, so this constant beat every method of every study
+# on the adhesion, and no ranking in R1, R2 or R3 is interpretable because of it. It is registered
+# as R4's second control. Its error is a function of two points and needs no run, which is the
+# whole reason a study that does not score it has no excuse.
+PRIOR_CENTRE = np.array([np.sqrt(1.0e-3 * 4.0e-3), (0.1 + 2.0) / 2])   # log centre, then linear
 METHODS = {"random": RandomSearch, "evolution": EvolutionSearch}
 NOISE_SEED = 1000                                   # replicate r draws its noise from NOISE_SEED+r
 SEARCH_SEED = 2000                                  # and searches from SEARCH_SEED+r
@@ -162,7 +169,23 @@ def main() -> int:
         "--model", default="tme-three-type", help="the models/ declaration this study drives"
     )
     parser.add_argument("--out", type=Path, default=HERE / "results.json")
+    parser.add_argument(
+        "--truth",
+        default=None,
+        help="rate,adhesion of the synthetic truth. The default is R1's, which R2 and R3 "
+        "reproduce. R4 moves it off the prior's centre, which is the whole point of R4: a "
+        "truth at the centre of its own prior flatters any method that draws from the prior.",
+    )
     arguments = parser.parse_args()
+
+    truth_point = TRUTH if arguments.truth is None else np.array(
+        [float(piece) for piece in arguments.truth.split(",")], float
+    )
+    if truth_point.shape != (2,) or not np.all(
+        (SPACE.low <= truth_point) & (truth_point <= SPACE.high)
+    ):
+        print(f"{truth_point} is not a point inside the prior", file=sys.stderr)
+        return 1
 
     if arguments.out.exists():
         # A finished study's numbers are committed. Overwriting them after 2.5 h of engine time
@@ -217,7 +240,10 @@ def main() -> int:
 
     # --- the truth, once -----------------------------------------------------------------
     truth_xml = written_settings(
-        stock[0], work / "inputs" / "truth.xml", rate=float(TRUTH[0]), adhesion=float(TRUTH[1])
+        stock[0],
+        work / "inputs" / "truth.xml",
+        rate=float(truth_point[0]),
+        adhesion=float(truth_point[1]),
     )
     truth_spec = spec_for(
         "truth",
@@ -235,7 +261,7 @@ def main() -> int:
         print(f"the truth run failed: {failed}", file=sys.stderr)
         return 1
     truth = observe(Path(truth_report.done[0].result.directory), truth_xml)
-    print(f"truth at {TRUTH}: counts {truth.counts}, "
+    print(f"truth at {truth_point}: counts {truth.counts}, "
           f"radii {[round(r, 2) for r in truth.radii]}, "
           f"spacings {[round(s, 3) for s in truth.spacings]}",
           flush=True)
@@ -257,7 +283,14 @@ def main() -> int:
         },
         "space": {"names": list(SPACE.names), "low": SPACE.low.tolist(),
                   "high": SPACE.high.tolist()},
-        "truth": {"point": TRUTH.tolist(), "observation": truth.as_dict()},
+        "truth": {"point": truth_point.tolist(), "observation": truth.as_dict()},
+        # The second control of R4, scored here because it costs nothing to score
+        # and because R1, R2 and R3 each reported a ranking that it would have
+        # overturned. "Return the middle of the prior" spends zero engine calls.
+        "prior_centre_control": {
+            "point": PRIOR_CENTRE.tolist(),
+            "relative_error": relative_error(PRIOR_CENTRE, truth_point).tolist(),
+        },
         "horizon": HORIZON,
         "biopsies": list(BIOPSIES),
         "budget": arguments.budget,
@@ -300,8 +333,8 @@ def main() -> int:
                 ),
                 budget=arguments.budget,
             )
-            errors = relative_error(result.best_point, TRUTH)
-            control_errors = relative_error(result.control_point, TRUTH)
+            errors = relative_error(result.best_point, truth_point)
+            control_errors = relative_error(result.control_point, truth_point)
             entry["methods"][method] = {
                 "best_point": result.best_point.tolist(),
                 "best_score": result.best_score,
