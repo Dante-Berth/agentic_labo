@@ -13,9 +13,13 @@ import pytest
 
 from agentic_labo.explore import ChannelScreen, screen_channels
 
-PARAMETERS = ("rate", "adhesion")
+# Deliberately not the names of any study. This module takes whatever channels and parameters a
+# caller declares, and a test that spoke one study's vocabulary would read as a test of that study.
+# The names that belong to a study live with that study, in experiments/<date>_<name>/screen.py.
+PARAMETERS = ("narrow", "wide")
 LOW = np.array([0.0, 0.0])
-HIGH = np.array([1.0, 2.0])
+HIGH = np.array([1.0, 2.0])                          # so the two priors differ by a factor of 2
+NARROW, WIDE = 0, 1
 
 
 def linear_points(n: int = 40, seed: int = 0) -> np.ndarray:
@@ -30,25 +34,25 @@ def test_a_channel_that_ignores_a_parameter_reports_zero_information():
     points = linear_points()
     observations = np.column_stack(
         [
-            3.0 * points[:, 0],                        # sees rate only
-            0.0 * points[:, 0] + 7.0,                  # sees nothing at all
+            3.0 * points[:, NARROW],                        # sees the narrow one only
+            0.0 * points[:, NARROW] + 7.0,                  # sees nothing at all
         ]
     )
     screen = screen_channels(
         points,
         observations,
-        channels=("sees_rate", "constant"),
+        channels=("sees_narrow", "constant"),
         parameters=PARAMETERS,
-        noise={"sees_rate": 1.0, "constant": 1.0},
+        noise={"sees_narrow": 1.0, "constant": 1.0},
         prior_low=LOW,
         prior_high=HIGH,
     )
-    # 3 units of change per unit of rate, over a prior width of 1, at a noise of 1.
+    # 3 units of change per unit of `narrow`, over a prior width of 1, at a noise of 1.
     assert screen.information[0, 0] == pytest.approx(3.0, abs=1e-6)
     assert screen.information[0, 1] == pytest.approx(0.0, abs=1e-6)
     assert np.allclose(screen.information[1], 0.0, atol=1e-6)
     assert screen.dead_channels() == ("constant",)
-    assert screen.dead_channels(threshold=4.0) == ("sees_rate", "constant")
+    assert screen.dead_channels(threshold=4.0) == ("sees_narrow", "constant")
 
 
 def test_the_declared_noise_is_what_divides_and_not_the_spread():
@@ -58,7 +62,7 @@ def test_the_declared_noise_is_what_divides_and_not_the_spread():
     channels here, which is exactly the reading that let a dead channel be registered.
     """
     points = linear_points()
-    column = 3.0 * points[:, 0]
+    column = 3.0 * points[:, NARROW]
     screen = screen_channels(
         points,
         np.column_stack([column, column]),
@@ -76,10 +80,10 @@ def test_the_declared_noise_is_what_divides_and_not_the_spread():
 def test_a_prior_width_is_part_of_the_information():
     """Two parameters of equal sensitivity are not equally visible when their priors differ.
 
-    `adhesion` spans 2 and `rate` spans 1, so the same slope buys twice the information.
+    `wide` spans 2 and `narrow` spans 1, so the same slope buys twice the information.
     """
     points = linear_points()
-    observations = (points[:, 0] + points[:, 1])[:, None]
+    observations = (points[:, NARROW] + points[:, WIDE])[:, None]
     screen = screen_channels(
         points,
         observations,
@@ -103,7 +107,7 @@ def test_one_channel_for_two_parameters_is_a_ridge():
     points = linear_points()
     screen = screen_channels(
         points,
-        (points[:, 0] + points[:, 1])[:, None],
+        (points[:, NARROW] + points[:, WIDE])[:, None],
         channels=("sum",),
         parameters=PARAMETERS,
         noise={"sum": 1.0},
@@ -120,54 +124,54 @@ def test_two_separating_channels_are_not_aligned():
     points = linear_points()
     screen = screen_channels(
         points,
-        np.column_stack([points[:, 0], points[:, 1]]),
-        channels=("rate_only", "adhesion_only"),
+        np.column_stack([points[:, NARROW], points[:, WIDE]]),
+        channels=("narrow_only", "wide_only"),
         parameters=PARAMETERS,
-        noise={"rate_only": 0.1, "adhesion_only": 0.1},
+        noise={"narrow_only": 0.1, "wide_only": 0.1},
         prior_low=LOW,
         prior_high=HIGH,
     )
     assert screen.alignment == pytest.approx(0.0, abs=1e-9)
     # A channel reading the parameter directly at noise 0.1 contributes a precision of 100, and the
     # prior of width 1 contributes 12: the bound is 1/sqrt(112), not 0.1.
-    assert screen.bound["rate"] == pytest.approx(1.0 / np.sqrt(112.0), rel=1e-9)
-    assert screen.bound["adhesion"] == pytest.approx(1.0 / np.sqrt(103.0), rel=1e-9)
+    assert screen.bound["narrow"] == pytest.approx(1.0 / np.sqrt(112.0), rel=1e-9)
+    assert screen.bound["wide"] == pytest.approx(1.0 / np.sqrt(103.0), rel=1e-9)
     # A uniform prior's own standard deviation is its width over sqrt(12).
-    assert screen.prior_sd["rate"] == pytest.approx(1.0 / np.sqrt(12), rel=1e-9)
-    assert screen.contraction["adhesion"] == pytest.approx(
+    assert screen.prior_sd["narrow"] == pytest.approx(1.0 / np.sqrt(12), rel=1e-9)
+    assert screen.contraction["wide"] == pytest.approx(
         (2.0 / np.sqrt(12)) * np.sqrt(103.0), rel=1e-9
     )
 
 
 def test_a_parameter_no_channel_sees_is_bounded_by_its_prior_and_has_no_alignment():
-    """The reading that must not be 0.0-and-separable: nothing saw adhesion at all."""
+    """The reading that must not be 0.0-and-separable: nothing saw `wide` at all."""
     points = linear_points()
     screen = screen_channels(
         points,
-        (3.0 * points[:, 0])[:, None],
-        channels=("sees_rate",),
+        (3.0 * points[:, NARROW])[:, None],
+        channels=("sees_narrow",),
         parameters=PARAMETERS,
-        noise={"sees_rate": 1.0},
+        noise={"sees_narrow": 1.0},
         prior_low=LOW,
         prior_high=HIGH,
     )
     assert screen.alignment is None
-    assert screen.bound["adhesion"] == pytest.approx(screen.prior_sd["adhesion"], rel=1e-9)
-    assert screen.contraction["adhesion"] == pytest.approx(1.0, rel=1e-9)
+    assert screen.bound["wide"] == pytest.approx(screen.prior_sd["wide"], rel=1e-9)
+    assert screen.contraction["wide"] == pytest.approx(1.0, rel=1e-9)
     # A slope of 3 at noise 1 is a precision of 9 against the prior's 12: sqrt(21/12).
-    assert screen.contraction["rate"] == pytest.approx(np.sqrt(21.0 / 12.0), rel=1e-9)
+    assert screen.contraction["narrow"] == pytest.approx(np.sqrt(21.0 / 12.0), rel=1e-9)
 
 
 def test_a_log_parameter_is_fitted_in_log():
-    """A channel linear in log(rate) is nonlinear in rate; fitting it raw understates it.
+    """A channel linear in the log of a parameter is nonlinear in it; fitting it raw understates it.
 
-    The map is 2*log(rate), so across a prior of one decade the channel moves 2*log(10) = 4.6.
+    The map is 2*log(x), so across a prior of one decade the channel moves 2*log(10) = 4.6.
     """
     generator = np.random.default_rng(1)
-    rate = np.exp(generator.uniform(np.log(1e-3), np.log(1e-2), 60))
-    adhesion = generator.uniform(0.0, 2.0, 60)
-    points = np.column_stack([rate, adhesion])
-    observations = (2.0 * np.log(rate))[:, None]
+    narrow = np.exp(generator.uniform(np.log(1e-3), np.log(1e-2), 60))
+    wide = generator.uniform(0.0, 2.0, 60)
+    points = np.column_stack([narrow, wide])
+    observations = (2.0 * np.log(narrow))[:, None]
     screen = screen_channels(
         points,
         observations,
@@ -184,14 +188,14 @@ def test_a_log_parameter_is_fitted_in_log():
     # 12/log(10)^2 to it.
     centre = float(np.sqrt(1e-3 * 1e-2))
     precision = 4.0 + 12.0 / np.log(10.0) ** 2
-    assert screen.bound["rate"] == pytest.approx(centre / np.sqrt(precision), rel=1e-6)
-    assert screen.prior_sd["rate"] == pytest.approx(centre * np.log(10.0) / np.sqrt(12), rel=1e-9)
+    assert screen.bound["narrow"] == pytest.approx(centre / np.sqrt(precision), rel=1e-6)
+    assert screen.prior_sd["narrow"] == pytest.approx(centre * np.log(10.0) / np.sqrt(12), rel=1e-9)
 
 
 def test_the_residual_measures_the_map_and_not_the_noise():
     """A map with curvature leaves a residual the declared noise knows nothing about."""
     points = linear_points(n=60, seed=2)
-    observations = (points[:, 1] ** 2)[:, None]
+    observations = (points[:, WIDE] ** 2)[:, None]
     screen = screen_channels(
         points,
         observations,
@@ -209,16 +213,16 @@ def test_report_names_every_channel_and_parameter():
     points = linear_points()
     screen = screen_channels(
         points,
-        np.column_stack([points[:, 0], points[:, 1]]),
-        channels=("rate_only", "adhesion_only"),
+        np.column_stack([points[:, NARROW], points[:, WIDE]]),
+        channels=("narrow_only", "wide_only"),
         parameters=PARAMETERS,
-        noise={"rate_only": 0.1, "adhesion_only": 0.1},
+        noise={"narrow_only": 0.1, "wide_only": 0.1},
         prior_low=LOW,
         prior_high=HIGH,
     )
     text = screen.report()
     assert isinstance(screen, ChannelScreen)
-    for name in ("rate_only", "adhesion_only", "rate", "adhesion"):
+    for name in ("narrow_only", "wide_only", "narrow", "wide"):
         assert name in text
     assert "dead at 2 noise units" in text
 
@@ -255,7 +259,7 @@ def test_mismatched_shapes_are_refused():
             points,
             np.zeros((10, 1)),
             channels=("one",),
-            parameters=("rate", "adhesion", "extra"),
+            parameters=("narrow", "wide", "extra"),
             noise={"one": 1.0},
             prior_low=LOW,
             prior_high=HIGH,

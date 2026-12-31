@@ -21,13 +21,20 @@ from agentic_labo.explore import (
     run_search,
 )
 
+# Deliberately not any study's space. The searches and the space are general, and a test written
+# on one study's bounds reads as a test of that study: a reader cannot then tell which assertions
+# hold for every space and which were tuned to those numbers. One parameter is log and one is
+# linear because that distinction is the module's, and the truth sits **off both centres** -- 4.0
+# against a geometric centre of 10.0 and an arithmetic centre of 5.0 -- because a truth at the
+# centre of its own prior flatters any method that draws from the prior, which is exactly the
+# defect the paired re-analysis found in R1.
 SPACE = Space(
     (
-        Parameter(name="rate", low=1e-3, high=4e-3, log=True),
-        Parameter(name="adhesion", low=0.1, high=2.0),
+        Parameter(name="logged", low=1.0, high=100.0, log=True),
+        Parameter(name="linear", low=0.0, high=10.0),
     )
 )
-TRUTH = np.array([2.5e-3, 1.0])
+TRUTH = np.array([4.0, 4.0])
 
 
 def quadratic(points: np.ndarray) -> np.ndarray:
@@ -37,7 +44,7 @@ def quadratic(points: np.ndarray) -> np.ndarray:
     return np.sqrt(((unit - target) ** 2).sum(axis=1))
 
 
-def flat_in_adhesion(points: np.ndarray) -> np.ndarray:
+def flat_in_the_second(points: np.ndarray) -> np.ndarray:
     """An objective that cannot see the second parameter: the unidentifiable case."""
     unit = SPACE.to_unit(np.atleast_2d(points))
     target = SPACE.to_unit(TRUTH.reshape(1, -1))
@@ -51,18 +58,18 @@ def flat_in_adhesion(points: np.ndarray) -> np.ndarray:
 
 def test_a_reversed_bound_is_refused():
     with pytest.raises(SpaceError):
-        Parameter(name="rate", low=4e-3, high=1e-3)
+        Parameter(name="logged", low=4.0, high=1.0)
 
 
 def test_a_log_parameter_cannot_reach_zero():
     with pytest.raises(SpaceError) as refused:
-        Parameter(name="rate", low=0.0, high=1.0, log=True)
+        Parameter(name="logged", low=0.0, high=1.0, log=True)
     assert "log prior cannot reach zero" in str(refused.value)
 
 
 def test_a_space_with_two_parameters_of_one_name_is_refused():
     with pytest.raises(SpaceError):
-        Space((Parameter("rate", 1.0, 2.0), Parameter("rate", 1.0, 2.0)))
+        Space((Parameter("same", 1.0, 2.0), Parameter("same", 1.0, 2.0)))
 
 
 def test_an_empty_space_is_refused():
@@ -78,7 +85,7 @@ def test_the_wrong_number_of_columns_is_refused():
 
 def test_a_mapping_with_a_missing_name_is_refused():
     with pytest.raises(SpaceError):
-        SPACE.as_point({"rate": 2e-3})
+        SPACE.as_point({"logged": 2.0})
 
 
 def test_the_unit_cube_round_trips():
@@ -89,24 +96,24 @@ def test_the_unit_cube_round_trips():
 def test_every_draw_is_inside_the_prior():
     drawn = SPACE.sample(np.random.default_rng(1), 500)
     assert SPACE.contains(drawn).all()
-    assert drawn[:, 0].min() >= 1e-3 and drawn[:, 0].max() <= 4e-3
+    assert drawn[:, 0].min() >= 1.0 and drawn[:, 0].max() <= 100.0
 
 
 def test_a_log_prior_puts_half_its_mass_below_the_geometric_middle():
     drawn = SPACE.sample(np.random.default_rng(2), 20000)
-    middle = np.sqrt(1e-3 * 4e-3)
+    middle = np.sqrt(1.0 * 100.0)
     assert abs((drawn[:, 0] < middle).mean() - 0.5) < 0.02
-    linear_middle = (1e-3 + 4e-3) / 2
+    linear_middle = (1.0 + 100.0) / 2
     assert (drawn[:, 0] < linear_middle).mean() > 0.6     # which a uniform prior would not do
 
 
 def test_a_point_is_named_by_the_space():
-    assert SPACE.as_mappings(TRUTH.reshape(1, -1)) == [{"rate": 2.5e-3, "adhesion": 1.0}]
-    assert np.allclose(SPACE.as_point({"adhesion": 1.0, "rate": 2.5e-3}), TRUTH)
+    assert SPACE.as_mappings(TRUTH.reshape(1, -1)) == [{"logged": 4.0, "linear": 4.0}]
+    assert np.allclose(SPACE.as_point({"linear": 4.0, "logged": 4.0}), TRUTH)
 
 
 def test_the_relative_error_is_per_parameter():
-    errors = relative_error(np.array([3.0e-3, 0.5]), TRUTH)
+    errors = relative_error(np.array([4.8, 2.0]), TRUTH)
     assert errors == pytest.approx([0.2, 0.5])
 
 
@@ -188,13 +195,35 @@ def test_both_searches_beat_the_control_over_five_seeds():
         assert mean > 0 and mean > sd, f"{name}: {mean:.3f} +- {sd:.3f}"
 
 
-def test_the_evolution_strategy_beats_the_random_search_at_the_same_budget():
+def test_neither_search_reliably_beats_the_other_at_this_budget():
+    """This test asserted the opposite until 2026-12-31, and it was wrong.
+
+    It read `mean(evolution) < mean(random)` over **five** seeds on one study's space, and it
+    passed on those five. Measured over 30 seeds, the paired difference is:
+
+    * on that study's space, with its truth at the prior's centre: random ahead by
+      0.0157 +/- 0.0603, 1.42 standard errors, evolution better in **9 of 30**;
+    * on this neutral space with the truth off centre: evolution ahead by 0.0183 +/- 0.0564,
+      1.78 standard errors, better in 19 of 30;
+    * on this neutral space with the truth at its centre: 0.0012 +/- 0.0706, 0.09 standard
+      errors, better in 15 of 30.
+
+    No ordering survives the change of space, and none of the three reaches two standard errors.
+    So the claim the test used to make was a five-seed coincidence, and the fact that the studies
+    in this repository report an evolution arm against a random arm at five replicates is the same
+    coincidence waiting to be read as a result. What is actually true at this budget is that both
+    searches reach a comparable score, which is what is asserted here.
+    """
     best = {"random": [], "evolution": []}
     for seed in range(5):
         for name, build in (("random", RandomSearch), ("evolution", EvolutionSearch)):
             search = build(SPACE, np.random.default_rng(seed), batch=6)
             best[name].append(run_search(search, quadratic, budget=40).best_score)
-    assert np.mean(best["evolution"]) < np.mean(best["random"])
+    for name in best:
+        assert np.mean(best[name]) < 0.2               # both find the basin at 40 calls
+    separation = abs(np.mean(best["evolution"]) - np.mean(best["random"]))
+    spread = np.std(best["random"] + best["evolution"], ddof=1)
+    assert separation < spread                         # and neither separates from the other
 
 
 def test_the_step_shrinks_when_a_generation_does_not_improve():
@@ -219,10 +248,10 @@ def test_an_unidentifiable_parameter_is_not_recovered_and_the_other_one_is():
     found = []
     for seed in range(5):
         search = EvolutionSearch(SPACE, np.random.default_rng(seed), batch=6)
-        found.append(run_search(search, flat_in_adhesion, budget=40).best_point)
+        found.append(run_search(search, flat_in_the_second, budget=40).best_point)
     errors = np.array([relative_error(point, TRUTH) for point in found])
-    assert errors[:, 0].mean() < 0.1               # the rate, which the objective can see
-    assert errors[:, 1].mean() > 0.2               # the adhesion, which it cannot
+    assert errors[:, 0].mean() < 0.1               # the one the objective can see
+    assert errors[:, 1].mean() > 0.2               # the one it cannot
     assert errors[:, 1].std(ddof=1) > 0.1          # and it lands somewhere different each time
 
 
