@@ -291,7 +291,7 @@ stays exploratory.
 
 ---
 
-## R4 — With the truth off the prior's centre and a constant registered against it, does calibration beat both controls? (registered 2026-12-31, status: open)
+## R4 — With the truth off the prior's centre and a constant registered against it, does calibration beat both controls? (registered 2026-12-31, status: closed 2026-12-31, **both thresholds met, the ridge unchanged**)
 
 **Why this study exists at all.** The paired re-analysis of R1 and R2 (RESEARCH_LOG, 2026-12-31)
 showed that R1's headline comparison is a null — the random search beats its own control by

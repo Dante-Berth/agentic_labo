@@ -667,3 +667,43 @@ space with the truth at its centre. No ordering survives the change of space and
 standard errors. The test now asserts only that neither reliably beats the other, and R4 registers
 that the two methods are not even independent: both searches are built from one generator, so **6
 of 40 points coincide in every replicate** — true of R1, R2 and R3 and never written down.
+
+## 2026-12-31 — R4: with the truth moved off the prior's centre, calibration beats both controls
+
+**What changed from R1–R3.** One number: the truth. R1, R2 and R3 all placed it at `[2.5e-3, 1.0]`,
+which sits at u = 0.474 of its own prior — so "return the middle of the prior", a constant that
+spends no engine call, scored 0.200 and 0.050 and beat every method of every study on the adhesion.
+No ranking in those three studies is interpretable. R4 moves the truth to `[1.236e-3, 0.40]`, where
+that constant scores **0.618 and 1.625**, and registers it as a second control. 400 engine calls, 5
+replicates, 2 methods, 44.9 min at 6 workers on `tme-nucleus`, gate D green on every call.
+
+**Both registered thresholds are met, and both controls are beaten.** Mean relative error over 5
+replicates, with the paired differences from `domain.paired.paired_difference`:
+
+| reading | random | evolution | threshold |
+|---|---|---|---|
+| rate | **0.155 ± 0.153** | **0.231 ± 0.131** | < 0.550 |
+| adhesion | **0.304 ± 0.168** | **0.624 ± 0.347** | < 0.813 |
+| rate vs prior draw | −0.686 ± 0.677 (t −2.27) | −0.611 ± 0.508 (t −2.69) | — |
+| rate vs prior centre | −0.463 ± 0.153 (**t −6.78**) | −0.387 ± 0.131 (**t −6.62**) | — |
+| adhesion vs prior draw | −1.790 ± 1.543 (t −2.59) | −1.469 ± 1.794 (t −1.83) | — |
+| adhesion vs prior centre | −1.321 ± 0.168 (**t −17.58**) | −1.001 ± 0.347 (**t −6.45**) | — |
+
+The constant is beaten decisively on both parameters by both methods — which is the first
+interpretable ranking in the series, and is interpretable **only** because the truth was moved.
+
+**Random against evolution: −0.075 ± 0.175 on the rate (t −0.96) and −0.320 ± 0.291 on the adhesion
+(t −2.46).** At 5 replicates and 4 degrees of freedom neither separates the methods, and the
+mechanism behind the second number is visible in the log: the evolution strategy pinned the
+adhesion on the prior's lower bound 0.1 in **2 of 5 replicates**, which is what a search does when
+it converges *along* a ridge rather than onto a point. That is a symptom of the objective, not a
+defect of the search, and the two methods still share 6 of 40 points per replicate.
+
+**The ridge is unchanged, and this is the caveat the thresholds do not carry.** The screen on R4's
+own 400 points: rate bound 0.000481 against a prior sd of 0.000800 (**1.7x**), adhesion 0.2512
+against 0.5485 (**2.2x**), alignment **−0.972, still a ridge**, only `radius_180` dead at 2 noise
+units. So the adhesion is recovered to 0.304 while the measurement contracts its prior by a factor
+2.2 — the error is **below the bound**, which a single realization may be, and must not be read as
+information the channels do not hold. The map roughness of the count channels rose with the horizon
+again (67, 113, 146, **170 %** of declared noise at 180–720 min): the strongest channel remains the
+least linear, and no adhesion verdict here rests on it alone.
