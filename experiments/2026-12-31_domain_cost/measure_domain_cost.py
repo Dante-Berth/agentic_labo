@@ -1,5 +1,12 @@
 """What a larger domain costs, measured, before a larger domain is chosen.
 
+**A call is not an episode.** This engine runs `episodes_per_call` episodes per call — four on this
+checkout — so a call at `max_time = 60` simulates four hours, not one. The first version of this
+script divided a call's wall time by one hour and labelled the quotient "seconds per simulated
+hour", which overstated the price of every point by a factor of four. The count is now read from
+the output tree and refused if it disagrees with the model's declaration. The field exists in
+`model.toml` for exactly this reason, and this script read it and ignored it.
+
 `IDEAS.md` asks for a cold-tumor model that can hold a barrier ring, which the 64 µm box cannot:
 it needs several hundred µm. The size cannot be picked from taste, because the cost of a domain is
 a product of two numbers that pull in opposite directions — the voxel count grows as
@@ -26,7 +33,7 @@ import time
 from pathlib import Path
 
 from agentic_labo.backend.batch import RunSpec, run_batch
-from agentic_labo.backend.model import open_study
+from agentic_labo.backend.model import check_episodes, open_study
 from agentic_labo.backend.settings import (
     block_of,
     enable_save,
@@ -115,13 +122,26 @@ def main() -> int:
     )
     wall = time.monotonic() - started
 
+    # Measured, not assumed: counted from the output tree of the first call that succeeded, and
+    # refused by `check_episodes` if it disagrees with what the model declares.
+    first = next((e for e in report.entries if e.ok), None)
+    if first is None:
+        print("every call failed; there is nothing to price", flush=True)
+        return 1
+    episodes = check_episodes(work / "runs" / first.name, declaration)
+
     measurements = {}
     for entry in report.entries:
         block = dict(design[entry.name])
         block["ok"] = entry.ok
-        block["seconds"] = entry.seconds if entry.ok else None
+        block["seconds_per_call"] = entry.seconds if entry.ok else None
+        # One call is not one episode. This engine's `main.cpp` loops `episodes_per_call` times,
+        # and the model declares how many; dividing a call's wall by its `max_time` alone prices
+        # one episode at the cost of all of them. The first version of this script did exactly
+        # that and overstated every number in the table by the factor declared here.
+        block["episodes"] = episodes if entry.ok else None
         block["seconds_per_simulated_hour"] = (
-            entry.seconds / (MINUTES / 60.0) if entry.ok else None
+            entry.seconds / (episodes * MINUTES / 60.0) if entry.ok else None
         )
         measurements[entry.name] = block
 
@@ -147,7 +167,8 @@ def main() -> int:
                     "gate_d_ok": gate_d.ok,
                 },
                 "host": {"node": platform.node(), "machine": platform.machine()},
-                "simulated_minutes": MINUTES,
+                "simulated_minutes_per_episode": MINUTES,
+                "episodes_per_call": episodes,
                 "threads": 1,
                 "pinned_core": arguments.core,
                 "not_measured": [
