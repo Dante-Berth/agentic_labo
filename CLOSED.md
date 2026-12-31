@@ -132,3 +132,49 @@ criterion*, which is what R3 registered and what arm A answered. What is **open*
 channel at its measured reproducibility, which is not a search over criteria but a correction of a
 number the registration got wrong — and which the R3 replay pattern can evaluate exactly, at zero
 engine calls, on the records already committed.
+
+**Sign convention, corrected 2026-12-31.** The `corr(log rate, adhesion) = −0.23` above was read off
+the inverse of the information matrix. `explore/identifiability.py` reads the alignment off the
+information matrix itself, because one channel for two parameters makes the information singular and
+the inverse does not exist — the ridge the screen exists to name is exactly where the old definition
+raises. Under the screen's definition the same records give **+0.230**. The magnitude is the same and
+the sign is opposite by construction; no conclusion of this entry changes.
+
+## 6. A scale-free shape channel opens the rate–adhesion ridge of `tme-nucleus`
+
+**Closed 2026-12-31, on 48 engine calls plus 5 for the noise rule (11 minutes).**
+
+`tme-nucleus` made the extent channel live and left the rate and the adhesion at an alignment of
+−0.973. The direction tested was a channel that sees the shape without seeing the size, which would
+report the adhesion while being blind to the rate. Three candidates, all chosen because the current
+observation **cannot** compute them — a compactness built from the count, the radius of gyration and
+the median spacing is a deterministic function of three channels already read, and giving it an
+independent noise would make the screen count one measurement twice:
+
+| channel | definition | why it is scale-free |
+|---|---|---|
+| `fill` | radius of gyration / largest distance to the centroid | exactly 1/√2 = 0.707 for a uniform disc of any size |
+| `aspect` | ratio of the principal spreads | a ratio of two second moments |
+| `dispersion` | interquartile range of the nearest-neighbour spacing / its median | a ratio of two distances |
+
+Noises measured by R1's and R2's own rule, four times the run-to-run spread over five simulation
+seeds: 0.065–0.129 (`fill`), 0.107–0.463 (`aspect`), 0.057–0.146 (`dispersion`).
+
+**Result, on one design of 48 points screened three ways.** R2's three channels alone: rate 1.5x,
+adhesion 2.3x, alignment −0.981. The twelve shape channels alone: 1.1x, 1.5x, −0.991. All
+twenty-four together: 1.5x, 2.3x, **−0.980**. Eleven of the twelve are dead below 2 noise units;
+`dispersion_720` alone lives, at 3.17, and adding it moves the adhesion bound from 0.2370 to 0.2360,
+**0.4 %**.
+
+**Why it failed, and this is the part that generalizes.** The shape channels are not noisy — their
+map roughness is 11–37 % of their declared noise, so the linear surrogate describes them well. They
+are *flat*: a scale-free shape is nearly invariant across this prior, because the tumor stays a disc
+whatever the rate and the adhesion. A channel can be dead for two different reasons, and the screen
+separates them: a large roughness against its noise means the channel is unreadable, while a small
+information against a small roughness means the channel is readable and says nothing. These twelve
+are the second kind.
+
+**Re-open condition.** A geometry in which the tumor's shape is not fixed by its own mechanics —
+an obstacle, an anisotropic domain, a second cell population the tumor must grow around, or a
+boundary it reaches. The shape channel then has something to vary with. It does not re-open on this
+model, in this domain, under this prior: that question is answered.

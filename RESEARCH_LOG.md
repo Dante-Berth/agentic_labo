@@ -588,3 +588,82 @@ printed: R1 and R2 printed `dirty=` and ran anyway, which records a problem with
 
 Gates B and C are still not in a study's path. They are not silently claimed to be: see the README
 row, which now says what runs where.
+
+## 2026-12-31 — The channel screen, the model it condemned, and the shape channels that did not save it
+
+Three measurements, in the order they were made. The first two cost no engine time at all; the
+third cost 11 minutes.
+
+**One: the screen reverses two of this repository's own verdicts.** `explore/identifiability.py`
+reads, from an existing record, how much each channel says about each parameter — the sensitivity
+of the channel to the parameter, divided by the channel's declared noise, scaled by the prior's
+width. On R1's 399 evaluated points the rate contracts **6.9-fold** and the adhesion **1.0-fold**
+(bound 0.536 against a prior spread of 0.5485), at an alignment of **−0.932: a ridge**, with
+`radius_180`, `radius_360` and `radius_540` dead below 2 noise units. So R1's adhesion was never a
+search that failed. It was a design in which no search could succeed, which is what the paired
+re-analysis found from the other side (+0.020 ± 0.306). On R2's 399 points the adhesion contracts
+**2.4-fold** (bound 0.2262) at an alignment of **+0.230: separable**, and the added spacing channel
+reads **4.22, 4.16, 3.64, 3.11** noise units on the adhesion against 0.11–1.27 for the count and
+0.05–0.78 for the radius. The spacing is the *only* live channel for the adhesion. R2 was the right
+move, and the screen's own module docstring had claimed the opposite until this measurement
+corrected it.
+
+**Two: the borrowed model's extent channel was dead by construction, and the fix is measured.**
+`tme-three-type` seeds all three cell types across the whole 64 µm box — tumor radius of gyration
+**17.06 µm** in a 31.5 µm half-width domain — so growth only fills gaps. Its four biopsy radii read
+17.07, 16.87, 16.89, 17.40: non-monotone, an amplitude of **0.53 µm** against a declared noise of
+1.0. `tme-nucleus` seeds a compact nucleus (73 tumor cells, radius of gyration **5.72 µm**) with the
+immune cells in a band, and adds contact inhibition. That rule's `half_max` is measured and not
+copied: the tumor's own pressure over the four biopsy frames is 0.000 ± 0.000, 0.727 ± 0.341,
+0.927 ± 0.453, 1.084 ± 0.486 and 1.452 ± 0.673, so `half_max = 1.2` sits inside the range the model
+reaches, while the other checkout's 5 sits above all of it and would be a rule that does nothing.
+The new radii read 5.71, 6.15, 6.75, 7.34 — monotone, a rise of **1.63 µm**.
+
+**And the fix traded one defect for another.** Screened on 48 points of `tme-nucleus`: only
+`radius_180` is dead, against three dead radius channels before, so the extent channel is live. But
+the rate contraction **falls from 6.9-fold to 1.3-fold** and the alignment is **−0.973: a ridge**.
+Contact inhibition made the two parameters nearly inseparable, because a fast tumor densifies and
+stops while a loose one spreads, and both move the count and the radius in the same combination.
+This was registered into R4 before R4 ran, and it is why R4's rate success threshold is 0.550 and
+not the 0.309 the half-the-constant rule would have given: the screen says 0.309 is unreachable on
+this model, so the threshold comes from the measurement and R4 says so in place.
+
+**Three: three scale-free shape channels do not open the ridge.** The candidates had to be
+quantities the observation cannot already compute — a compactness built from the count, the radius
+of gyration and the median spacing is a deterministic function of three channels already read, and
+giving it an independent noise would make the screen count one measurement twice. So: `fill` =
+radius of gyration over the largest radius (0.707 for a uniform disc of any size), `aspect` = the
+ratio of the principal spreads, `dispersion` = the interquartile range of the nearest-neighbour
+spacing over its median. Their noises are measured, not chosen, by the rule R1 and R2 used — four
+times the run-to-run spread over five simulation seeds — giving 0.065–0.129 for `fill`,
+0.107–0.463 for `aspect` and 0.057–0.146 for `dispersion`.
+
+On one design of 48 points, screened three ways:
+
+| channels | rate | adhesion | alignment |
+|---|---|---|---|
+| R2's three (count, radius, spacing) | 1.5x | 2.3x | −0.981 |
+| the twelve shape channels alone | 1.1x | 1.5x | −0.991 |
+| all twenty-four | 1.5x | 2.3x | −0.980 |
+
+**Eleven of the twelve shape channels are dead**; only `dispersion_720` lives, at 3.17 noise units
+on the adhesion, and adding it alone moves the adhesion bound from 0.2370 to 0.2360 — **0.4 %**.
+The shape channels are not noisy: their map roughness is 11–37 % of their declared noise, so the
+surrogate fits them well. They are *flat*. A scale-free shape is nearly invariant across this
+prior, because the tumor stays a disc whatever the rate and the adhesion. The ridge does not open
+this way, and the direction is closed with a re-open condition in [CLOSED.md](CLOSED.md).
+
+**One reading that weakens the count channel and should be said.** `log_count_720`'s map roughness
+is **152 %** of its declared noise on this design (125 % at 540, 99 % at 360). The linear surrogate
+the screen fits is a poor description of the count at late times, so the Fisher reading on the
+strongest channel is also the least trustworthy of the twenty-four. The screen's verdicts on the
+*adhesion*, which rest on the spacing and the radius, do not depend on it.
+
+**And one claim of this repository's own is falsified.** `test_the_evolution_strategy_beats_the_
+random_search_at_the_same_budget` asserted an ordering measured on five seeds. Over 30 seeds the
+paired difference in best score is **−0.016 ± 0.060** on R1's space with the truth at its centre,
+**+0.018 ± 0.056** on a neutral space with the truth off centre, and **+0.001 ± 0.071** on a neutral
+space with the truth at its centre. No ordering survives the change of space and none reaches two
+standard errors. The test now asserts only that neither reliably beats the other, and R4 registers
+that the two methods are not even independent: both searches are built from one generator, so **6
+of 40 points coincide in every replicate** — true of R1, R2 and R3 and never written down.
