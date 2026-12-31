@@ -143,3 +143,104 @@ than one combined number, because a single number over two parameters needs a we
 `RandomSearch.ask` never reads a score, so R2's recorded points can be re-scored at any weighting
 and give exactly the random search that weighting would have produced; only the evolution arm needs
 the engine.
+
+---
+
+## 2026-12-31 — Control of a tumor microenvironment: can a cold tumor be driven hot?
+
+The studies so far ask a **calibration** question: given an observation, recover a parameter. This
+idea asks a **control** question on the same engine: given a tumor whose microenvironment is cold —
+few effector T cells inside it, or many but stalled at its border — can a sequence of interventions
+drive it hot, and can a policy learn to do so without being told which obstacle it faces?
+
+A cold tumor is cold for more than one reason, and that is the whole substance of the problem.
+Three causes are separable in an agent-based model:
+
+| Phenotype | What is wrong | What opens it |
+|---|---|---|
+| **Desert** | no recruitment signal, so T cells never come | a chemokine source, or immunogenic death releasing one |
+| **Excluded** | T cells arrive and stop at a physical barrier | degrading the barrier, or removing what maintains it |
+| **Suppressed** | T cells are inside but slowed and exhausted beside suppressive macrophages | repolarising the suppressive population |
+
+Each obstacle is opened by a different intervention, and no intervention opens more than one. An
+episode that starts from an unknown mix of the three therefore **requires inference**: the policy
+must read which obstacle it faces before it can act, which is the only condition under which a
+spatial observation can be shown to matter rather than asserted to.
+
+**Why it belongs in this repository and not only in a design note.** A model for this already has a
+design note elsewhere, with its cells, its rules and its order of work. What that note does not have
+is the step this repository exists for: **before the model is built, measure whether the observation
+can see the phenotype at all.** R1 spent 400 engine calls recovering an adhesion that its own
+observation contracts 1.0-fold — that is, not at all — and the screen that establishes this takes no
+engine calls and was computable from R1's first record. A control study has the same failure mode in
+a sharper form: a reward computed from an observation that cannot distinguish desert from excluded
+is a reward that teaches nothing, and 10^6 training steps is a far more expensive way to find that
+out than 400 calls.
+
+So the order here is inverted on purpose. The screen comes **first**, on untreated runs, and the
+model is only built up to the point the screen can be run on it.
+
+**What would have to be true.** Stated as three measurements, in order, each of which can kill the
+idea before the next is paid for:
+
+1. **The phenotypes are distinguishable at all, untreated.** Over five replicates of each of the
+   three phenotypes, with no intervention, the hot score — whatever summary is chosen for "how many
+   effector cells are in contact with tumor" — separates the three by more than the spread over
+   replicates. If untreated desert and untreated excluded are within one standard deviation of each
+   other, there are not three phenotypes, there is one phenotype with noise, and nothing downstream
+   is worth running.
+2. **The observation sees the phenotype, and the screen says so in noise units.**
+   `explore.identifiability.screen_channels` applies unchanged: the channels are the observables a
+   policy would read, the "parameters" are the quantities that set the phenotype (barrier density,
+   chemokine source strength, suppressive fraction), and the reading is the information per channel
+   per phenotype parameter plus the sensitivity alignment. A channel below 2 noise units for every
+   phenotype parameter is decoration in a reward exactly as it is in a discrepancy. **A scalar
+   summary that passes this screen defeats the case for images**, and that is a result, not a
+   setback: it would say the spatial information is reducible, which is worth knowing before a
+   training run and not after one.
+3. **The intervention is specific.** Each intervention turns its own phenotype hot and leaves the
+   other two within the untreated spread. An intervention that raises the hot score on every
+   phenotype is not opening an obstacle; it is a proxy for killing tumor, and the reward would be
+   gamed by shrinking the tumor rather than by changing its microenvironment.
+
+**The trap that must be closed before any reward is written.** The hot score rises when the tumor
+shrinks, because a smaller tumor has a higher contact fraction for the same number of T cells. Any
+reward built on it is then a reward for killing, dressed as a reward for immune infiltration. The
+test is a control measurement, not an argument: run random, constant and untreated policies and
+regress the hot score on tumor size. If the hot score is explained by size, the score is wrong and
+the reward must not be written. This is measured **before** training, not diagnosed after it.
+
+**What this repository already has for it, and what it does not.**
+
+Already built and tested:
+
+- the four gates and the model declaration — a phenotype series needs its own declared model with
+  generated digests, and `tme-nucleus` is the worked example of building one here;
+- `domain.layout` — the barrier ring, the phenotype layouts and the immune band are exactly
+  `ellipse`, `distance_to`, `shell`, `scatter` and `stack`, which is how `tme-nucleus` was seeded;
+- `results.cells` — the contact score needs the cell matrix read by name, including `pressure` and
+  the cell type, which this reader gives and a row index does not;
+- `summaries.spatial` — the spatial summaries a hot score is built from;
+- `explore.identifiability` — measurement 2 above, with no new code;
+- `domain.paired` — the paired statistics every one of the three measurements needs.
+
+Not built, and each one is a named cost:
+
+- **a larger domain.** The present 64 µm box cannot hold a barrier ring: a ring needs a tumor radius
+  of order 100 µm and a ring thickness of order 30 µm, so the box must grow to several hundred µm.
+  Nothing here has been run at that size, and the step time must be **measured** before the size is
+  chosen, not estimated.
+- **the contact score itself**, with its size control.
+- **a policy**, which this repository has never driven. Everything here is a one-shot evaluation of a
+  parameter point; a control study needs a sequence of actions inside an episode, which is an
+  execution-layer capability that does not exist and must not be assumed cheap.
+
+**What this is not.** It is not a plan in force and it is not registered. The first measurement
+costs five untreated runs per phenotype and no training, so the honest next move is that
+measurement and a registration written against it — not a model built to completion and then
+screened.
+
+**What would make it dead rather than pending.** Measurement 1 failing, or measurement 2 finding
+that a scalar summary of three numbers carries every noise unit the spatial channels carry. Either
+outcome is a result worth a `CLOSED.md` row, and both are reachable for a cost measured in engine
+calls rather than in training steps.
