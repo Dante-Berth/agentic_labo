@@ -744,3 +744,52 @@ design: `prior_centre_control` is a top-level key of the result file, so the "re
 was never equipment — it was data, as visible from one file as from the whole repository. The
 reading, with the grading rule and the four declared limits, is at
 [experiments/2026-12-31_plan_ablation/READING.md](experiments/2026-12-31_plan_ablation/READING.md).
+
+## 2026-12-31 — R6: the first question this lab carried end to end, and the half of it the registration got wrong
+
+[R6](PREREG.md), registered and then amended before any registered call, asked whether the three
+phenotypes of `models/tme-cold` are three dynamics or three layouts, untreated, over 24 h. Fifteen
+calls, 1103 s of wall, five seeds per arm, graded by
+[experiments/2026-12-31_cold_baseline/run_cold_baseline.py](experiments/2026-12-31_cold_baseline/run_cold_baseline.py),
+the first experiment script built on `study.py` rather than on its own plumbing.
+
+**The success clause fires.** The mean nearest T-cell-to-tumor distance moves by +0.90 ± 0.95,
++0.51 ± 0.69 and +0.87 ± 0.29 µm against a bound of 10, and the three 24-hour values stay apart by
+43.6, 87.3 and 47.2 pooled seed sd against a bound of 3. For the T-cell channel the registered
+consequence holds as written: the untreated score separates the layouts because they were laid out
+separately, and a reward reading T-cell contact at 24 h on this model reads its initial condition
+back.
+
+**And the argument behind the hypothesis was half wrong.** R6 derived the immobility from
+`D = v²τ/2 = 0.005 µm²/min`, a 5.4 µm random walk over 24 h — a computation done for the T cell and
+applied to both motile types. The macrophage declares the same 0.1 µm/min but with chemotaxis
+toward `tumor_molecule` enabled and a migration bias of 0.6, which is 0.06 µm/min of *directed*
+travel, 86 µm over the horizon. Measured: in `desert` the mean nearest macrophage distance falls
+63.64 → 1.53 ± 0.01 µm, **−62.10 ± 0.01**, and the sd over five seeds of a 62 µm journey is one
+hundredth of a micron. The macrophage contact fraction, the one read that separated the three arms
+at t = 0 (0.00 / 0.75 / 1.00), ends at **1.000 in all three**: it is saturated before a 24-hour
+episode's first decision matters. It is not the tumor advancing — the count rises 233 → 359.6 ± 12.9
+while the radius of gyration *falls* 14.17 → 13.59 ± 0.26 µm, so the disc densifies inward under the
+pressure rule and the 62 µm was crossed by the cell.
+
+**The mechanism is a property of the standard engine, not of these parameters.** `tumor_molecule`
+has a diffusion length of 4.47 µm, so 51 µm from the tumor its concentration is of order `e^{-11}`
+of the source; `chemotaxis_function` normalises the bias direction
+(`core/PhysiCell_standard_models.cpp:922`), discarding the magnitude, so a gradient 10⁻⁵ of
+saturation steers as hard as a saturating one. Any recruitment reward on any PhysiCell model
+inherits this.
+
+**Gates B and C ran inside a registered study for the first time.** Gate B: 680 files compared, **0
+differing**, 564 byte-identical and 116 equal after provenance. Gate C: `drug_1` reached 0 of 16384
+voxels, peak 0.0, requested with `expect_dose=False` so that a control showing the drug would have
+been refused. Gate B earned its place before the data by refusing its own first call site: the
+engine names its copy of the settings file after that file, so a `confirm_a.xml` / `confirm_b.xml`
+pair reported four files present on one side only while the model repeated perfectly. Fixed in
+`f77a3e8`, with a test that asserts the two confirmation settings share a basename and differ by
+directory.
+
+Free, unregistered, at zero extra calls: the two arms whose immune cells start away from the tumor
+grow by the same amount over 24 h, +126.6 ± 12.9 and +126.8 ± 15.3 cells; the arm whose T cells
+start inside it grows +93.6 ± 18.2, about 2.1 pooled sd less, with no drug anywhere in the domain.
+Reading, with the limits, at
+[experiments/2026-12-31_cold_baseline/READING.md](experiments/2026-12-31_cold_baseline/READING.md).

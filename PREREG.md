@@ -552,7 +552,7 @@ actually see in `results_r4.json`, and both recorded here rather than applied si
 
 ---
 
-## R6 — Untreated, are the three cold phenotypes three phenotypes, or three layouts? (registered 2026-12-31, status: open)
+## R6 — Untreated, are the three cold phenotypes three phenotypes, or three layouts? (registered 2026-12-31, status: closed)
 
 The first of the three measurements [IDEAS.md](IDEAS.md) puts before any control study: *the
 phenotypes are distinguishable at all, untreated*. It runs on `models/tme-cold`, whose three

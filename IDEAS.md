@@ -189,6 +189,14 @@ idea before the next is paid for:
    replicates. If untreated desert and untreated excluded are within one standard deviation of each
    other, there are not three phenotypes, there is one phenotype with noise, and nothing downstream
    is worth running.
+   **Measured, [R6](PREREG.md), 2026-12-31, and the answer splits by cell type.** The T-cell channel
+   separates the three arms by 43.6–87.3 pooled seed sd at 24 h, and separates them *because they
+   were laid out separately*: the mean nearest T-cell-to-tumor distance moves less than 1 µm over
+   the horizon. The macrophage channel separates nothing at 24 h — it reads 0.00 / 0.75 / 1.00 at
+   t = 0 and **1.000 in all three arms** at 24 h, because the macrophage chemotaxes 62 µm to the
+   tumor. So this measurement does not kill the idea, and it moves the question: the score has to be
+   read at a horizon where it is neither frozen nor saturated, and that horizon differs per cell
+   type ([reading](experiments/2026-12-31_cold_baseline/READING.md)).
 2. **The observation sees the phenotype, and the screen says so in noise units.**
    `explore.identifiability.screen_channels` applies unchanged: the channels are the observables a
    policy would read, the "parameters" are the quantities that set the phenotype (barrier density,
