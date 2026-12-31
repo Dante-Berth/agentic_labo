@@ -1,4 +1,4 @@
-"""Render both models at R1's truth, as PhysiCell draws them, for the figures in docs/figures.
+"""Render both models at R1's truth, as PhysiCell draws them, for the figures beside it.
 
 Two engine calls, SVG on, one frame every 30 minutes over the registered 720-minute horizon, so
 25 frames each. Nothing here is a study and nothing here is read by one: no number in PREREG.md,
@@ -14,16 +14,16 @@ already draws the cells; this script runs it, and ImageMagick and ffmpeg finish 
     # then, per model and per frame, crop off the SVG's own caption and rasterise:
     convert -density 1200 -background white -flatten snapshot0000NN.svg \
             -crop 787x712+0+50 +repage -resize 520x520 NN.png
-    # the four biopsy frames side by side, one row per model -> docs/figures/models.png
+    # the four biopsy frames side by side, one row per model -> figures/models.png
     montage ..._06.png ..._12.png ..._18.png ..._24.png -tile 4x1 -geometry +6+6 row.png
-    # and the film -> docs/figures/models.mp4
+    # and the film -> figures/models.mp4
     ffmpeg -framerate 4 -pattern_type glob -i 'pair-*.png' \
            -vf "scale=1080:-2,format=yuv420p" -c:v libx264 -crf 20 models.mp4
 
 The caption the SVG carries is cropped away rather than kept, because ImageMagick's SVG renderer
 overlaps its glyphs; the labels in the figure are written back on with `-annotate`.
 
-`docs/figures/extent_channel.png` is the radius of gyration of both runs over all 25 frames, with
+`figures/extent_channel.png` is the radius of gyration of both runs over all 25 frames, with
 a band at the declared radius noise of 1.0 um. It is drawn with `xy`, a Rust-backed charting
 engine, outside this project's environment (`uv run --no-project --with xy`): it renders headless
 on a machine with no GPU, and keeping it out of the project is what stops a figure from becoming
