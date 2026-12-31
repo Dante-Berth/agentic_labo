@@ -44,7 +44,7 @@ from twin import (  # noqa: E402
 )
 
 from agentic_labo.backend.batch import run_batch  # noqa: E402
-from agentic_labo.backend.model import open_study  # noqa: E402
+from agentic_labo.backend.model import open_study, resolve_files  # noqa: E402
 from agentic_labo.config import engine  # noqa: E402
 from agentic_labo.explore import (  # noqa: E402
     EvolutionSearch,
@@ -65,11 +65,6 @@ TRUTH = np.array([2.5e-3, 1.0])
 METHODS = {"random": RandomSearch, "evolution": EvolutionSearch}
 NOISE_SEED = 1000                                   # replicate r draws its noise from NOISE_SEED+r
 SEARCH_SEED = 2000                                  # and searches from SEARCH_SEED+r
-
-
-def stock_configuration(root: Path) -> tuple[Path, Path, Path]:
-    config = root / "config"
-    return config / "PhysiCell_settings.xml", config / "cell_rules.csv", config / "cells.csv"
 
 
 def prune(directory: Path) -> None:
@@ -189,7 +184,6 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    stock = stock_configuration(found.root)
     work = arguments.work
     record = work / "record"
     work.mkdir(parents=True, exist_ok=True)
@@ -210,6 +204,16 @@ def main() -> int:
         f"{declaration_report.found_rule_count} rule(s) declared and found",
         flush=True,
     )
+
+    # The study starts from the files the gate just confronted, and not from `stock_configuration`.
+    # For a borrowed model the two are the same three paths, which is why R1 and R2 never noticed
+    # that they are not the same *statement*: gate D blessed <engine>/config and the study then read
+    # <engine>/config because it was written to. An owned model lives in `models/<name>/files`, so a
+    # study still calling `stock_configuration` would drive the checkout while the gate certified
+    # the owned copy -- a green gate over the wrong bytes, which is the one failure gate D exists to
+    # make impossible.
+    stock = resolve_files(declaration, engine_root=found.root)
+    print(f"files: {stock[0].parent}", flush=True)
 
     # --- the truth, once -----------------------------------------------------------------
     truth_xml = written_settings(
