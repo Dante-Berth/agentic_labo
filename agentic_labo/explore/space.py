@@ -112,6 +112,20 @@ class Space:
                 out[:, index] = parameter.low + points[:, index] * (parameter.high - parameter.low)
         return out
 
+    def centre(self) -> np.ndarray:
+        """The middle of the prior, in the prior's own geometry: geometric where `log` is set.
+
+        This is a baseline, not a convenience. "Return the middle" spends no engine call, and on
+        R1's truth it scored better than every method of every study on one of the two parameters,
+        which is why `study.write_record` stamps it whether or not a registration asked for it.
+
+        It is a method of the space because the alternative was measured and failed: an analysis
+        script recomputed the same quantity with `if name == "rate"` standing in for
+        `Parameter.log`, so renaming a parameter would have turned a geometric centre into an
+        arithmetic one, silently, in the number a verdict was compared against.
+        """
+        return self.from_unit(np.full((1, self.dimension), 0.5))[0]
+
     def clip_unit(self, points: np.ndarray) -> np.ndarray:
         """Bring unit-cube points back inside the cube, which is where the prior ends."""
         return np.clip(np.atleast_2d(np.asarray(points, float)), 0.0, 1.0)
