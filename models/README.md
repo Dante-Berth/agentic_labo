@@ -27,6 +27,10 @@ settings = "..."
 rules    = "..."
 cells    = "..."
 
+[files.variants]            # optional; one initial condition per arm of a comparison
+desert    = "cells_desert.csv"
+excluded  = "cells_excluded.csv"
+
 [expect]
 cell_types = [...]          # in declaration order; compared against the settings XML
 substrates = [...]          # in declaration order; compared against the settings XML
@@ -46,6 +50,7 @@ Each load-bearing field answers a failure already paid for:
 | `engine` / `engine_version` | a checkout at another version, or another simulator, driven silently |
 | `expect.rules` | gate A compares the engine against the same CSV the rules come from, so a **truncated CSV passes gate A**. Only a number declared outside that file catches it. |
 | `episodes_per_call` | an engine whose `main.cpp` loops over identical episodes charges that factor on **every** call. Four where one was budgeted is a budget wrong by four. |
+| `files.variants` | an arm file the engine never opens, redesigned between the day the arms were declared and the day they were driven. Every other comparison reads `cells.csv`, so nothing else sees it. |
 | `expect.digest` | everything the named fields do not cover: a diffusion coefficient, a boundary condition, an initial value, a cell position. All of these move while every name and count stays identical. |
 
 ### Why both a digest and named fields
@@ -62,6 +67,17 @@ Some workflows rewrite a settings XML in place to inject a seed or an output fol
 XML changes at every run cannot declare a stable digest for it, and a digest that fails for a reason
 nobody investigates twice is worse than none: it trains the operator to ignore the gate. Such a
 model declares the digests of the files that are stable and leaves the mutated one out.
+
+### Several initial conditions, one engine
+
+`[files.variants]` is for a model whose arms differ only in where the cells start. The engine reads
+one file — the one `[files] cells` names — so a study that compares arms names the arm's file in the
+settings it writes for that call and sends it along as an extra config file. Every variant is
+resolved, required to exist, digested and compared like any other data file.
+
+Choosing an arm stays the **study's** choice, and its record says which file it chose. The files it
+chooses between are the **model's**, declared once, so an arm cannot be redesigned between the day
+it was declared and the day it was driven without gate D saying so.
 
 A digest **declared and not compared** is refused outright. Gate D requires the file paths whenever
 any digest is declared, because a check that reads like a check and is not one is the exact failure

@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Engine run trees. An experiment folder keeps its script, its result file and its reading;
+# the output of the calls is regenerable and runs to hundreds of megabytes.
+experiments/*/work/
