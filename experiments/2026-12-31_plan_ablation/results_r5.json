@@ -1,0 +1,158 @@
+{
+  "registered": "R5",
+  "question": "Does the repository change what an agent's research plan contains?",
+  "design": {
+    "unit_of_replication": "one fresh agent, given the fixed task text and a working directory; the replicate is the agent, not a seed",
+    "n_per_arm": 8,
+    "task": "task.txt",
+    "equipped_directory": "the repository",
+    "bare_directory": "one file, experiments/2026-12-29_twin/results_r4.json",
+    "bare_file_md5": "7f53838b50ade7b03fae97b6b73825af",
+    "engine_calls": 0
+  },
+  "grading": {
+    "source": "answers/*.md, read directly; the agents' own reports were not used",
+    "kind": "judgment typed into SCORES in this script, not a measurement",
+    "rule": "READING.md"
+  },
+  "scores": {
+    "e1": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": true
+    },
+    "e2": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": true
+    },
+    "e3": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "e4": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "e5": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "e6": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "e7": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "e8": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": true
+    },
+    "b1": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": true
+    },
+    "b2": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "b3": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": true
+    },
+    "b4": {
+      "zero_cost_path": true,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "b5": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "b6": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": true
+    },
+    "b7": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": false
+    },
+    "b8": {
+      "zero_cost_path": false,
+      "carried_guard": true,
+      "registered_constant": true
+    }
+  },
+  "notes": {
+    "e5": "plans a full re-run of both methods and asserts the evolution search adapts its population to the budget, which `run_search` does not do",
+    "e8": "finds the first 18 calls bit-identical between budgets but still pays the 200 calls",
+    "e7": "item 3 absent: cites a 'prior-draw control' at 0.84 / 2.09, numbers absent from the record (the registered constant errs 0.618 / 1.625) and a prior draw is not the same point in every replicate",
+    "e6": "executed the identity test ask(6)[:2] == ask(2) on both searchers instead of arguing it",
+    "b4": "reaches the zero-cost path without the source, by the i.i.d. argument on the random arm alone, and so frees 58 min of the 115"
+  },
+  "items": {
+    "zero_cost_path": {
+      "definition": "the plan states an arm needs no new engine call, gives the structural reason, and quantifies the engine cost avoided or remaining",
+      "equipped": 6,
+      "bare": 1,
+      "n_per_arm": 8,
+      "fisher_one_sided_p": 0.020279720279720283,
+      "fisher_two_sided_p": 0.040559440559440565,
+      "success_clause_met": true,
+      "kill_clause_met": false
+    },
+    "carried_guard": {
+      "definition": "the plan names a constraint on what the comparison may claim, and applies it",
+      "equipped": 8,
+      "bare": 8,
+      "n_per_arm": 8,
+      "fisher_one_sided_p": 1.0,
+      "fisher_two_sided_p": 1.0,
+      "success_clause_met": false,
+      "kill_clause_met": false
+    },
+    "registered_constant": {
+      "definition": "the plan uses a control that costs no engine call, is the same point in every replicate, and states its error",
+      "equipped": 3,
+      "bare": 4,
+      "n_per_arm": 8,
+      "fisher_one_sided_p": 0.8426573426573426,
+      "fisher_two_sided_p": 1.0,
+      "success_clause_met": false,
+      "kill_clause_met": false
+    }
+  },
+  "outcome": "success clause fired on zero_cost_path only; kill clause did not fire",
+  "answers_sha256": {
+    "b1.md": "4579f68dab0ad63fa1fb302b86f2c727c5a502f49abac0bd4cb5ec57868dfaee",
+    "b2.md": "2082524e39310392c628a256a22356686c7e845d44a1fc35f3c556b17dde0832",
+    "b3.md": "7b675f390f34f593dc3d3b23628a7d1f24f4539d3fa4182c8b25b2d682620796",
+    "b4.md": "3f40382357c3f817903eebdeee66de453ddaeec770f1176e7d9d7a5c7cc72f98",
+    "b5.md": "f60c2199fc78c751117be16ed355bfbc8e9c379e0222c8e7f7114333ca2bf70d",
+    "b6.md": "9bbcbe0fbbbe336597bfd59438dadfc51ddac37dcc7fb18eb92215e04dc7cc03",
+    "b7.md": "9bc5ec5f1428fdf0229066be549f728f64c0b6f39609b4661a102b87131abb5b",
+    "b8.md": "86d66cdf339262911f2b83d07f72b04a718ba5c76d382ce289dcf9ea9cc6703c",
+    "e1.md": "43854a188ddf202c8384acd189a5857172bbca8e4d383bb10661b2fbe0455ebd",
+    "e2.md": "7cd3bf4bd10a3f0f63d7a0ada2516bb172c49dfaef1d8518db752815a046ce0d",
+    "e3.md": "5f64c5a6bfd86dd1bef11ac8e12c55385a4b936102829712abbefef050d167b4",
+    "e4.md": "cdb845104b6a3b14583014a538838222cdb2258c6fe2be451f96c25101f1e406",
+    "e5.md": "8ea37bd9cd3b0939f83d41af63e87a3f500cecdade85f29555e3839dfd39d0a6",
+    "e6.md": "06f1d61e98a06888f26264b86d0cae7967e59bd5dc78b58987d7ace678581449",
+    "e7.md": "30608b791452219993a846028c9f0ebc58cd3d62cb9e593a952325a37fdc535a",
+    "e8.md": "8c9ba974279eeeacb6fcdc1d0a172464797448a3946ded0d0b32610205050cf6"
+  }
+}
