@@ -13,6 +13,15 @@ every point here by exactly four. The count is now read out of the output tree w
 and refused if it disagrees with the declaration. `model.toml` carries the field for this reason;
 the script read it and ignored it.
 
+**The four episodes are the same episode.** Measured on `models/tme-cold`, three arms, one call
+each: the four `final_cells.mat` of a call have one digest, and the three arms have three different
+digests. The seed element is re-applied at the start of every episode, so a call repeats one
+replicate four times rather than drawing four. **The table below prices one simulated hour of
+compute; a planning price per replicate is that number times four**, because three of the four
+episodes are discarded. At 256 µm and dx = 2 a 24-hour replicate is therefore 4 × 24 × 3.00 s ≈ 4.8
+minutes of wall, not 1.2. Nothing in the table changes — only how many distinct replicates a call
+buys, which is one.
+
 Seconds of wall per simulated hour, per episode:
 
 | size (µm) | dx = 1 | dx = 2 | dx = 5 | dx = 10 | dx = 20 |
@@ -68,9 +77,10 @@ while 400 µm at the same `dx` costs 6.11 s, **4.1×**. 256 µm holds what the c
 tumor disc, a barrier ring around it and an outer immune band all fit inside ±128 µm of the
 centre — so the extra 2× buys nothing but margin.
 
-**256 µm, dx = 2.** A 50-hour episode is then about 2.5 minutes of wall and a call of four about
-10 minutes; fifteen calls on six workers is about 25 minutes. The 400 µm/dx = 5 corner that the cost
-table alone would have chosen is the wrong answer, and the diffusion lengths are the reason.
+**256 µm, dx = 2.** A 50-hour episode is then about 2.5 minutes of wall and a call — four episodes,
+one replicate — about 10 minutes; fifteen calls, that is fifteen replicates, on six workers is about
+25 minutes. The 400 µm/dx = 5 corner that the cost table alone would have chosen is the wrong answer,
+and the diffusion lengths are the reason.
 
 *Confirmed on the model that was built from this.* `models/tme-cold` at 256 µm and dx = 2, with
 297 cells instead of 137, ran one call per arm at 2.6–3.6 s per simulated hour — the same price as

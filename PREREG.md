@@ -549,3 +549,89 @@ actually see in `results_r4.json`, and both recorded here rather than applied si
    before any run, and the zero-cost path it admits is a different one: a random search's 40
    points are an ordered list fixed by its seed, so its first 20 are exactly a 20-call random
    search and the whole random arm is a free truncation of the record.
+
+---
+
+## R6 — Untreated, are the three cold phenotypes three phenotypes, or three layouts? (registered 2026-12-31, status: open)
+
+The first of the three measurements [IDEAS.md](IDEAS.md) puts before any control study: *the
+phenotypes are distinguishable at all, untreated*. It runs on `models/tme-cold`, whose three
+declared initial conditions — `desert`, `excluded`, `suppressed` — carry identical cell counts,
+rules, substrates and parameters and differ only in the radial band the immune cells start in.
+
+**Hypothesis.** Untreated, over 24 simulated hours, no immune cell of this model travels far enough
+to change its contact score. The score at 24 h equals the score at 0 h within the spread over five
+seeds, in all three arms — so the untreated contact score measures the layout, not a behaviour, and
+the three phenotypes are three initial conditions rather than three dynamics.
+
+**Why this is falsifiable and not a tautology.** The prediction is a number derived from the
+settings XML before any run: a T cell has `speed` 0.1 µm/min and `persistence_time` 1 min, so its
+random walk has `D = v²τ/2 = 0.005 µm²/min` and an rms displacement over 24 h of
+`sqrt(4 D t) = 5.4 µm`. The gap it would have to cross is **19.8 µm** in `excluded` and **50.7 µm**
+in `desert` (nearest T-cell-to-tumor distances, measured on the input files). Chemotaxis toward
+`anti_tumoral_factor` is declared and **disabled** for `t_cell`, and no rule reads either tumoral
+factor, so nothing biases the walk. If the engine moves these cells further than the parameters say,
+the estimate is wrong and this registration dies on its kill clause.
+
+**Success.** In every arm, both contact scores move by ≤ 0.05 between 0 h and 24 h, and the mean
+nearest T-cell-to-tumor distance moves by ≤ 10 µm, which is twice the computed 5.4 µm.
+
+**Kill.** Any arm's T-cell contact moves by more than 0.15, or any arm's mean nearest
+T-cell-to-tumor distance moves by more than 20 µm. Then the random walk is not what the parameters
+describe, and the displacement must be re-derived from the engine before this layout is used for
+anything.
+
+**Control.** `desert` against `excluded`. Equal counts — 233 tumor, 48 T cells, 16 macrophages in
+all three arms — are what makes that pair readable: a difference between them can only come from
+where the cells were placed. The 0 h values are themselves a control, computed from the input files
+at zero engine calls.
+
+**Power.** Five seeds per arm, fifteen engine calls. A call writes four episodes and **the four are
+bit-identical** — measured on these three arms: the four `final_cells.mat` of a call share one
+digest and the three arms differ — so fifteen calls are sixty episodes and fifteen replicates. A
+mean over five seeds is resolved to `sd/√5 = 0.45 sd`; no arm difference below half a standard
+deviation is claimed.
+
+**Reads.** Fixed here, before any run. Anything else is exploratory.
+
+- `tumor_count`, `t_cell_count`, `macrophage_count`, at 0 h and 24 h.
+- `t_cell_contact` at contact radius **5 µm** and `macrophage_contact` at **10 µm**, at 0 h and 24 h,
+  both from `summaries.spatial.contact_fraction` with the tumor as reference.
+- Mean and minimum nearest distance, T cell to tumor and macrophage to tumor, at 0 h and 24 h.
+- `radius_of_gyration` of the tumor population, at 0 h and 24 h.
+
+**Why those two radii, chosen before the runs.** Measured on the three input files, at zero engine
+calls:
+
+| radius | T-cell contact (desert / excluded / suppressed) | macrophage contact |
+| --- | --- | --- |
+| 2 µm (one voxel) | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 1.000 |
+| 5 µm | 0.000 / 0.000 / 0.583 | 0.000 / 0.000 / 1.000 |
+| 10 µm | 0.000 / 0.000 / 1.000 | 0.000 / 0.750 / 1.000 |
+| 17 µm | 0.000 / 0.000 / 1.000 | 0.000 / 1.000 / 1.000 |
+
+A one-voxel radius is **a dead score**: it reads 0.000 for T cells in all three arms at 0 h, and the
+cells move 5.4 µm in 24 h, so it would read 0.000 forever and separate nothing. 5 µm is the smallest
+radius at which the T-cell score has a non-degenerate range, and 10 µm the smallest at which the
+macrophage score separates all three. The radii are therefore fixed by a measurement on the inputs,
+not by the outcome.
+
+**The trap, and why it is inert here.** The contact score rises when the tumor shrinks, because a
+smaller tumor gives a higher contact fraction for the same immune population. Untreated there is no
+drug, so nothing drives a shrinkage; the tumor count and its radius of gyration are read at both
+times anyway, so a difference in contact can be read beside the size it might come from.
+
+**What this registration does not measure.** It does not test the interventions — measurement 3 —
+nor run the channel screen, measurement 2. It also cannot say whether the phenotypes separate at a
+longer horizon: pure diffusion crosses a gap `d` in `d²/4D`, which is **14 days** for `excluded`'s
+19.8 µm and **87 days** for `desert`'s 50.7 µm. A horizon at which these arms could converge costs
+about a hundred times this one and is not registered here.
+
+**The consequence, stated before the data exist.** If the success clause fires, measurement 1 is
+answered **negatively for this model at this horizon**: the untreated score separates the layouts
+because they were laid out separately, which is not evidence of three phenotypes. What the idea then
+needs is a model change — T-cell chemotaxis toward the tumoral factor, which this model declares and
+disables, or recruitment from the boundary — and that change is registered separately, not slipped
+into this one.
+
+**Override.** Nothing.
