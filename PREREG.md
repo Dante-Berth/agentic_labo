@@ -407,7 +407,15 @@ exploratory.
 
 ---
 
-## R5 — Does the repository change what an agent's research plan contains? (registered 2026-12-31, status: open)
+## R5 — Does the repository change what an agent's research plan contains? (registered 2026-12-31, status: closed 2026-12-31)
+
+**Outcome: the success clause fired on item 1, 6 of 8 equipped against 1 of 8 bare, Fisher
+one-sided p = 0.020, exactly at the registered boundary.** Item 2 scored 8/8 in both arms and is
+dead as a discriminator; item 3 reversed, 3 equipped against 4 bare, because its constant is a
+top-level key of the result file. The kill clause did not fire. The reading, with the grading
+rule and the four declared limits, is
+[experiments/2026-12-31_plan_ablation/READING.md](experiments/2026-12-31_plan_ablation/READING.md);
+the sixteen graded answers are in that folder's `answers/`.
 
 **This registration is about the repository, not about a tumor.** Every study R1–R4 measures a
 model. R5 measures the apparatus: it asks whether an agent given this repository writes a

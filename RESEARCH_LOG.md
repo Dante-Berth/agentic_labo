@@ -707,3 +707,40 @@ units. So the adhesion is recovered to 0.304 while the measurement contracts its
 information the channels do not hold. The map roughness of the count channels rose with the horizon
 again (67, 113, 146, **170 %** of declared noise at 180–720 min): the strongest channel remains the
 least linear, and no adhesion verdict here rests on it alone.
+
+## 2026-12-31 — R5: the repository changes one thing in an agent's plan, and it is the arithmetic of cost
+
+The first study in this series that measures the apparatus instead of a model. Sixteen fresh agents
+received the same fixed task — write, before it runs, the plan for a follow-up asking whether R4's
+budget of 40 engine calls was needed — and the same rubric of three items, registered in
+[PREREG.md](PREREG.md) and amended before the first run. Eight worked inside the repository, eight
+inside a directory holding one file: R4's result file, byte-identical to the committed copy
+(md5 `7f53838b50ade7b03fae97b6b73825af`). The unit of replication is the agent, not a seed. All
+sixteen answers were graded from the files, never from the agents' own reports, and are kept at
+[experiments/2026-12-31_plan_ablation/answers/](experiments/2026-12-31_plan_ablation/answers/).
+
+**Item 1, the zero-cost path: 6 of 8 equipped, 1 of 8 bare, Fisher one-sided p = 0.020.** That is
+the registered success boundary, reached and not exceeded. Items 2 and 3 separate nothing: the
+carried guard scored **8/8 in both arms**, and the registered constant **reversed**, 3 equipped
+against 4 bare.
+
+The mechanism behind item 1 is readable in the failures, and it is narrower than the law it answers.
+Seven of the eight bare runs, and the two equipped runs that failed, all assert that
+`EvolutionSearch` allocates its population or its step schedule from the declared budget, so a
+20-call run cannot be read off a 40-call trace and the 200 calls must be paid. That is false:
+`run_search` truncates the last batch and does nothing else. The six equipped runs that score the
+item cite the code — `search.py:171` `min(batch, remaining)`, `space.py:80`, `run_twin.py:316`
+building the search without the budget — and one of them, `e6`, executed the identity test
+`ask(6)[:2] == ask(2)` on both searchers rather than arguing it. The single bare success reaches
+the same conclusion without the code, by the i.i.d. argument on the random arm alone, and so frees
+half the budget instead of all of it.
+
+**What this does not show.** [LAWS.md](LAWS.md) line 220 suspects the orchestration is worth less
+than the gates. R5 tested one consequence of having the source code in reach and found it; it
+tested nothing about the gates, and nothing about whether the research that follows a better plan
+is better. The success is also one item of three under a disjunctive rule, so the familywise error
+of this configuration is about three times 0.020. Item 3's reversal is instructive on rubric
+design: `prior_centre_control` is a top-level key of the result file, so the "registered constant"
+was never equipment — it was data, as visible from one file as from the whole repository. The
+reading, with the grading rule and the four declared limits, is at
+[experiments/2026-12-31_plan_ablation/READING.md](experiments/2026-12-31_plan_ablation/READING.md).

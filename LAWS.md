@@ -220,7 +220,12 @@ Watchlist. One result is a verdict; a pattern across two independent closures be
 - **The orchestration is worth less than the gates.** Suspected from the upstream survey: the
   agentic system that exists has the orchestration and no benchmark of it. Needs the ablation of
   [docs/PROTOCOL.md](docs/PROTOCOL.md) (tasks run with and without the reviewer and the hooks)
-  before it is anything more than a suspicion.
+  before it is anything more than a suspicion. **Partly measured, 2026-12-31**: [R5](PREREG.md)
+  compared sixteen agents writing a plan with the repository and with the result file alone. One
+  registered item of three separated them (6 of 8 against 1 of 8, p = 0.020) and the mechanism was
+  reading the source code, not the protocol: the failures in both arms shared one false belief
+  about the search. So what is measured is the value of the *code* being in reach. The gates and
+  the reviewer remain untested, and the suspicion stands for them.
 - **Agent-based model only, no learned surrogate for training.** Settled that way in an earlier
   project and still in force there. Here it is deliberately reopened as a question, with PhysiCell
   as the oracle, which is why it is not a law in this repository. Keep the two settings separate
