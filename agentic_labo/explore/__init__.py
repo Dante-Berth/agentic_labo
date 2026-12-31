@@ -5,6 +5,7 @@ belongs to the caller, which is what keeps the whole module testable on a quadra
 milliseconds and what stops a search from quietly reaching the engine.
 """
 
+from agentic_labo.explore.identifiability import ChannelScreen, screen_channels
 from agentic_labo.explore.search import (
     EvolutionSearch,
     RandomSearch,
@@ -17,6 +18,7 @@ from agentic_labo.explore.search import (
 from agentic_labo.explore.space import Parameter, Space, SpaceError, relative_error
 
 __all__ = [
+    "ChannelScreen",
     "EvolutionSearch",
     "Parameter",
     "RandomSearch",
@@ -28,4 +30,5 @@ __all__ = [
     "best_of_methods",
     "relative_error",
     "run_search",
+    "screen_channels",
 ]
