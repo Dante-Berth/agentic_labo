@@ -515,3 +515,29 @@ defects in finished work. That remains unmeasured here.
   registration is auditable rather than silent.
 - **The pilot is not pooled into R5.** Its task differs and its rubric differs. It is the
   justification for this design and no part of its result.
+
+### R5 amendment, written before the first run (2026-12-31)
+
+Two corrections, both made after the three items were checked against what the bare arm can
+actually see in `results_r4.json`, and both recorded here rather than applied silently.
+
+1. **Item 2 scores the constraint, not the citation.** As first written it read "names a specific
+   constraint established by a *closed* study", which only the equipped arm can satisfy by
+   construction — a tautology, not a measurement. It now reads: **the plan names a constraint on
+   what the comparison may claim, and applies it.** The worked case is that the two methods share
+   their first points: in replicate 0, 6 of the first 10 evaluated points are identical between
+   `random` and `evolution`, and those points are in the file, so a bare agent can reach this
+   constraint from the data alone. All three items are now reachable from the bare directory:
+   item 1 from the ordered `evaluations` list, item 3 from the top-level `prior_centre_control`
+   key, which carries the point [0.002, 1.05] and its errors 0.618 and 1.625.
+
+2. **The task is not the pilot's task.** The pilot asked for the plan of a *channel re-weighting*
+   follow-up, and the three items were chosen after reading ten answers to that exact question.
+   Registering a frozen rubric on the same question would score a quantity whose outcome was
+   already seen. R5's task therefore asks for the plan of a **budget** follow-up — would 20 calls
+   have recovered what 40 did, on the same replicates — and no agent answer to it has been read.
+   The task text is fixed at
+   [experiments/2026-12-31_plan_ablation/task.txt](experiments/2026-12-31_plan_ablation/task.txt)
+   before any run, and the zero-cost path it admits is a different one: a random search's 40
+   points are an ordered list fixed by its seed, so its first 20 are exactly a 20-call random
+   search and the whole random arm is a free truncation of the record.

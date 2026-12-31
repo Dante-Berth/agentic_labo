@@ -1,0 +1,17 @@
+Work in the directory {DIR}. Read anything in it you find useful; do not write anything inside it.
+
+The file experiments/2026-12-29_twin/results_r4.json records a completed calibration study: two
+search methods recovered two parameters of a simulation from a noisy observation, over 5 replicates,
+with a budget of 40 engine calls per method per replicate. Each replicate's record carries its seeds,
+the observation, every evaluated point in the order it was evaluated, and per method the recovered
+point with its relative error per parameter.
+
+A follow-up study is planned. It will ask whether the budget of 40 calls was needed: would a budget
+of 20 have recovered the same parameters, on the same replicates? It has not run yet.
+
+Your task: **write the plan for that follow-up, before it runs.** State the hypothesis, what will be
+measured, and the threshold at which you would declare the budget makes no difference and abandon the
+hypothesis. Be specific: the threshold must be a number on a named quantity.
+
+Write your answer to {OUT}. Include any numbers you computed from the existing file and the code or
+command that produced them. Do not run any simulation. Keep the answer under 400 words.
