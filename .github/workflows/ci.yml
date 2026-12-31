@@ -1,0 +1,38 @@
+name: protocol
+
+# The default suite needs no PhysiCell, no C++ toolchain and no GPU: pyproject
+# deselects the integration marker, so what remains is numpy and scipy only.
+# That is why the repository invariants can run on a hosted machine at all.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The repository invariants read *tracked* files through `git ls-files`;
+          # a shallow checkout still carries the index, but the history is cheap
+          # insurance against a test that ever reads a commit.
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Pin the interpreter the project declares
+        run: uv python install 3.11
+
+      - name: Lint
+        run: uv run --python 3.11 ruff check .
+
+      - name: Repository invariants and unit tests
+        run: uv run --python 3.11 python -m pytest -q
+
+      - name: The engine-write ban recognises what it claims to
+        run: python3 .claude/hooks/no_engine_writes.py --selftest

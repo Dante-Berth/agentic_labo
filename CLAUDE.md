@@ -138,7 +138,15 @@ mutate their argument, so a rejected edit cannot leave a session corrupt.
 - **Deliberate failures raise a typed error** with a message the caller can act on. Raised bare,
   it reaches the MCP client as "Error executing tool" and the useful part is thrown away.
 - **Never widen a test to make it pass.** Do not relax an assertion or mark a test `skip`.
-- `uv run pytest && uv run ruff check .` green before every commit.
+- `uv run pytest && uv run ruff check .` green before every commit. The same two commands run
+  on every push and every pull request, in [.github/workflows/ci.yml](.github/workflows/ci.yml).
+- **The engine checkout is read, never written.** A borrowed model file is copied out of it and
+  the copy is changed; the checkout stays clean so `open_experiment` can record its commit.
+  The ban is executable, not prose: `.claude/settings.json` denies the file-writing tools on any
+  `PhysiCell*` path, and `.claude/hooks/no_engine_writes.py` refuses the shell forms a path rule
+  cannot see — a redirection, `rm`, `sed -i`, a copy whose destination is the checkout, `make -C`
+  or a mutating `git -C` on it. Its 16 cases run in CI. A command it lets through is not thereby
+  approved.
 - **Commits go on main, never pushed.** A capitalised imperative sentence with a reason clause,
   and a body saying what was found and what was deliberately not done. Never `git add -A`.
 - **Do not disturb a running station.** Ask the owner before any ssh to a workstation while a
