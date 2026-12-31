@@ -635,3 +635,49 @@ disables, or recruitment from the boundary — and that change is registered sep
 into this one.
 
 **Override.** Nothing.
+
+### R6 amendment, written before the first registered run (2026-12-31)
+
+A pilot was run before R6's own runs: the same fifteen calls at **60 simulated minutes** instead of
+1440, to test the runner end to end. It cost 36 s of wall and it falsified one of R6's two clauses
+for a reason R6 did not anticipate. The pilot is **not pooled into R6** — its horizon differs — and
+it is kept here because the clause it changes was changed before any 24-hour run.
+
+**What the pilot showed.** In the `suppressed` arm, over one simulated hour: the T-cell count stayed
+at 48, the macrophage count at 16, the mean nearest T-cell-to-tumor distance moved from 5.1877 µm to
+5.1859 µm — **0.002 µm** — and the tumor's radius of gyration from 14.174 µm to 14.142 µm. Over the
+same hour the **T-cell contact fraction at 5 µm fell from 0.583 to 0.463**, which is 5.8 of 48 cells
+crossing the threshold. The tumor count rose from 233.0 to 237.2 (± 2.0 over five seeds), and the
+minimum nearest distance fell from 2.50 µm to 1.51 µm.
+
+**Why that breaks the clause and not the hypothesis.** The cells did not travel: 0.002 µm is three
+orders of magnitude below the 5.4 µm the parameters predict for 24 h, and the hypothesis — that no
+immune cell travels far enough to matter — is intact. What moved is the *score*. The layout places T
+cells on the discrete distance shells of a hexagonal lattice, and 5 µm lands inside one of them, so a
+sub-micron jitter flips a tenth of the population across the threshold. A clause of 0.05 on the
+contact fraction would therefore have fired at one hour, and a reader would have concluded that the
+T cells move, which the distance in the same record contradicts.
+
+**This is the trap of [IDEAS.md](IDEAS.md) arriving early and with the opposite sign.** The trap was
+stated as *the contact score rises when the tumor shrinks*. Here the tumor grows and the contact
+score **falls**, by a mechanism that is neither migration nor killing: a threshold crossing. A reward
+built on contact at 5 µm would be driven by sub-micron jitter of cells that never travel, and no
+amount of training would reveal it.
+
+**Amended Success.** In every arm, the mean nearest T-cell-to-tumor distance moves by at most 10 µm
+between 0 h and 24 h, and the three arms' values at 24 h stay separated by more than three pooled
+seed standard deviations.
+
+**Amended Kill.** Any arm's mean nearest T-cell-to-tumor distance moves by more than 20 µm, or any
+two arms' 24-hour values come within one pooled seed standard deviation of each other.
+
+**The contact fractions stay as reads and carry no clause.** They are still recorded at both times,
+at both radii, because their behaviour is itself the finding above. Two reads are added, at no engine
+cost, so that the mechanism is in the record and not only in this paragraph: the per-arm change in
+tumor count, and the change in contact fraction beside it, per seed, which is the regression
+[IDEAS.md](IDEAS.md) demands before any reward is written.
+
+**What this amendment does not do.** It does not relax the hypothesis, which is unchanged and is now
+tested by a quantity with no threshold in it. It does not change the horizon, the arms, the seeds,
+the radii or the model. The dead one-voxel radius and the brittle five-micron radius are both kept in
+the record, because a later study choosing a contact radius needs both facts.
