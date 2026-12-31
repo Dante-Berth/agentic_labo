@@ -497,7 +497,14 @@ def confirm_gates(
     cannot be brought down to one thread.
     """
     point = np.asarray(point, float).ravel()
-    first = write_settings(study.settings_xml, study.work / "inputs" / "confirm_a.xml", point, seed)
+    # One basename, two directories. The engine copies the settings file into every episode
+    # directory under its own basename, so a pair written as `confirm_a.xml` and `confirm_b.xml`
+    # makes gate B report four files present on one side only -- a difference in the comparison's
+    # own file names, not in the model. Measured on R6: with the names equalised the same pair is
+    # identical everywhere but the two SVG clock footers, which `canonical_bytes` already excuses.
+    first = write_settings(
+        study.settings_xml, study.work / "inputs" / "confirm_a" / "settings.xml", point, seed
+    )
     text = first.read_text(encoding="utf-8")
 
     if repeat:
@@ -514,7 +521,7 @@ def confirm_gates(
     written = {"confirm_a": first}
     if repeat:
         written["confirm_b"] = write_settings(
-            study.settings_xml, study.work / "inputs" / "confirm_b.xml", point, seed
+            study.settings_xml, study.work / "inputs" / "confirm_b" / "settings.xml", point, seed
         )
 
     specs = [

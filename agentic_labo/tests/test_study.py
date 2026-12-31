@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
 
@@ -321,6 +322,29 @@ def test_one_thread_passes_the_thread_test_and_reaches_the_engine(tmp_path: Path
             write_settings=writes_threads(1),
         )
     assert "one thread only" not in str(failure.value)
+
+
+def test_the_two_confirmation_settings_share_one_basename(tmp_path: Path):
+    """Gate B compares file names, and the engine names its own copy after the settings file.
+
+    Measured on R6: written as `confirm_a.xml` and `confirm_b.xml`, the pair makes the engine write
+    `episode*/confirm_a.xml` on one side and `episode*/confirm_b.xml` on the other, and gate B
+    refuses four files "present on one side only" while the model repeated perfectly. The two must
+    therefore differ by directory, never by name.
+    """
+    seen: list[Path] = []
+
+    def write(stock: Path, destination: Path, point, seed) -> Path:
+        seen.append(destination)
+        return writes_threads(1)(stock, destination, point, seed)
+
+    # The fake engine stops the call; what is under test is what was written before it ran.
+    with suppress(Exception):
+        confirm_gates(a_study(tmp_path), np.array([2.0e-3, 1.0]), write_settings=write)
+
+    assert len(seen) == 2
+    assert seen[0].name == seen[1].name
+    assert seen[0].parent != seen[1].parent
 
 
 def test_the_record_states_that_gates_b_and_c_were_not_requested(tmp_path: Path):
