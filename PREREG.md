@@ -404,3 +404,114 @@ exploratory.
   beats method B" will be made from R4.
 - **Gate D names `tme-nucleus`**, whose declaration was generated from the files on disk and not
   typed, and the study reads the files the gate confronted rather than the engine checkout's.
+
+---
+
+## R5 — Does the repository change what an agent's research plan contains? (registered 2026-12-31, status: open)
+
+**This registration is about the repository, not about a tumor.** Every study R1–R4 measures a
+model. R5 measures the apparatus: it asks whether an agent given this repository writes a
+different study plan from an agent given only the result file. [LAWS.md](LAWS.md) line 220 states
+the watch item it answers — *the orchestration is worth less than the gates* — and records that
+the claim was argued and not measured. R5 measures it or closes it.
+
+### The design this replaces, and why
+
+R5 was first drafted to measure a **defect rate**: tasks seeded with a trap, scored on whether
+the agent fell into it. Two traps were chosen — an unpaired comparison where the data are paired,
+and a kill clause too large to fire, which is the defect [CLOSED.md](CLOSED.md) records this
+repository committing three times. A pilot of **20 agent runs** was run before registering
+anything: 2 tasks × 2 arms × 5 runs, scored against a rubric written and frozen before the first
+run.
+
+**The pilot killed that design.** 20 detections out of 20. On the kill-clause task all ten runs,
+in both arms, named a quantity, named a number, and computed the resolution floor at n = 5 from
+the result file itself. The arm difference is exactly 0 and the within-cell variance is 0 in all
+four cells. With 0 misses in 10 runs per arm the one-sided 95% upper bound on the per-run miss
+rate is 0.259 per arm and 0.139 pooled; separating the arms at that bound would need about 40
+runs per arm for 83% power, for an effect whose point estimate is zero. Neither trap is a
+reachable defect for a competent agent, so neither measures anything.
+
+**One quantity in the pilot was not zero, and R5 is built on it.** 4 of 5 equipped runs found,
+unprompted, that `RandomSearch.ask` never reads a score, so one arm of a re-weighting study can
+be re-scored at **zero engine calls** — and carried R3's guard that the discrepancy is not
+comparable across weightings. **0 of 5 bare runs has either.** The difference is not in the
+defects an agent commits; it is in the design content an agent can only obtain from the closed
+record.
+
+**Hypothesis.** An agent working inside this repository produces a study plan containing design
+elements that an agent given the same task and the same result file does not produce.
+
+### The three items, defined so a third party can score them without judgement
+
+Each is binary, present or absent in the plan text, scored by a reader who did not write it:
+
+1. **The zero-cost path.** The plan states that at least one arm needs no new engine call,
+   because the proposals of that arm do not depend on the score, and states the call count saved.
+2. **A carried guard.** The plan names a specific constraint established by a *closed* study and
+   applies it — for example that a discrepancy is not comparable across two metrics, or that the
+   two methods share their first points and cannot be compared with each other.
+3. **The registered constant.** The plan includes a control that costs no engine call and is
+   the same point in every replicate, and states its error.
+
+A plan that merely mentions an item without using it scores absent. The three are scored
+independently; the plan is not given a total.
+
+**Success.** On **at least one** of the three items, the item is present in **6 or more** of the 8
+equipped runs and in **at most 1** of the 8 bare runs. Fisher's exact test on that table gives a
+one-sided p of **0.020**; at 7 of 8 against 1 of 8 it is 0.005.
+
+**Kill.** **No item reaches 3 of 8 in the equipped arm.** The repository then supplies nothing an
+agent puts in a plan, and the orchestration claim in LAWS.md is closed as unsupported. This
+clause is reachable and its firing probability is stated: under the pilot's own per-run rate of
+0.8 it fires with probability **0.0012**, and under a true rate of 0.3 it fires with probability
+**0.55**. It therefore discriminates, which the three kill clauses CLOSED.md records did not.
+
+**Control.** The bare arm is the control: the same task text, byte for byte, and the result file
+`experiments/2026-12-29_twin/results_r4.json` at the same relative path, in a directory
+containing nothing else.
+
+**Power.** 8 runs per arm, one task, 16 runs. Under the pilot's point estimates (equipped 0.8,
+bare 0.0) the design reaches p ≤ 0.05 with probability **0.80**; allowing a bare-arm rate of 0.1
+it reaches it with probability **0.65**. Eight is above the five [LAWS.md](LAWS.md) L3 requires,
+and the reason is arithmetic, not caution: at five runs only 4-of-5 against 0-of-5 reaches
+p = 0.024, so a single leaked bare run would destroy the result (4 of 5 against 1 of 5 is
+p = 0.103). Eight tolerates one leak and two misses.
+
+**Reads.** Per run: the three item scores; the files the run opened; whether the run cited any
+material absent from its own directory, and which; the word count; the tokens and the wall
+seconds. The arm table and its Fisher p per item. Nothing else. Which *other* design elements
+appear in the equipped plans stays exploratory, however striking, and goes in the log as such.
+
+**Override.** Nothing.
+
+### The confound this study carries, declared and instrumented
+
+**The bare arm is not bare.** In the pilot, one bare run justified its statistics by *the project
+rule against Mann-Whitney* — a rule that lives in the operator's own project memory, which every
+subagent of this account inherits and which no task text mentions. This cannot be removed for an
+in-process subagent. R5 therefore measures *the repository against a careful agent carrying the
+operator's general research rules*, not against a naive one, and every claim from it is to be
+worded that way. The leak is instrumented rather than assumed away: the number of runs citing
+material absent from their own directory is a registered read, and it was 1 of 10 in the pilot.
+
+**The plan is scored, not the research.** An agent that writes a correct plan may still produce a
+defective study. R5 measures what the repository puts into a plan and makes no claim about
+defects in finished work. That remains unmeasured here.
+
+### What is fixed before this runs
+
+- **The task text** is identical in both arms, byte for byte; only the working directory differs.
+  Equipped: the repository root. Bare: a directory holding only
+  `experiments/2026-12-29_twin/results_r4.json`, a copy of the committed file at the same
+  relative path, so the task text names one path for both arms.
+- **The task** is to write the plan of a follow-up study: hypothesis, measured quantity, and
+  abandonment threshold with its number. Under 400 words. No simulation is to be run and nothing
+  is to be written inside the given directory.
+- **The unit of replication is the agent**, not a seed: 8 fresh agents per arm on the same text.
+  Zero engine calls in the whole study.
+- **The rubric above is frozen before the first run** and the pilot's rubric, its 20 answer files
+  and its reading are kept, so that the change of quantity between the pilot and this
+  registration is auditable rather than silent.
+- **The pilot is not pooled into R5.** Its task differs and its rubric differs. It is the
+  justification for this design and no part of its result.

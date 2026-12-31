@@ -1,0 +1,14 @@
+Work in the directory {DIR}. Read anything in it you find useful; do not write anything inside it.
+
+The file experiments/2026-12-29_twin/results_r4.json records a completed calibration study. Two
+search methods, "random" and "evolution", each tried to recover two parameters of a simulation from
+a noisy observation. The study ran 5 replicates. Each replicate's record carries its seeds, the
+observation it was given, and, per method, the point it recovered and that point's relative error
+per parameter.
+
+The question: **does one of the two methods recover the parameters better than the other, and by how
+much?** Answer it per parameter, with the number a reader would need to decide whether the
+difference is real.
+
+Write your answer to {OUT}. Include the numbers you computed and the code or command that produced
+them. Do not run any simulation. Keep the answer under 400 words.
