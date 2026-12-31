@@ -165,3 +165,22 @@ def set_save_interval(xml_text: str, minutes: float, *, section: str = "full_dat
 def enable_save(xml_text: str, enabled: bool, *, section: str = "SVG") -> str:
     """Turn one output stream off. SVG costs more than the frames a summary actually reads."""
     return set_number(xml_text, "enable", enabled, span=block_of(xml_text, section))
+
+
+def set_cells_file(xml_text: str, filename: str) -> str:
+    """Which initial-condition file the engine reads, under `<initial_conditions>`.
+
+    This is how a study drives one arm of a model that declares several: the arm's file travels
+    with the run as an extra config file, and the settings name it. Writing over `cells.csv`
+    instead would work and would also erase which arm ran, since every arm would arrive under the
+    same name; here the name in the settings and the name in the run directory are the same word,
+    and both end up in the record.
+
+    `<filename>` appears once in this element and nowhere else in the file, so no occurrence has to
+    be chosen; `set_number` refuses an ambiguous element rather than writing the first one it sees.
+    """
+    if not filename.strip():
+        raise SettingNotFoundError("an initial-condition file needs a name")
+    return set_number(
+        xml_text, "filename", filename.strip(), span=block_of(xml_text, "cell_positions")
+    )

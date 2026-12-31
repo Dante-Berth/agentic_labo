@@ -16,6 +16,7 @@ from agentic_labo.backend.settings import (
     cell_definition_of,
     enable_save,
     set_cell_parameter,
+    set_cells_file,
     set_max_time,
     set_number,
     set_save_interval,
@@ -71,6 +72,12 @@ XML = """\
             </phenotype>
         </cell_definition>
     </cell_definitions>
+    <initial_conditions>
+        <cell_positions type="csv" enabled="true">
+            <folder>./config</folder>
+            <filename>cells.csv</filename>
+        </cell_positions>
+    </initial_conditions>
     <user_parameters>
         <growth_rate type="double" units="0" description="">2.99e-4</growth_rate>
         <drug_1_dose type="double" units="" description="">0</drug_1_dose>
@@ -204,3 +211,28 @@ def test_editing_twice_composes():
     )
     assert value_of(twice, "rate")[0] == "0.003"
     assert value_of(twice, "cell_cell_adhesion_strength") == ["1.5", "0.9"]
+
+
+# --------------------------------------------------------------------------------------------
+# Which initial condition the engine reads
+# --------------------------------------------------------------------------------------------
+
+
+def test_the_arm_s_file_is_named_in_the_settings():
+    written = set_cells_file(XML, "cells_excluded.csv")
+    assert value_of(written, "filename") == ["cells_excluded.csv"]
+
+
+def test_naming_the_file_leaves_the_folder_alone():
+    """The folder is where the harness puts the run's config; only the file name is the arm."""
+    assert value_of(set_cells_file(XML, "cells_desert.csv"), "folder") == ["output/", "./config"]
+
+
+def test_an_unnamed_initial_condition_is_refused_rather_than_written_empty():
+    with pytest.raises(SettingNotFoundError, match="needs a name"):
+        set_cells_file(XML, "   ")
+
+
+def test_only_the_named_element_changes():
+    written = set_cells_file(XML, "cells_suppressed.csv")
+    assert len(written) - len(XML) == len("cells_suppressed.csv") - len("cells.csv")
