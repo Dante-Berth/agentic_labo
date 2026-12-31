@@ -32,15 +32,36 @@ ring, and 400 µm is affordable: at dx = 5 it costs 6.70 s per simulated hour ag
 model's 5.82 at 64 µm and dx = 1, which is **1.15×**. The same domain at dx = 2 is 24.38 s,
 **4.2×**, and at dx = 1 it is 79.56 s, **13.7×**. The domain size is not the decision. `dx` is.
 
-**And `dx` is not free to choose either.** A voxel larger than the diffusion length does not
-resolve the gradient it is there to carry ([LAW L9](../../LAWS.md)). The affordable corner of this
-table is therefore a constraint on the substrates, not only on the mesh: at 400 µm with dx = 5,
-every substrate whose gradient the model relies on must satisfy `sqrt(D/λ) > 5 µm`. The drug of
-the three-type model, at D = 0.3, has a length of 2.45 µm and would be unresolved on that mesh;
-a chemokine built to span a 50 µm barrier is resolved comfortably.
+**And `dx` is not free to choose, which rules the cheap corner out.** A voxel larger than the
+diffusion length does not resolve the gradient it is there to carry ([LAW L9](../../LAWS.md)), so
+the affordable corner of this table is a constraint on the substrates and not only on the mesh.
+The five substrates of the owned model, `sqrt(D/λ)`:
 
-The cost and the physics agree on one design: **400 µm, dx = 5, and substrates chosen so their
-diffusion length clears the voxel.** That is one claim, not two.
+| substrate | D | λ | length (µm) |
+| --- | --- | --- | --- |
+| anti_tumoral_factor | 3 | 0.001 | 54.8 |
+| pro_tumoral_factor | 3 | 0.001 | 54.8 |
+| tumor_molecule | 2 | 0.1 | 4.5 |
+| cytokine | 0.003 | 0.01 | 0.55 |
+| drug_1 | 0 | 0.05 | 0 (no diffusion) |
+
+At dx = 5 the tumor's own signal, at 4.5 µm, is confined to a single voxel, and with it the two
+macrophage rules that read it. So **dx = 5 is not available to this model**, whatever it costs.
+`dx = 2` leaves `tumor_molecule` about two voxels, which is marginal and is the best the parameters
+allow. The cytokine, at 0.55 µm, is sub-voxel at every practical `dx` — already true of the
+present 64 µm model, where it is what makes killing contact-ranged — and at dx = 2 the kill radius
+becomes 2 µm instead of 1 µm. That is a change in the mechanism and has to be declared by any study
+using this mesh, not discovered afterwards.
+
+**The design the two together leave.** `dx = 2` is forced by the substrates; the cost table then
+decides the size, and 256 µm at dx = 2 costs 10.45 s per simulated hour, **1.8×** the present
+model, while 400 µm at the same `dx` costs 24.38 s, **4.2×**. 256 µm holds what the cold model
+needs — a tumor disc of radius 40 µm, a barrier ring at 55–70 µm and an outer immune band at
+90–120 µm all fit inside ±128 µm of the centre — so the extra 2.3× buys nothing but margin.
+
+**256 µm, dx = 2.** A 50-hour episode is then about 9 minutes of wall, and fifteen of them about
+22 minutes on six workers. The 400 µm/dx = 5 corner that the cost table alone would have chosen is
+the wrong answer, and the diffusion lengths are the reason.
 
 ## Limits, declared
 
