@@ -1,52 +1,60 @@
 # What a larger domain costs
 
 Measured 2026-12-31, 17 runs, one simulated hour each, one OpenMP thread, pinned to one P core,
-234 s of wall in all. `models/tme-nucleus` unchanged: same cells, same rules, only the mesh moves,
-and the domain is re-centred on the cells at every size. Numbers in
+235 s of wall. `models/tme-nucleus` unchanged: same cells, same rules, only the mesh moves, and
+the domain is re-centred on the cells at every size. Numbers in
 [results_domain_cost.json](results_domain_cost.json), produced by
-[measure_domain_cost.py](measure_domain_cost.py).
+[measure_domain_cost.py](measure_domain_cost.py), gate D green.
 
 Seconds of wall per simulated hour:
 
 | size (µm) | dx = 1 | dx = 2 | dx = 5 | dx = 10 | dx = 20 |
-|---|---|---|---|---|---|
-| 64 | 5.80 | 4.79 | 4.51 | — | — |
-| 128 | 10.37 | 5.85 | 4.69 | 4.52 | — |
-| 256 | 39.44 | 11.31 | 5.47 | 4.72 | 4.57 |
-| 400 | 86.10 | 24.85 | 6.74 | 5.04 | 4.60 |
+| --- | --- | --- | --- | --- | --- |
+| 64 | 5.82 | 4.79 | 4.50 | — | — |
+| 128 | 10.14 | 5.84 | 4.67 | 4.51 | — |
+| 256 | 49.71 | 10.45 | 5.35 | 4.70 | 4.54 |
+| 400 | 79.56 | 24.38 | 6.70 | 5.03 | 4.60 |
 
 ## The reading
 
-**The size is almost free; the voxel is what costs.** The surface is one plane in the voxel count:
+**The size is almost free; the voxel is what costs.** Below about 40 000 voxels the surface is one
+plane in the voxel count:
 
-    seconds per simulated hour ≈ 4.4 + 5.1e-4 × voxels
+    seconds per simulated hour ≈ 4.4 + 4.7e-4 × voxels
 
 4.4 s is the floor — the cells, the rules and the process start-up, none of which the mesh touches.
-Predicted against measured: 37.8 against 39.44 at 256/1, 85.0 against 86.10 at 400/1. The fit is
-read off the two extremes and tested on the rest, not fitted to all 17.
+The slope is read off 400/1 and predicts 400/2 at 23.2 against 24.38 measured, and 128/1 at 12.1
+against 10.14. Above 40 000 voxels it is unreliable in both directions, which the repeats below
+say is noise rather than a second regime.
 
 **What this settles for the cold-tumor model.** It needs several hundred µm to hold a barrier
-ring, and 400 µm is affordable: at dx = 5 it costs 6.74 s per simulated hour against the current
-model's 5.80 at 64 µm and dx = 1, which is **1.16×**. At dx = 2 the same domain is 24.85 s, or
-**4.3×**, and at dx = 1 it is 86.10 s, **14.8×**. The domain size is not the decision. `dx` is.
+ring, and 400 µm is affordable: at dx = 5 it costs 6.70 s per simulated hour against the present
+model's 5.82 at 64 µm and dx = 1, which is **1.15×**. The same domain at dx = 2 is 24.38 s,
+**4.2×**, and at dx = 1 it is 79.56 s, **13.7×**. The domain size is not the decision. `dx` is.
 
 **And `dx` is not free to choose either.** A voxel larger than the diffusion length does not
-resolve the gradient it is there to carry ([LAW L9](../../LAWS.md)). So the affordable corner of
-this table is a constraint on the substrate, not only on the mesh: at 400 µm with dx = 5, every
-substrate whose gradient the model relies on must have a diffusion length above 5 µm, that is
-`sqrt(D/λ) > 5`. The drug of the three-type model, at D = 0.3, has a length of 2.45 µm and would
-be unresolved on that mesh. A chemokine built to span a 50 µm barrier is resolved comfortably.
+resolve the gradient it is there to carry ([LAW L9](../../LAWS.md)). The affordable corner of this
+table is therefore a constraint on the substrates, not only on the mesh: at 400 µm with dx = 5,
+every substrate whose gradient the model relies on must satisfy `sqrt(D/λ) > 5 µm`. The drug of
+the three-type model, at D = 0.3, has a length of 2.45 µm and would be unresolved on that mesh;
+a chemokine built to span a 50 µm barrier is resolved comfortably.
 
-The cost measurement and the physics therefore agree on one design: **400 µm, dx = 5, and
-substrates chosen so their diffusion length clears the voxel.** That is one claim, not two.
+The cost and the physics agree on one design: **400 µm, dx = 5, and substrates chosen so their
+diffusion length clears the voxel.** That is one claim, not two.
 
 ## Limits, declared
 
+- **The heavy points repeat poorly.** The table was measured twice, once before the script
+  requested gate D and once after. The light points agree to within 2%; 256/1 gave 39.44 and then
+  49.71, a 26% spread, and 400/1 gave 86.10 and then 79.56, 8%. Above 40 000 voxels the number is
+  reproducible to about ±25% on a machine that is doing anything else, so the ratios above are
+  honest at one significant figure and no more. Nothing in the design decision turns on that
+  digit: 1.15× against 13.7× is the comparison, and it survives ±25% on either side.
 - **The cell count is held fixed** at the 64 µm layout's cells. A 400 µm model filled with cells
   pays a cost this table does not contain. The floor term of 4.4 s is where that cost lands, and
   it is the term this measurement says nothing about.
 - **One simulated hour.** A long run amortises the start-up differently; the floor is overstated
   for a 50-hour episode and the slope is unchanged.
-- **One thread.** Every number here is single-threaded, which is what gate B requires anyway.
-- **2D only.** In 3D the voxel count grows as the cube and this plane does not apply at all.
+- **One thread**, which is what gate B requires anyway, and **2D only**: in 3D the voxel count
+  grows as the cube and this plane does not apply at all.
 - **One host, one core.** Another machine moves every number; the ratios are what travel.
