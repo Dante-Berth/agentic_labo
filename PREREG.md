@@ -682,7 +682,7 @@ tested by a quantity with no threshold in it. It does not change the horizon, th
 the radii or the model. The dead one-voxel radius and the brittle five-micron radius are both kept in
 the record, because a later study choosing a contact radius needs both facts.
 
-## R7 — Does the T-cell channel stay frozen at 72 h? (registered 2027-01-01, status: open)
+## R7 — Does the T-cell channel stay frozen at 72 h? (registered 2027-01-01, status: closed 2027-01-01, **success clause fires**)
 
 The follow-up R6 left open on purpose: its success clause was graded at 24 h only, and its reading
 says nothing about 72 h. Same model (`models/tme-cold`, same three arms, same files, same engine

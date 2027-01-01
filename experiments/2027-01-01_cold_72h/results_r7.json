@@ -1,0 +1,2215 @@
+{
+  "registered": "R7",
+  "engine": {
+    "branch": "main",
+    "commit": "d5a7016a90b3f9c650347c2ea3c4819aa1b9ce6e",
+    "dirty": false
+  },
+  "model": {
+    "name": "tme-cold",
+    "engine": "physicell",
+    "engine_version": "1.14.2",
+    "episodes_per_call": 4,
+    "borrowed_from": null,
+    "digests": {
+      "cells": "sha256:d16f3088b60fb2a6238055b87147cb8c76a6f00b029326b0bda5a0ca1206efc6",
+      "desert": "sha256:d16f3088b60fb2a6238055b87147cb8c76a6f00b029326b0bda5a0ca1206efc6",
+      "excluded": "sha256:5f05a3240ea478b51fc0effdb7aedf5212638f3f2944fbbbcd87791a4f089d66",
+      "rules": "sha256:7957d933f9f8cada8c6cd14228a37cfd5b124d1a1c2c27a410ef9b8fdd3ebf7b",
+      "settings": "sha256:aa11cc142c20537b2ed5ced0afd2aca57215c19376319fd58e04de7dc8c3cb4d",
+      "suppressed": "sha256:5347b714c26dd6eb2ac025caa9c60aa1d00dda9dc644f69b1ca244e459831e9d"
+    },
+    "gate_d_ok": true
+  },
+  "arms": [
+    "desert",
+    "excluded",
+    "suppressed"
+  ],
+  "replicates": 5,
+  "horizon_minutes": 4320.0,
+  "hours_read": [
+    0,
+    24,
+    48,
+    72
+  ],
+  "contact_radius_t_cell_um": 5.0,
+  "contact_radius_macrophage_um": 10.0,
+  "seeds": [
+    2573370277,
+    2049253544,
+    3742226310,
+    1718046500,
+    2765368722
+  ],
+  "episodes_read_per_call": 1,
+  "runs": [
+    {
+      "name": "cold72_000",
+      "arm": "desert",
+      "horizon_minutes": 4320.0,
+      "seed": 2573370277,
+      "seconds": 1015.805,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "desert",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 66.24757536955919,
+          "t_cell_nearest_min": 50.74445769467291,
+          "macrophage_nearest_mean": 63.637201789699404,
+          "macrophage_nearest_min": 51.2957111619763
+        },
+        "h24": {
+          "tumor_count": 349.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.534645408269204,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 66.21975254914283,
+          "t_cell_nearest_min": 46.41222231054323,
+          "macrophage_nearest_mean": 1.5453975483755862,
+          "macrophage_nearest_min": 1.4404524390148024
+        },
+        "h48": {
+          "tumor_count": 521.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.693057035672792,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 64.81615060231631,
+          "t_cell_nearest_min": 46.064651049774184,
+          "macrophage_nearest_mean": 1.5463420117491697,
+          "macrophage_nearest_min": 1.464810522896526
+        },
+        "h72": {
+          "tumor_count": 770.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.713436364533358,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 60.88747634467916,
+          "t_cell_nearest_min": 41.47962677161953,
+          "macrophage_nearest_mean": 1.5173552674592,
+          "macrophage_nearest_min": 1.4266226988117874
+        },
+        "change": {
+          "tumor_count": 537.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.539076435800135,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": -5.360099024880029,
+          "t_cell_nearest_min": -9.264830923053381,
+          "macrophage_nearest_mean": -62.1198465222402,
+          "macrophage_nearest_min": -49.86908846316451
+        },
+        "change_24_to_72": {
+          "tumor_count": 421.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.178790956264153,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -5.332276204463668,
+          "t_cell_nearest_min": -4.9325955389236995,
+          "macrophage_nearest_mean": -0.028042280916386275,
+          "macrophage_nearest_min": -0.013829740203014973
+        }
+      }
+    },
+    {
+      "name": "cold72_001",
+      "arm": "desert",
+      "horizon_minutes": 4320.0,
+      "seed": 2049253544,
+      "seconds": 972.942,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "desert",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 66.24757536955919,
+          "t_cell_nearest_min": 50.74445769467291,
+          "macrophage_nearest_mean": 63.637201789699404,
+          "macrophage_nearest_min": 51.2957111619763
+        },
+        "h24": {
+          "tumor_count": 355.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.703615471957237,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 67.2717413019626,
+          "t_cell_nearest_min": 45.0447805254479,
+          "macrophage_nearest_mean": 1.5296378118110234,
+          "macrophage_nearest_min": 1.4148210883144468
+        },
+        "h48": {
+          "tumor_count": 530.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.769685327251663,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 65.10899810615307,
+          "t_cell_nearest_min": 39.665088086526815,
+          "macrophage_nearest_mean": 1.5177126140723487,
+          "macrophage_nearest_min": 1.4087076083822458
+        },
+        "h72": {
+          "tumor_count": 761.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.637860921224217,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 62.21962203094805,
+          "t_cell_nearest_min": 41.08616871805621,
+          "macrophage_nearest_mean": 1.5217871324243153,
+          "macrophage_nearest_min": 1.3228141086627094
+        },
+        "change": {
+          "tumor_count": 528.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.463500992490994,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": -4.027953338611134,
+          "t_cell_nearest_min": -9.658288976616703,
+          "macrophage_nearest_mean": -62.11541465727509,
+          "macrophage_nearest_min": -49.97289705331359
+        },
+        "change_24_to_72": {
+          "tumor_count": 406.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.93424544926698,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -5.052119271014554,
+          "t_cell_nearest_min": -3.9586118073916907,
+          "macrophage_nearest_mean": -0.007850679386708137,
+          "macrophage_nearest_min": -0.09200697965173732
+        }
+      }
+    },
+    {
+      "name": "cold72_002",
+      "arm": "desert",
+      "horizon_minutes": 4320.0,
+      "seed": 3742226310,
+      "seconds": 976.272,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "desert",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 66.24757536955919,
+          "t_cell_nearest_min": 50.74445769467291,
+          "macrophage_nearest_mean": 63.637201789699404,
+          "macrophage_nearest_min": 51.2957111619763
+        },
+        "h24": {
+          "tumor_count": 364.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.427787388869566,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 65.30287939011838,
+          "t_cell_nearest_min": 46.40374358220654,
+          "macrophage_nearest_mean": 1.5399275818178384,
+          "macrophage_nearest_min": 1.376470205944809
+        },
+        "h48": {
+          "tumor_count": 534.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.954943738069296,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 62.85832321575922,
+          "t_cell_nearest_min": 43.56326056168754,
+          "macrophage_nearest_mean": 1.532119170952146,
+          "macrophage_nearest_min": 1.4078731515916947
+        },
+        "h72": {
+          "tumor_count": 763.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.756581371905664,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 59.15770353506863,
+          "t_cell_nearest_min": 36.230565204672466,
+          "macrophage_nearest_mean": 1.5195404641560744,
+          "macrophage_nearest_min": 1.3603597884306293
+        },
+        "change": {
+          "tumor_count": 530.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.5822214431724415,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": -7.089871834490559,
+          "t_cell_nearest_min": -14.513892490000444,
+          "macrophage_nearest_mean": -62.11766132554333,
+          "macrophage_nearest_min": -49.93535137354567
+        },
+        "change_24_to_72": {
+          "tumor_count": 399.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.328793983036098,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -6.14517585504975,
+          "t_cell_nearest_min": -10.173178377534072,
+          "macrophage_nearest_mean": -0.020387117661764043,
+          "macrophage_nearest_min": -0.016110417514179742
+        }
+      }
+    },
+    {
+      "name": "cold72_003",
+      "arm": "desert",
+      "horizon_minutes": 4320.0,
+      "seed": 1718046500,
+      "seconds": 940.008,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "desert",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 66.24757536955919,
+          "t_cell_nearest_min": 50.74445769467291,
+          "macrophage_nearest_mean": 63.637201789699404,
+          "macrophage_nearest_min": 51.2957111619763
+        },
+        "h24": {
+          "tumor_count": 348.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.61355797106629,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 65.99032401437925,
+          "t_cell_nearest_min": 44.272994833436606,
+          "macrophage_nearest_mean": 1.526223422721336,
+          "macrophage_nearest_min": 1.4257467324800404
+        },
+        "h48": {
+          "tumor_count": 504.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.525221014434221,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 64.22776990021224,
+          "t_cell_nearest_min": 43.20432419083294,
+          "macrophage_nearest_mean": 1.539543674913613,
+          "macrophage_nearest_min": 1.3816999739353828
+        },
+        "h72": {
+          "tumor_count": 763.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.643842111604762,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 60.02233404560766,
+          "t_cell_nearest_min": 34.44182779006641,
+          "macrophage_nearest_mean": 1.4909411429069768,
+          "macrophage_nearest_min": 1.3497212773594274
+        },
+        "change": {
+          "tumor_count": 530.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.4694821828715394,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": -6.225241323951529,
+          "t_cell_nearest_min": -16.302629904606498,
+          "macrophage_nearest_mean": -62.14626064679243,
+          "macrophage_nearest_min": -49.94598988461687
+        },
+        "change_24_to_72": {
+          "tumor_count": 415.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.0302841405384715,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -5.967989968771597,
+          "t_cell_nearest_min": -9.831167043370193,
+          "macrophage_nearest_mean": -0.035282279814359274,
+          "macrophage_nearest_min": -0.07602545512061298
+        }
+      }
+    },
+    {
+      "name": "cold72_004",
+      "arm": "desert",
+      "horizon_minutes": 4320.0,
+      "seed": 2765368722,
+      "seconds": 958.883,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "desert",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 66.24757536955919,
+          "t_cell_nearest_min": 50.74445769467291,
+          "macrophage_nearest_mean": 63.637201789699404,
+          "macrophage_nearest_min": 51.2957111619763
+        },
+        "h24": {
+          "tumor_count": 354.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.291432708900201,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 65.97990534296726,
+          "t_cell_nearest_min": 42.84628560083963,
+          "macrophage_nearest_mean": 1.5530722639093368,
+          "macrophage_nearest_min": 1.4869628616341142
+        },
+        "h48": {
+          "tumor_count": 524.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.71943500535102,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 63.86316366306286,
+          "t_cell_nearest_min": 39.862484215688845,
+          "macrophage_nearest_mean": 1.525943835263651,
+          "macrophage_nearest_min": 1.3845792074248704
+        },
+        "h72": {
+          "tumor_count": 740.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.458168976391548,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 60.109259107054726,
+          "t_cell_nearest_min": 34.358323253953344,
+          "macrophage_nearest_mean": 1.5291404680106129,
+          "macrophage_nearest_min": 1.3953672866118576
+        },
+        "change": {
+          "tumor_count": 507.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.283809047658325,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": -6.1383162625044605,
+          "t_cell_nearest_min": -16.386134440719566,
+          "macrophage_nearest_mean": -62.108061321688794,
+          "macrophage_nearest_min": -49.90034387536444
+        },
+        "change_24_to_72": {
+          "tumor_count": 386.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.166736267491347,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -5.870646235912531,
+          "t_cell_nearest_min": -8.487962346886285,
+          "macrophage_nearest_mean": -0.023931795898723962,
+          "macrophage_nearest_min": -0.09159557502225657
+        }
+      }
+    },
+    {
+      "name": "cold72_005",
+      "arm": "excluded",
+      "horizon_minutes": 4320.0,
+      "seed": 2573370277,
+      "seconds": 997.697,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "excluded",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.75,
+          "t_cell_nearest_mean": 30.537131569593118,
+          "t_cell_nearest_min": 19.843135240359167,
+          "macrophage_nearest_mean": 9.070646565473476,
+          "macrophage_nearest_min": 6.614378110901206
+        },
+        "h24": {
+          "tumor_count": 367.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.322863073018883,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 31.30632187661276,
+          "t_cell_nearest_min": 17.434606397680916,
+          "macrophage_nearest_mean": 1.5429116182887967,
+          "macrophage_nearest_min": 1.4252218523178273
+        },
+        "h48": {
+          "tumor_count": 535.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.873900291991896,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 29.754268803357707,
+          "t_cell_nearest_min": 14.356141497001643,
+          "macrophage_nearest_mean": 1.5308726542218398,
+          "macrophage_nearest_min": 1.4184345051165783
+        },
+        "h72": {
+          "tumor_count": 740.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.471151655237353,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 26.248134512766104,
+          "t_cell_nearest_min": 7.298387267843602,
+          "macrophage_nearest_mean": 1.5493626265981328,
+          "macrophage_nearest_min": 1.301024188697486
+        },
+        "change": {
+          "tumor_count": 507.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.2967917265041304,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.25,
+          "t_cell_nearest_mean": -4.288997056827014,
+          "t_cell_nearest_min": -12.544747972515566,
+          "macrophage_nearest_mean": -7.521283938875343,
+          "macrophage_nearest_min": -5.31335392220372
+        },
+        "change_24_to_72": {
+          "tumor_count": 373.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.14828858221847,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -5.058187363846656,
+          "t_cell_nearest_min": -10.136219129837315,
+          "macrophage_nearest_mean": 0.006451008309336093,
+          "macrophage_nearest_min": -0.12419766362034124
+        }
+      }
+    },
+    {
+      "name": "cold72_006",
+      "arm": "excluded",
+      "horizon_minutes": 4320.0,
+      "seed": 2049253544,
+      "seconds": 915.451,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "excluded",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.75,
+          "t_cell_nearest_mean": 30.537131569593118,
+          "t_cell_nearest_min": 19.843135240359167,
+          "macrophage_nearest_mean": 9.070646565473476,
+          "macrophage_nearest_min": 6.614378110901206
+        },
+        "h24": {
+          "tumor_count": 359.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 12.949247763786198,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 31.942488925453144,
+          "t_cell_nearest_min": 17.817545027534536,
+          "macrophage_nearest_mean": 1.5447700800723037,
+          "macrophage_nearest_min": 1.4216752438093285
+        },
+        "h48": {
+          "tumor_count": 509.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.712052743108247,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 30.075481253073537,
+          "t_cell_nearest_min": 15.336412086271642,
+          "macrophage_nearest_mean": 1.5163678341624083,
+          "macrophage_nearest_min": 1.3461587431800297
+        },
+        "h72": {
+          "tumor_count": 724.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.258319307293274,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 25.89997975379089,
+          "t_cell_nearest_min": 8.533771815976326,
+          "macrophage_nearest_mean": 1.5185445373633666,
+          "macrophage_nearest_min": 1.3796015943045357
+        },
+        "change": {
+          "tumor_count": 491.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.083959378560051,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.25,
+          "t_cell_nearest_mean": -4.637151815802227,
+          "t_cell_nearest_min": -11.309363424382841,
+          "macrophage_nearest_mean": -7.552102028110109,
+          "macrophage_nearest_min": -5.23477651659667
+        },
+        "change_24_to_72": {
+          "tumor_count": 365.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.309071543507075,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -6.042509171662253,
+          "t_cell_nearest_min": -9.28377321155821,
+          "macrophage_nearest_mean": -0.026225542708937066,
+          "macrophage_nearest_min": -0.042073649504792865
+        }
+      }
+    },
+    {
+      "name": "cold72_007",
+      "arm": "excluded",
+      "horizon_minutes": 4320.0,
+      "seed": 3742226310,
+      "seconds": 948.627,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "excluded",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.75,
+          "t_cell_nearest_mean": 30.537131569593118,
+          "t_cell_nearest_min": 19.843135240359167,
+          "macrophage_nearest_mean": 9.070646565473476,
+          "macrophage_nearest_min": 6.614378110901206
+        },
+        "h24": {
+          "tumor_count": 356.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.181687536386407,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 30.376965334261282,
+          "t_cell_nearest_min": 15.290250582116977,
+          "macrophage_nearest_mean": 1.5369831570491592,
+          "macrophage_nearest_min": 1.4411287678626854
+        },
+        "h48": {
+          "tumor_count": 511.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.64127894409186,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 28.703217502241042,
+          "t_cell_nearest_min": 11.820225818376123,
+          "macrophage_nearest_mean": 1.5504906638332674,
+          "macrophage_nearest_min": 1.4763046834997506
+        },
+        "h72": {
+          "tumor_count": 741.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.42197194892002,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 25.19246813818407,
+          "t_cell_nearest_min": 11.000256656967796,
+          "macrophage_nearest_mean": 1.5113093876580876,
+          "macrophage_nearest_min": 1.429937002799684
+        },
+        "change": {
+          "tumor_count": 508.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.247612020186798,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.25,
+          "t_cell_nearest_mean": -5.3446634314090495,
+          "t_cell_nearest_min": -8.842878583391371,
+          "macrophage_nearest_mean": -7.559337177815388,
+          "macrophage_nearest_min": -5.184441108101522
+        },
+        "change_24_to_72": {
+          "tumor_count": 385.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 4.240284412533613,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -5.1844971960772135,
+          "t_cell_nearest_min": -4.289993925149181,
+          "macrophage_nearest_mean": -0.025673769391071577,
+          "macrophage_nearest_min": -0.011191765063001347
+        }
+      }
+    },
+    {
+      "name": "cold72_008",
+      "arm": "excluded",
+      "horizon_minutes": 4320.0,
+      "seed": 1718046500,
+      "seconds": 985.745,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "excluded",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.75,
+          "t_cell_nearest_mean": 30.537131569593118,
+          "t_cell_nearest_min": 19.843135240359167,
+          "macrophage_nearest_mean": 9.070646565473476,
+          "macrophage_nearest_min": 6.614378110901206
+        },
+        "h24": {
+          "tumor_count": 342.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.010426070517157,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 30.780200603768275,
+          "t_cell_nearest_min": 15.24356094139571,
+          "macrophage_nearest_mean": 1.544287043039448,
+          "macrophage_nearest_min": 1.404497294427827
+        },
+        "h48": {
+          "tumor_count": 525.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.77598695655398,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 28.54718372964302,
+          "t_cell_nearest_min": 11.07739908775332,
+          "macrophage_nearest_mean": 1.5257985314823306,
+          "macrophage_nearest_min": 1.3566938234168204
+        },
+        "h72": {
+          "tumor_count": 786.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 18.012688707309337,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 24.15090856029097,
+          "t_cell_nearest_min": 9.643824599646798,
+          "macrophage_nearest_mean": 1.5130895738336867,
+          "macrophage_nearest_min": 1.3487176082219205
+        },
+        "change": {
+          "tumor_count": 553.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.8383287785761144,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.25,
+          "t_cell_nearest_mean": -6.3862230093021495,
+          "t_cell_nearest_min": -10.199310640712369,
+          "macrophage_nearest_mean": -7.557556991639789,
+          "macrophage_nearest_min": -5.265660502679285
+        },
+        "change_24_to_72": {
+          "tumor_count": 444.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 5.00226263679218,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -6.629292043477307,
+          "t_cell_nearest_min": -5.599736341748912,
+          "macrophage_nearest_mean": -0.031197469205761275,
+          "macrophage_nearest_min": -0.05577968620590634
+        }
+      }
+    },
+    {
+      "name": "cold72_009",
+      "arm": "excluded",
+      "horizon_minutes": 4320.0,
+      "seed": 2765368722,
+      "seconds": 911.04,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "excluded",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.75,
+          "t_cell_nearest_mean": 30.537131569593118,
+          "t_cell_nearest_min": 19.843135240359167,
+          "macrophage_nearest_mean": 9.070646565473476,
+          "macrophage_nearest_min": 6.614378110901206
+        },
+        "h24": {
+          "tumor_count": 337.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.260081191207538,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 31.47695494303979,
+          "t_cell_nearest_min": 18.329075990304972,
+          "macrophage_nearest_mean": 1.5475232503060403,
+          "macrophage_nearest_min": 1.4530941248797151
+        },
+        "h48": {
+          "tumor_count": 490.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.397898323723261,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 30.013219346206967,
+          "t_cell_nearest_min": 11.24245947305495,
+          "macrophage_nearest_mean": 1.5425070064574298,
+          "macrophage_nearest_min": 1.4209628042435323
+        },
+        "h72": {
+          "tumor_count": 707.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 17.08877307971126,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 26.651423017699397,
+          "t_cell_nearest_min": 9.243870521272216,
+          "macrophage_nearest_mean": 1.5089995001526915,
+          "macrophage_nearest_min": 1.3282135968405269
+        },
+        "change": {
+          "tumor_count": 474.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 2.914413150978037,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.25,
+          "t_cell_nearest_mean": -3.885708551893721,
+          "t_cell_nearest_min": -10.599264719086952,
+          "macrophage_nearest_mean": -7.561647065320784,
+          "macrophage_nearest_min": -5.286164514060679
+        },
+        "change_24_to_72": {
+          "tumor_count": 370.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 3.8286918885037213,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -4.8255319253403925,
+          "t_cell_nearest_min": -9.085205469032756,
+          "macrophage_nearest_mean": -0.03852375015334886,
+          "macrophage_nearest_min": -0.12488052803918825
+        }
+      }
+    },
+    {
+      "name": "cold72_010",
+      "arm": "suppressed",
+      "horizon_minutes": 4320.0,
+      "seed": 2573370277,
+      "seconds": 890.537,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "suppressed",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.5833333333333334,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.187670678589446,
+          "t_cell_nearest_min": 2.499999558793761,
+          "macrophage_nearest_mean": 1.3317305625000002,
+          "macrophage_nearest_min": 1.33173
+        },
+        "h24": {
+          "tumor_count": 302.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.25817791090939,
+          "t_cell_contact": 0.5,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.631644893415099,
+          "t_cell_nearest_min": 0.8700540383265263,
+          "macrophage_nearest_mean": 1.4992701099128765,
+          "macrophage_nearest_min": 0.8662136704133411
+        },
+        "h48": {
+          "tumor_count": 391.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.37129635594108,
+          "t_cell_contact": 0.3541666666666667,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.638709191420932,
+          "t_cell_nearest_min": 0.9107281202651492,
+          "macrophage_nearest_mean": 1.5679788206380116,
+          "macrophage_nearest_min": 1.528948522857051
+        },
+        "h72": {
+          "tumor_count": 504.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.89383667505466,
+          "t_cell_contact": 0.6041666666666666,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.877356731331378,
+          "t_cell_nearest_min": 0.8234500389774698,
+          "macrophage_nearest_mean": 1.5520135716258687,
+          "macrophage_nearest_min": 1.471252219120365
+        },
+        "change": {
+          "tumor_count": 271.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 0.7194767463214369,
+          "t_cell_contact": 0.02083333333333326,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 0.6896860527419326,
+          "t_cell_nearest_min": -1.676549519816291,
+          "macrophage_nearest_mean": 0.2202830091258685,
+          "macrophage_nearest_min": 0.1395222191203649
+        },
+        "change_24_to_72": {
+          "tumor_count": 202.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.6356587641452691,
+          "t_cell_contact": 0.10416666666666663,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 0.24571183791627949,
+          "t_cell_nearest_min": -0.04660399934905646,
+          "macrophage_nearest_mean": 0.05274346171299227,
+          "macrophage_nearest_min": 0.6050385487070239
+        }
+      }
+    },
+    {
+      "name": "cold72_011",
+      "arm": "suppressed",
+      "horizon_minutes": 4320.0,
+      "seed": 2049253544,
+      "seconds": 925.765,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "suppressed",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.5833333333333334,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.187670678589446,
+          "t_cell_nearest_min": 2.499999558793761,
+          "macrophage_nearest_mean": 1.3317305625000002,
+          "macrophage_nearest_min": 1.33173
+        },
+        "h24": {
+          "tumor_count": 348.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.606305479904353,
+          "t_cell_contact": 0.3958333333333333,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.416527839458141,
+          "t_cell_nearest_min": 1.1185688253631043,
+          "macrophage_nearest_mean": 1.536208128244745,
+          "macrophage_nearest_min": 1.4428826789627747
+        },
+        "h48": {
+          "tumor_count": 456.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.080077865251903,
+          "t_cell_contact": 0.375,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 7.291054486788435,
+          "t_cell_nearest_min": 1.094352146138481,
+          "macrophage_nearest_mean": 1.5115463925860615,
+          "macrophage_nearest_min": 1.2510096924874956
+        },
+        "h72": {
+          "tumor_count": 536.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 15.205729317065506,
+          "t_cell_contact": 0.4791666666666667,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.538269271785129,
+          "t_cell_nearest_min": 0.8288997155554213,
+          "macrophage_nearest_mean": 1.5514363078263893,
+          "macrophage_nearest_min": 1.4242349013525395
+        },
+        "change": {
+          "tumor_count": 303.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.0313693883322834,
+          "t_cell_contact": -0.10416666666666669,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 1.3505985931956834,
+          "t_cell_nearest_min": -1.6710998432383395,
+          "macrophage_nearest_mean": 0.2197057453263891,
+          "macrophage_nearest_min": 0.09250490135253941
+        },
+        "change_24_to_72": {
+          "tumor_count": 188.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.5994238371611527,
+          "t_cell_contact": 0.08333333333333337,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 0.12174143232698853,
+          "t_cell_nearest_min": -0.289669109807683,
+          "macrophage_nearest_mean": 0.015228179581644241,
+          "macrophage_nearest_min": -0.018647777610235172
+        }
+      }
+    },
+    {
+      "name": "cold72_012",
+      "arm": "suppressed",
+      "horizon_minutes": 4320.0,
+      "seed": 3742226310,
+      "seconds": 863.878,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "suppressed",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.5833333333333334,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.187670678589446,
+          "t_cell_nearest_min": 2.499999558793761,
+          "macrophage_nearest_mean": 1.3317305625000002,
+          "macrophage_nearest_min": 1.33173
+        },
+        "h24": {
+          "tumor_count": 307.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.329801620508627,
+          "t_cell_contact": 0.4583333333333333,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.899801914637146,
+          "t_cell_nearest_min": 1.1736859268607391,
+          "macrophage_nearest_mean": 1.5198562200233219,
+          "macrophage_nearest_min": 1.1984342995207888
+        },
+        "h48": {
+          "tumor_count": 405.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.693080577363753,
+          "t_cell_contact": 0.4791666666666667,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.528916342597024,
+          "t_cell_nearest_min": 1.022286782358222,
+          "macrophage_nearest_mean": 1.5509377375469926,
+          "macrophage_nearest_min": 1.4303857803758213
+        },
+        "h72": {
+          "tumor_count": 535.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 15.228387256439255,
+          "t_cell_contact": 0.5,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.238063656431822,
+          "t_cell_nearest_min": 1.1644967770982662,
+          "macrophage_nearest_mean": 1.4856539270183151,
+          "macrophage_nearest_min": 1.3623241738048677
+        },
+        "change": {
+          "tumor_count": 302.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.0540273277060326,
+          "t_cell_contact": -0.08333333333333337,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 1.0503929778423764,
+          "t_cell_nearest_min": -1.3355027816954947,
+          "macrophage_nearest_mean": 0.1539233645183149,
+          "macrophage_nearest_min": 0.03059417380486762
+        },
+        "change_24_to_72": {
+          "tumor_count": 228.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.898585635930628,
+          "t_cell_contact": 0.041666666666666685,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 0.3382617417946765,
+          "t_cell_nearest_min": -0.009189149762472981,
+          "macrophage_nearest_mean": -0.03420229300500677,
+          "macrophage_nearest_min": 0.16388987428407886
+        }
+      }
+    },
+    {
+      "name": "cold72_013",
+      "arm": "suppressed",
+      "horizon_minutes": 4320.0,
+      "seed": 1718046500,
+      "seconds": 873.902,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "suppressed",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.5833333333333334,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.187670678589446,
+          "t_cell_nearest_min": 2.499999558793761,
+          "macrophage_nearest_mean": 1.3317305625000002,
+          "macrophage_nearest_min": 1.33173
+        },
+        "h24": {
+          "tumor_count": 309.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.277057599589668,
+          "t_cell_contact": 0.3958333333333333,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.829444946911682,
+          "t_cell_nearest_min": 1.285979848116247,
+          "macrophage_nearest_mean": 1.5103722042850938,
+          "macrophage_nearest_min": 0.9187368699674311
+        },
+        "h48": {
+          "tumor_count": 408.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.437386676330181,
+          "t_cell_contact": 0.3958333333333333,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.648654989993396,
+          "t_cell_nearest_min": 0.875168048726116,
+          "macrophage_nearest_mean": 1.5196194258805156,
+          "macrophage_nearest_min": 1.3979310199165635
+        },
+        "h72": {
+          "tumor_count": 533.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.923215121866184,
+          "t_cell_contact": 0.5,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.789725573339113,
+          "t_cell_nearest_min": 0.8806458682083297,
+          "macrophage_nearest_mean": 1.5082431400101304,
+          "macrophage_nearest_min": 1.3843290366714047
+        },
+        "change": {
+          "tumor_count": 300.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 0.748855193132961,
+          "t_cell_contact": -0.08333333333333337,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 0.6020548947496671,
+          "t_cell_nearest_min": -1.6193536905854313,
+          "macrophage_nearest_mean": 0.17651257751013016,
+          "macrophage_nearest_min": 0.05259903667140464
+        },
+        "change_24_to_72": {
+          "tumor_count": 224.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.646157522276516,
+          "t_cell_contact": 0.10416666666666669,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -0.03971937357256916,
+          "t_cell_nearest_min": -0.4053339799079173,
+          "macrophage_nearest_mean": -0.0021290642749633992,
+          "macrophage_nearest_min": 0.46559216670397363
+        }
+      }
+    },
+    {
+      "name": "cold72_014",
+      "arm": "suppressed",
+      "horizon_minutes": 4320.0,
+      "seed": 2765368722,
+      "seconds": 852.015,
+      "ok": true,
+      "gate_d": "gate D: tme-cold wrote 4 episode(s) per call, as declared (physicell 1.14.2)",
+      "unreadable": null,
+      "read": {
+        "arm": "suppressed",
+        "frames": 73,
+        "h0": {
+          "tumor_count": 233.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 14.174359928733223,
+          "t_cell_contact": 0.5833333333333334,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.187670678589446,
+          "t_cell_nearest_min": 2.499999558793761,
+          "macrophage_nearest_mean": 1.3317305625000002,
+          "macrophage_nearest_min": 1.33173
+        },
+        "h24": {
+          "tumor_count": 329.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.512902908108464,
+          "t_cell_contact": 0.4791666666666667,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.7203962107214394,
+          "t_cell_nearest_min": 0.904169362948677,
+          "macrophage_nearest_mean": 1.5225986777421139,
+          "macrophage_nearest_min": 1.0481288675316545
+        },
+        "h48": {
+          "tumor_count": 408.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 13.581447584840994,
+          "t_cell_contact": 0.4166666666666667,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 6.825559323189481,
+          "t_cell_nearest_min": 1.5364661579381371,
+          "macrophage_nearest_mean": 1.4733739654614253,
+          "macrophage_nearest_min": 1.0581254212367752
+        },
+        "h72": {
+          "tumor_count": 510.0,
+          "t_cell_count": 48.0,
+          "macrophage_count": 16.0,
+          "tumor_radius_of_gyration": 15.059745316174151,
+          "t_cell_contact": 0.5833333333333334,
+          "macrophage_contact": 1.0,
+          "t_cell_nearest_mean": 5.547260372901262,
+          "t_cell_nearest_min": 0.7879745821348247,
+          "macrophage_nearest_mean": 1.4938428016598406,
+          "macrophage_nearest_min": 1.029233563254667
+        },
+        "change": {
+          "tumor_count": 277.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 0.8853853874409285,
+          "t_cell_contact": 0.0,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": 0.35958969431181664,
+          "t_cell_nearest_min": -1.7120249766589362,
+          "macrophage_nearest_mean": 0.1621122391598404,
+          "macrophage_nearest_min": -0.3024964367453331
+        },
+        "change_24_to_72": {
+          "tumor_count": 181.0,
+          "t_cell_count": 0.0,
+          "macrophage_count": 0.0,
+          "tumor_radius_of_gyration": 1.5468424080656877,
+          "t_cell_contact": 0.10416666666666669,
+          "macrophage_contact": 0.0,
+          "t_cell_nearest_mean": -0.17313583782017705,
+          "t_cell_nearest_min": -0.11619478081385226,
+          "macrophage_nearest_mean": -0.028755876082273257,
+          "macrophage_nearest_min": -0.01889530427698749
+        }
+      }
+    }
+  ],
+  "summary": {
+    "desert": {
+      "seeds": 5,
+      "h0": {
+        "macrophage_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 63.637201789699404,
+          "sd": 0.0
+        },
+        "macrophage_nearest_min": {
+          "mean": 51.29571116197631,
+          "sd": 7.944109290391274e-15
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 66.24757536955919,
+          "sd": 0.0
+        },
+        "t_cell_nearest_min": {
+          "mean": 50.74445769467291,
+          "sd": 0.0
+        },
+        "tumor_count": {
+          "mean": 233.0,
+          "sd": 0.0
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 14.174359928733221,
+          "sd": 1.9860273225978185e-15
+        }
+      },
+      "h24": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.538851725727024,
+          "sd": 0.01107473716532503
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.4288906654776425,
+          "sd": 0.04019265003591531
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 66.15292051971406,
+          "sd": 0.7132966178044271
+        },
+        "t_cell_nearest_min": {
+          "mean": 44.99600537049478,
+          "sd": 1.5111101576719725
+        },
+        "tumor_count": {
+          "mean": 354.0,
+          "sd": 6.363961030678928
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 13.514207789812499,
+          "sd": 0.16067097372690198
+        }
+      },
+      "h48": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5323322613901857,
+          "sd": 0.011212371222603176
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.409534092846144,
+          "sd": 0.03337817401934182
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 64.17488109750074,
+          "sd": 0.882764238630633
+        },
+        "t_cell_nearest_min": {
+          "mean": 42.471961620902064,
+          "sd": 2.7075180983060516
+        },
+        "tumor_count": {
+          "mean": 522.6,
+          "sd": 11.567194992737003
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 14.732468424155797,
+          "sd": 0.15455984242451126
+        }
+      },
+      "h72": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5157528949914358,
+          "sd": 0.0145617259617738
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.3709770319752823,
+          "sd": 0.040544805171886675
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 60.47927901267165,
+          "sd": 1.1497493269840382
+        },
+        "t_cell_nearest_min": {
+          "mean": 37.51930234767359,
+          "sd": 3.5188843102067113
+        },
+        "tumor_count": {
+          "mean": 759.4,
+          "sd": 11.371015785759864
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 17.641977949131906,
+          "sd": 0.11406841491351899
+        }
+      },
+      "change": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": -62.12144889470797,
+          "sd": 0.014561725961773176
+        },
+        "macrophage_nearest_min": {
+          "mean": -49.92473413000101,
+          "sd": 0.040544805171887084
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": -5.768296356887542,
+          "sd": 1.1497493269840382
+        },
+        "t_cell_nearest_min": {
+          "mean": -13.225155346999319,
+          "sd": 3.5188843102067113
+        },
+        "tumor_count": {
+          "mean": 526.4,
+          "sd": 11.371015785759864
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 3.4676180203986875,
+          "sd": 0.11406841491351899
+        }
+      },
+      "change_24_to_72": {
+        "macrophage_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": -0.023098830735588338,
+          "sd": 0.010166457955713235
+        },
+        "macrophage_nearest_min": {
+          "mean": -0.05791363350236032,
+          "sd": 0.039735896975923723
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": -5.67364150704242,
+          "sd": 0.4611444137013855
+        },
+        "t_cell_nearest_min": {
+          "mean": -7.476703022821188,
+          "sd": 2.8586086769986445
+        },
+        "tumor_count": {
+          "mean": 405.4,
+          "sd": 13.722244714331543
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 4.127770159319409,
+          "sd": 0.1512344159469468
+        }
+      }
+    },
+    "excluded": {
+      "seeds": 5,
+      "h0": {
+        "macrophage_contact": {
+          "mean": 0.75,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 9.070646565473476,
+          "sd": 0.0
+        },
+        "macrophage_nearest_min": {
+          "mean": 6.614378110901205,
+          "sd": 9.930136612989092e-16
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 30.537131569593118,
+          "sd": 0.0
+        },
+        "t_cell_nearest_min": {
+          "mean": 19.843135240359167,
+          "sd": 0.0
+        },
+        "tumor_count": {
+          "mean": 233.0,
+          "sd": 0.0
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 14.174359928733221,
+          "sd": 1.9860273225978185e-15
+        }
+      },
+      "h24": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5432950297511496,
+          "sd": 0.0039059075203623454
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.4291234566594766,
+          "sd": 0.018680649676671192
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 31.176586336627054,
+          "sd": 0.6103635765391501
+        },
+        "t_cell_nearest_min": {
+          "mean": 16.823007787806624,
+          "sd": 1.4556266351311813
+        },
+        "tumor_count": {
+          "mean": 352.2,
+          "sd": 12.397580409095962
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 13.144861126983235,
+          "sd": 0.16019824647148428
+        }
+      },
+      "h48": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5332073380314553,
+          "sd": 0.013500992899908637
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.4037109118913422,
+          "sd": 0.053167486294548295
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 29.418674126904456,
+          "sd": 0.7363553999155876
+        },
+        "t_cell_nearest_min": {
+          "mean": 12.766527592491537,
+          "sd": 1.9495258694538657
+        },
+        "tumor_count": {
+          "mean": 514.0,
+          "sd": 17.11724276862369
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 14.680223451893848,
+          "sd": 0.17952619842159848
+        }
+      },
+      "h72": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.520261125121193,
+          "sd": 0.016645066912989007
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.3574987981728306,
+          "sd": 0.04964861759359926
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 25.62858279654629,
+          "sd": 0.9845582637929846
+        },
+        "t_cell_nearest_min": {
+          "mean": 9.144022172341348,
+          "sd": 1.367858940021329
+        },
+        "tumor_count": {
+          "mean": 739.6,
+          "sd": 29.415982050579238
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 17.450580939694248,
+          "sd": 0.34823707224506245
+        }
+      },
+      "change": {
+        "macrophage_contact": {
+          "mean": 0.25,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": -7.550385440352284,
+          "sd": 0.016645066912988886
+        },
+        "macrophage_nearest_min": {
+          "mean": -5.256879312728375,
+          "sd": 0.04964861759359912
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": -4.9085487730468325,
+          "sd": 0.9845582637929847
+        },
+        "t_cell_nearest_min": {
+          "mean": -10.69911306801782,
+          "sd": 1.3678589400213292
+        },
+        "tumor_count": {
+          "mean": 506.6,
+          "sd": 29.415982050579238
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 3.2762210109610264,
+          "sd": 0.34823707224506245
+        }
+      },
+      "change_24_to_72": {
+        "macrophage_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": -0.023033904629956536,
+          "sd": 0.017270600970607047
+        },
+        "macrophage_nearest_min": {
+          "mean": -0.07162465848664601,
+          "sd": 0.05093272130114763
+        },
+        "t_cell_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": -5.548003540080765,
+          "sd": 0.759562806813948
+        },
+        "t_cell_nearest_min": {
+          "mean": -7.678985615465274,
+          "sd": 2.5690142208917317
+        },
+        "tumor_count": {
+          "mean": 387.4,
+          "sd": 32.48538132760642
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 4.305719812711011,
+          "sd": 0.4306405590172002
+        }
+      }
+    },
+    "suppressed": {
+      "seeds": 5,
+      "h0": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.3317305625000002,
+          "sd": 0.0
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.33173,
+          "sd": 0.0
+        },
+        "t_cell_contact": {
+          "mean": 0.5833333333333334,
+          "sd": 0.0
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 5.187670678589446,
+          "sd": 0.0
+        },
+        "t_cell_nearest_min": {
+          "mean": 2.499999558793761,
+          "sd": 0.0
+        },
+        "tumor_count": {
+          "mean": 233.0,
+          "sd": 0.0
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 14.174359928733221,
+          "sd": 1.9860273225978185e-15
+        }
+      },
+      "h24": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5176610680416303,
+          "sd": 0.013825221514589975
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.094879277279198,
+          "sd": 0.23309317795855558
+        },
+        "t_cell_contact": {
+          "mean": 0.4458333333333333,
+          "sd": 0.04796193513842226
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 5.899563161028701,
+          "sd": 0.3066146171912626
+        },
+        "t_cell_nearest_min": {
+          "mean": 1.0704916003230587,
+          "sd": 0.17834935971179505
+        },
+        "tumor_count": {
+          "mean": 319.0,
+          "sd": 19.196353820452465
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 13.3968491038041,
+          "sd": 0.15444702022022072
+        }
+      },
+      "h48": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5246912684226013,
+          "sd": 0.03672419586947543
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.3332800873747412,
+          "sd": 0.1832852309299913
+        },
+        "t_cell_contact": {
+          "mean": 0.4041666666666667,
+          "sd": 0.04796193513842225
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 6.7865788667978535,
+          "sd": 0.30136918398028506
+        },
+        "t_cell_nearest_min": {
+          "mean": 1.0878002510852212,
+          "sd": 0.2656139260650814
+        },
+        "tumor_count": {
+          "mean": 413.6,
+          "sd": 24.724481794367296
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 13.632657811945581,
+          "sd": 0.2796867574317899
+        }
+      },
+      "h72": {
+        "macrophage_contact": {
+          "mean": 1.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 16.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 1.5182379496281089,
+          "sd": 0.03162143901503291
+        },
+        "macrophage_nearest_min": {
+          "mean": 1.334274778840769,
+          "sd": 0.1754978513251356
+        },
+        "t_cell_contact": {
+          "mean": 0.5333333333333333,
+          "sd": 0.056288567025442895
+        },
+        "t_cell_count": {
+          "mean": 48.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 5.998135121157741,
+          "sd": 0.3907110826426264
+        },
+        "t_cell_nearest_min": {
+          "mean": 0.8970933963948623,
+          "sd": 0.15309778494373313
+        },
+        "tumor_count": {
+          "mean": 523.6,
+          "sd": 15.339491516996253
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 15.062182737319953,
+          "sd": 0.15482885598242313
+        }
+      },
+      "change": {
+        "macrophage_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 0.1865073871281086,
+          "sd": 0.031621439015032914
+        },
+        "macrophage_nearest_min": {
+          "mean": 0.002544778840768691,
+          "sd": 0.1754978513251356
+        },
+        "t_cell_contact": {
+          "mean": -0.05000000000000003,
+          "sd": 0.056288567025442895
+        },
+        "t_cell_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 0.8104644425682952,
+          "sd": 0.3907110826426264
+        },
+        "t_cell_nearest_min": {
+          "mean": -1.6029061623988987,
+          "sd": 0.1530977849437331
+        },
+        "tumor_count": {
+          "mean": 290.6,
+          "sd": 15.339491516996253
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 0.8878228085867285,
+          "sd": 0.15482885598242316
+        }
+      },
+      "change_24_to_72": {
+        "macrophage_contact": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "macrophage_nearest_mean": {
+          "mean": 0.000576881586478617,
+          "sd": 0.035402459009802247
+        },
+        "macrophage_nearest_min": {
+          "mean": 0.23939550156157074,
+          "sd": 0.2845440841523481
+        },
+        "t_cell_contact": {
+          "mean": 0.08750000000000001,
+          "sd": 0.027163343355011027
+        },
+        "t_cell_count": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "t_cell_nearest_mean": {
+          "mean": 0.09857196012903965,
+          "sd": 0.20771842717695882
+        },
+        "t_cell_nearest_min": {
+          "mean": -0.1733982039281964,
+          "sd": 0.16854283070944362
+        },
+        "tumor_count": {
+          "mean": 204.6,
+          "sd": 20.995237555217134
+        },
+        "tumor_radius_of_gyration": {
+          "mean": 1.6653336335158506,
+          "sd": 0.13605062431786813
+        }
+      }
+    }
+  },
+  "verdict": {
+    "graded": true,
+    "success": true,
+    "killed": false,
+    "inconclusive": false,
+    "t_cell_distance_change_um": {
+      "desert": 5.768296356887542,
+      "excluded": 4.9085487730468325,
+      "suppressed": 0.8104644425682952
+    },
+    "t_cell_distance_at_72h_um": {
+      "desert": 60.47927901267165,
+      "excluded": 25.62858279654629,
+      "suppressed": 5.998135121157741
+    },
+    "separations": {
+      "desert|excluded": {
+        "gap_um": 34.85069621612536,
+        "pooled_sd_um": 1.0703453857758498,
+        "gap_in_sd": 32.560233994808605
+      },
+      "desert|suppressed": {
+        "gap_um": 54.48114389151391,
+        "pooled_sd_um": 0.8586555377449161,
+        "gap_in_sd": 63.44935948890231
+      },
+      "excluded|suppressed": {
+        "gap_um": 19.63044767538855,
+        "pooled_sd_um": 0.7490027119119228,
+        "gap_in_sd": 26.208780506654488
+      }
+    }
+  },
+  "size_coupling": {
+    "desert": {
+      "n": 5,
+      "tumor_count_change": [
+        537.0,
+        528.0,
+        530.0,
+        530.0,
+        507.0
+      ],
+      "t_cell_contact_change": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "correlation": null
+    },
+    "excluded": {
+      "n": 5,
+      "tumor_count_change": [
+        507.0,
+        491.0,
+        508.0,
+        553.0,
+        474.0
+      ],
+      "t_cell_contact_change": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "correlation": null
+    },
+    "suppressed": {
+      "n": 5,
+      "tumor_count_change": [
+        271.0,
+        303.0,
+        302.0,
+        300.0,
+        277.0
+      ],
+      "t_cell_contact_change": [
+        0.02083333333333326,
+        -0.10416666666666669,
+        -0.08333333333333337,
+        -0.08333333333333337,
+        0.0
+      ],
+      "correlation": -0.9940879795901252
+    }
+  },
+  "gates": {
+    "requested": true,
+    "repeat": {
+      "compared": 1832,
+      "identical": 1524,
+      "provenance_only": 308,
+      "differing": 0
+    },
+    "dose": {
+      "substrate": "drug_1",
+      "voxels": 16384,
+      "reached": 0,
+      "peak": 0.0,
+      "mean": 0.0,
+      "region_reached": null,
+      "outside_peak": null
+    },
+    "seconds": 1274.046
+  },
+  "wall_seconds": 4037.3808378020185
+}
