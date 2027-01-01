@@ -750,3 +750,105 @@ the attribution read decides whether the T cell or the tumor moved; if on separa
 converge and the layouts stop being a confound at that horizon.
 
 **Override.** Nothing.
+
+## R8 — With the T cell attracted to the tumor, does the arrival time carry the phenotype? (registered 2027-01-02, status: open)
+
+R6 and R7 showed that in `tme-cold` the T-cell score reads the layout and not a behaviour, and R6
+stated that the fix — a T cell that chemotaxes toward the tumor — "is registered separately".
+This is it. It is **a new model series** (`tme-cold-chemo`, one change to `tme-cold`), so per
+[L7](LAWS.md) R6 and R7 are references and never the control: the control is run here, on the same
+seeds.
+
+**A correction to R6's premise, found while writing this.** R6 says T-cell chemotaxis is "declared
+and disabled". The simple block is disabled, but the `t_cell` `advanced_chemotaxis` block is
+**enabled** (sensitivity 0.3 to `anti_tumoral_factor`, `normalize_each_gradient` false,
+`PhysiCell_settings.xml`). It was inert in R6 and R7 because that field is 0 everywhere untreated
+(initial condition 0, and its only source is the macrophage rule driven by `drug_1`), so the
+conclusions of R6 and R7 stand. It is not inert for this study, because the engine lets the
+advanced block **override** the simple one (`core/PhysiCell_cell.cpp:2782-2788`, which prints a
+message and continues): switching on the simple chemotaxis toward `tumor_molecule` while leaving the
+advanced block on would run an **unchanged** T cell with no error. The variant therefore turns the
+advanced block off, and the validator gets a rule (below).
+
+**The change, and only this.** `t_cell`: simple chemotaxis enabled on `tumor_molecule`, direction
++1, advanced chemotaxis disabled. Speed 0.1 µm/min, persistence 1 min and migration bias 0.6 are
+unchanged — the bias is the macrophage's own value. All of them are **chosen**, none sourced
+([`/source-a-parameter`](.claude/skills/source-a-parameter/SKILL.md) before anyone defends them; the
+0.1 µm/min speed in particular is the engine's default, not a measured T-cell speed). The attractant,
+`tumor_molecule`, has a diffusion length of 4.47 µm, the same as the macrophage's. A longer-range
+chemokine is a different model and is not registered here. Which attractant and how strong is a
+biological choice that stays with the owner.
+
+**Hypothesis.** With that change, untreated, the mean nearest T-cell-to-tumor distance no longer
+stays where it started: each arm's **arrival time** is different and ordered by the layout, and all
+three distances converge by 48 h. The phenotype is then carried by a dynamic (how long the T cells
+take), not by a starting position.
+
+**Prediction, derived before any run.** The macrophage of R6 has the same speed, bias and
+mechanism: it covered 62.10 ± 0.01 µm at a net 0.043 µm/min, against 0.06 directed (0.6 × 0.1). The
+T cell is predicted to do the same. The mean nearest distance has to fall from 66.25 µm (`desert`)
+and 30.54 µm (`excluded`) to 10 µm: 56 µm and 20 µm, so **15.6–21.7 h** and **5.7–7.9 h**
+(at 0.06 and at 0.043 µm/min), and 0 h in `suppressed` (5.19 µm). Control arms (chemotaxis off) are
+predicted never to arrive: R7 measured 64.17 and 29.42 µm at 48 h.
+
+**Primary quantity.** Arrival hour `A` = the first hourly frame at which the mean nearest
+T-cell-to-tumor distance is ≤ 10 µm, per seed; a seed that never arrives is censored at 48 and
+counted. Reduced per seed first, then mean and sample sd over the five seeds (L3).
+
+**Success.** In the chemotaxis condition, mean `A` is ordered `desert` > `excluded` > `suppressed`
+and each adjacent gap is both ≥ 3 h and > 3 pooled seed sd; **and** in the control condition `A` is
+censored in `desert` and `excluded` for all five seeds (so the arrival is an effect of the change and
+not of the tumor's growth, which R7 showed moves the distance by ~5 µm in 72 h).
+
+**Kill.** In `desert` fewer than three of five seeds arrive within 48 h, or any two arms' mean `A`
+differ by less than 1 h or by less than one pooled seed sd. Before the first is read as "the T cell
+does not chemotax", the written settings are checked for both chemotaxis blocks (below): a run
+whose chemotaxis did not load is an untreated run ([L2](LAWS.md)).
+
+**Between.** Any other outcome is inconclusive and is reported with the censored count.
+
+**Control.** `tme-cold` unchanged, same three arms, same five seeds, same 48 h, run in this study.
+The paired difference of `A` per arm and per seed (censored value 48) is the effect. Thirty calls.
+
+**Power.** Five seeds per arm and condition. Arrival is quantised to 1 h by the save interval; the
+predicted gaps are ≥ 6 h. R6's macrophage journey had a seed sd of 0.01 µm, so the spread is
+expected to be tiny and the limit is the 1 h quantisation: the design resolves gaps of the order of
+3 h and says nothing finer.
+
+**Gates and a validator rule, before the batch.** Gate D on the new model's digests; gate B (same
+seed, one thread, 0 differing files) and gate C (`drug_1` 0 voxels, `expect_dose=False`) on
+`desert`, as in R6 and R7. New validator rule, with its test: **a cell type with both `chemotaxis`
+and `advanced_chemotaxis` enabled is refused**, because the engine lets the advanced block override
+the simple one (`core/PhysiCell_cell.cpp:2782-2788`) and the run completes with the cell behaving
+as if nothing had been changed.
+
+**Reads.** Fixed here; anything else is exploratory.
+
+- Hourly, 0–48 h, both conditions: mean and minimum nearest distance T cell → tumor and
+  macrophage → tumor; `tumor_count`; `tumor_radius_of_gyration`; `t_cell_count`.
+- Hourly, both conditions: `t_cell_contact` at 5 µm and `macrophage_contact` at 10 µm (no clause;
+  5 µm is a lattice knife edge, R6 amendment).
+- At 48 h, per arm: the spread of the three arms' mean nearest T-cell distance. **Predicted**, with
+  no clause: within 5 µm of each other, i.e. the end-of-episode T score no longer separates the
+  phenotypes. If so it is the macrophage's saturation again and is the reason `A` is the quantity.
+- At 48 h, per arm and seed, paired: `tumor_count` in the chemotaxis condition minus the control
+  (does arrival kill? exploratory, five seeds).
+
+**What this does not measure.** Not a treated arm. Not a fibroblast barrier. Not a realistic T-cell
+speed or attractant range. Not beyond 48 h. The layout is still drawn before the seed is used, so
+seed spreads are small by construction (R6). And the normalisation of the direction in
+`chemotaxis_function` and in both advanced functions
+(`core/PhysiCell_standard_models.cpp:914-970`) means the cell steers the same on a gradient of any
+magnitude: arrival times here measure the engine's chemotaxis, not the strength of a signal.
+
+**Budget.** Estimated, not measured: R7 took 2762 s for 15 calls at 72 h. Thirty calls at 48 h plus
+two gate calls ≈ 2 × (48/72) × 2762 + ~850 ≈ 4500 s; R7's own estimate fell 22 % short, so
+**4500–5500 s** on six workers.
+
+**The consequence, stated before the data exist.** If success fires, a reward that reads T-cell
+proximity *at the end of an episode* still cannot separate the phenotypes, and one that reads *when*
+the T cells arrive can; the next registered step is then the channel screen on arrival time. If the
+kill fires on ordering, the chemotaxis of this engine erases the layout and a reward has to read
+something that is not proximity.
+
+**Override.** Nothing.
