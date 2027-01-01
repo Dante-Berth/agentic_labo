@@ -681,3 +681,72 @@ tumor count, and the change in contact fraction beside it, per seed, which is th
 tested by a quantity with no threshold in it. It does not change the horizon, the arms, the seeds,
 the radii or the model. The dead one-voxel radius and the brittle five-micron radius are both kept in
 the record, because a later study choosing a contact radius needs both facts.
+
+## R7 — Does the T-cell channel stay frozen at 72 h? (registered 2027-01-01, status: open)
+
+The follow-up R6 left open on purpose: its success clause was graded at 24 h only, and its reading
+says nothing about 72 h. Same model (`models/tme-cold`, same three arms, same files, same engine
+checkout), so [L7](LAWS.md) is not in play; only the horizon changes. No treatment, no drug.
+
+**Hypothesis.** Untreated, over 72 simulated hours, the mean nearest T-cell-to-tumor distance of
+each arm moves by at most 10 µm, and the three arms stay separated at 72 h — so the T-cell channel
+still reads the layout back at three days.
+
+**Prediction, derived before any run.** R6 measured the 24 h change at +0.90 ± 0.95, +0.51 ± 0.69
+and +0.87 ± 0.29 µm (`desert`, `excluded`, `suppressed`; five other seeds, so a reference and not a
+control). Two extrapolations bracket 72 h: ballistic (×3) gives ≈ 2.7 µm at most; the diffusion
+scaling (×√3) of the parameter-derived 5.4 µm gives 9.4 µm as a ceiling on the rms *displacement*
+of one cell, which is an upper bound on the change of a population mean. Both sit under the 10 µm
+clause. The risk this registration is built to catch is not the T cell: it is the **tumor**. Its
+count rose 233 → 360 in 24 h while its radius of gyration fell; if it keeps growing for 72 h it may
+advance a front, which would shrink the T-cell-to-tumor distance with no T cell moving.
+
+**Success.** In every arm, the mean nearest T-cell-to-tumor distance at 72 h differs from its value
+at 0 h by at most 10 µm, **and** every pair of arms is separated at 72 h by more than three pooled
+seed sd (pooled sd = √((sd₁² + sd₂²)/2), sample sd over five seeds).
+
+**Kill.** Any arm moves that distance by more than 20 µm, or any two arms come within one pooled
+seed sd at 72 h.
+
+**Between success and kill.** A move in (10, 20] µm in any arm is neither: reported as
+*inconclusive*, with the tumor radius of gyration and count beside it so the move can be attributed
+(tumor advance or T-cell travel) in the reading, not decided by it.
+
+**Control.** The same runs at 0 h, 24 h and 48 h, per seed: the 72 h value is paired to the 24 h
+value of the *same* replicate, so the question "did anything happen after the horizon R6 graded?"
+does not rest on two sets of seeds. `desert` against `excluded` against `suppressed` is still the
+arm contrast. R6's numbers are cited as a reference, never pooled.
+
+**Power.** Five seeds per arm, fifteen engine calls, replicate unit = seed (fresh seeds, hashed from
+`R7`). One call writes four bit-identical episodes; one is read. R6's seed sd at 24 h was 0.29–0.95
+µm; even at ×3 the clause of 10 µm is >3 sd away from the expected move, so the study resolves a
+move of the order of the clause and **not** a sub-micron one. "Frozen" here means "moves less than
+10 µm", not "does not move".
+
+**Reads.** Fixed here. Anything else is exploratory and carries no verdict.
+
+- At 0, 24, 48 and 72 h (hourly saves; frames 0, 24, 48, 72): `tumor_count`, `t_cell_count`,
+  `macrophage_count`, `tumor_radius_of_gyration`.
+- At the same four times: mean and minimum nearest distance T cell → tumor and macrophage → tumor.
+- At the same four times: `t_cell_contact` at **5 µm** and `macrophage_contact` at **10 µm** (the
+  R6 radii, unchanged), read with **no clause** — 5 µm is a lattice knife edge ([R6 amendment](#r6-amendment-written-before-the-first-registered-run-2026-12-31)).
+- Per seed, the change in tumor count against the change in T-cell contact and in nearest distance
+  (the size-coupling read of R6, unchanged).
+
+**Budget.** Estimated, not measured: R6 spent 1103 s of wall for 15 calls at 24 h plus 2 gate calls,
+six workers. Simulated time is ×3 and the tumor is larger at the end, so **≈ 3300 s or more** is
+expected; per-call timeout set to 7200 s. Gates: D on opening, B and C on `desert`
+(`expect_dose=False`), two extra calls at 72 h.
+
+**What this does not measure.** Not a treated arm. Not the macrophage (saturated at 24 h in R6, no
+clause). Not beyond 72 h. Not a different initial-condition generator: the layout is still drawn
+before the seed is used, so the seed sd is near zero at 0 h and every gap in sd is large by
+construction (R6 reading, last paragraph).
+
+**The consequence, stated before the data exist.** If success fires, the untreated T-cell score
+reads the initial condition back for three simulated days, and a reward built on it cannot
+distinguish a phenotype from a layout on any horizon up to 72 h. If the kill fires on the move,
+the attribution read decides whether the T cell or the tumor moved; if on separation, the arms
+converge and the layouts stop being a confound at that horizon.
+
+**Override.** Nothing.
