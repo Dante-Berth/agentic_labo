@@ -9,7 +9,9 @@ the repository.
 result. Say "PhysiCell" for the tool and "the accelerated branch" for the fast one; never
 present the fork as a second engine, a different model, or a contribution.
 
-The laboratory is general — any PhysiCell model, any question. The study it is first being used
+The laboratory is general — any PhysiCell model, any question — and has three uses: **build** a
+model, **calibrate** it, and **control** it (moving a tumor from cold to hot is a control problem and
+a first-class use, not a drift). Build and control have no tool yet: [NEXT.md](NEXT.md) phase 1b. The study it is first being used
 for, **calibrate for the decision**, is one case among several: a calibration that fits the data
 is not the same as a calibration that keeps the ranking of policies. Build the instrument so that
 it serves any model; do not wire that study's assumptions into it.

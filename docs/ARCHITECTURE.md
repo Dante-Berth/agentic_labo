@@ -7,15 +7,16 @@ output and read the environment. A test of the pure half needs no PhysiCell, no 
 no GPU, which is why the whole suite runs on a laptop in seconds and why it is run before every
 commit.
 
-**State: one run, gated by all four gates, and both its outputs readable.** `config.py`
+**State (2027-01-02): a run, a batch, a study and a search exist; build, calibration and control are not tools yet.** `config.py`
 resolves the engine, its branch and its commit; `backend/run.py` builds a run directory and
 executes the engine inside it; `backend/gates.py` holds gates A, B and C, `backend/model.py` holds
 gate D and reads the declarations under `models/`; `results/` reads the
 microenvironment matrix and the cell output. Each gate has been shown refusing against the real
-binary before it was shown passing. No batch runner, no summary and no MCP server exists, so one
-run can be launched, read and refused — and nothing here yet turns a *set* of runs into a
-number. Every row marked *planned* below is a plan, and the tool surface further down
-is a target, not an interface.
+binary before it was shown passing. `backend/batch.py` runs seeds × conditions on pinned cores,
+`study.py` opens an experiment and runs gates A–D around a batch (`confirm_gates`), and `explore/`
+holds a search validated on the synthetic twin only. No MCP server exists, and no
+`calib/` package: calibration is a scaffold, not a tool. Every row marked *planned* below is a
+plan, and the tool surface further down is a target, not an interface.
 
 The tests of the impure half run against a stand-in that mirrors `parse_csv_rules_v3` rather than
 against PhysiCell, so they too need no toolchain. What they cannot cover is the engine's own
@@ -53,11 +54,12 @@ and are absent from a clone: git stores no empty directory, and
 | Path | Pure? | State | What lives there |
 |---|---|---|---|
 | `agentic_labo/domain/` | yes | `paired.py`, `layout.py` | the model as data: parameter sets, bounds, the layout geometry, the rules table, the paired reading. No I/O. |
-| `agentic_labo/summaries/` | yes | `spatial.py` | PhysiCell output → numbers. Contact fraction, radius of gyration, anisotropy, nearest distances. One function per summary, each with the units in its docstring. |
-| `agentic_labo/tests/` | — | 413 tests + 10 integration | names state the invariant, not the function under test. The integration tests are deselected unless `PHYSICELL_ROOT` points at a build. |
-| `agentic_labo/explore/` | yes | planned | the search itself: CMA-ES, the acquisition function, the ABC-SMC kernel. Takes an objective as an argument, never builds one. |
+| `agentic_labo/summaries/` | yes | `spatial.py`, `discrepancy.py` | PhysiCell output → numbers. Contact fraction, radius of gyration, anisotropy, nearest distances. One function per summary, each with the units in its docstring. |
+| `agentic_labo/tests/` | — | 484 unit tests + 19 integration | names state the invariant, not the function under test. The integration tests are deselected unless `PHYSICELL_ROOT` points at a build. |
+| `agentic_labo/explore/` | yes | `search.py`, `space.py`, `identifiability.py` | random and evolution search and the channel screen, validated on the twin only. CMA-ES, the acquisition function and the ABC-SMC kernel are planned. Takes an objective as an argument, never builds one. |
+| `agentic_labo/study.py` | no | written | `open_experiment`, `evaluate`, `confirm_gates`, `seeds_for`: the seam between one experiment folder and the backend. |
 | `agentic_labo/calib/` | no | planned | the calibration studies: a method, a budget, a model, a data set. One folder per study. |
-| `agentic_labo/backend/` | no | `gates.py`, `model.py`, `run.py` | one run and its four gates. Batch, `taskset` placement, retry, `retries.log` and `cost.csv` are planned. |
+| `agentic_labo/backend/` | no | `batch.py`, `gates.py`, `model.py`, `run.py`, `settings.py` | one run, its four gates, a pinned batch, and targeted edits of a settings file (`settings.py`, see [UPSTREAM.md](UPSTREAM.md) §1). Retry, `retries.log` and `cost.csv` are planned. |
 | `agentic_labo/results/` | no | `microenvironment.py`, `cells.py` | reads a run's output. The cache and the tables are planned. A reader returns data, never a verdict. |
 | `agentic_labo/config.py` | no | written | the only reader of `PHYSICELL_ROOT` and `PHYSIGYM_ROOT`. Resolves the branch and commit of the engine, and raises instead of guessing a path. |
 

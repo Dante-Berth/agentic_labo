@@ -34,6 +34,16 @@ what makes an existing model importable rather than retypable — and checks its
 `add_ruleset(name, folder, filename)` registers it in the XML. Two calls, two files, and
 forgetting the second is exactly the failure [LAW L2](../LAWS.md) exists for.
 
+**Why `backend/settings.py` exists next to it (decision 2027-01-02).** It is not a second
+configuration builder. It edits one value of an *existing* settings file as text (`set_cells_file`,
+`set_secretion_rate`, seed, horizon) and leaves every other byte alone, because gate D digests the
+file and a round trip through `from_xml` + `save_xml` rewrites the whole file and breaks the digest.
+The rule that keeps it honest: it may change a value that is already there, and it raises a typed
+error (`SettingNotFoundError`, `SettingAmbiguousError`) on anything else. Creating a cell type, a
+substrate or a rule goes through `physicell_config`, and that path is **not yet wired** (the
+package is declared as the `model` extra and imported nowhere); it is the first item of NEXT.md
+phase 1b.
+
 **Where it stops, and why that matters here.**
 
 - **It does not generate `cells.csv`.** The documentation says to provide one in the format the

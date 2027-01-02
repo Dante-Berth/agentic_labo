@@ -30,7 +30,7 @@ written by `physicell_config.save_xml` runs on the vroom fork. Pin the versions 
 **Gate:** a generated XML plus rules CSV runs on vroom, or the adapter needed is small and named.
 If neither, the engine coupling is reconsidered ([CLOSED #4](CLOSED.md) re-open condition).
 
-### Step 2 — Execution layer · **one run and all three gates done; batch open**
+### Step 2 — Execution layer · **run, four gates and pinned batch done; retry and cost record open**
 
 Done: `config.py` (the only reader of the environment, records branch and commit),
 `backend/run.py` (one working directory per run, the ruleset `<folder>` rewritten to `./config`,
@@ -44,8 +44,8 @@ working directory exits **0**, adds **0 of 6** rules and writes four complete ep
 differing files; `drug_1` sits at zero in all 3969 voxels of a run with no injection
 ([log L205](RESEARCH_LOG.md#L205)).
 
-Still open in this step: `taskset` per core, batch, retry with a fresh seed, `retries.log`,
-`cost.csv`.
+Done since: `backend/batch.py` (pinned cores) and `study.confirm_gates` (gates A–D around a batch).
+Still open in this step: retry with a fresh seed, `retries.log`, `cost.csv`.
 Expose as MCP tools `physicell_build`,
 `physicell_smoke_run`, `physicell_batch`, `physicell_summarize` — last, not first.
 
@@ -124,6 +124,32 @@ of an assistant.
 
 ---
 
+## Phase 1b — one laboratory for three uses: build, calibrate, control
+
+The laboratory is general. A model is **built** in it, **calibrated** in it and **controlled** in
+it (cold tumor to hot tumor is a control problem, not a detour). An audit on 2027-01-02 found the
+measuring half done and these four steps without a tool. Order matters: each unblocks the next.
+
+1. **Promote the experiment reader** · after R9 ends, so the running runner is not touched.
+   `written_settings`, `read_run`, `_snapshot`, `summarize` and `paired_effects` are copied across
+   the twin, R6, R7 and R9 runners, and R7 and R9 import R6's runner by path. They move to
+   `study.py` and `summaries/` with tests. **Gate:** a new runner is about 30 lines and no runner
+   imports another.
+2. **Build as a tool** · wire `physicell_config` (declared, never imported). Authoring operations
+   (add a cell type, a substrate, a rule, an attack) return a new model; a validator rule cites each
+   failure it prevents. `models/tme-hot/build.py` is the first model rewritten on it.
+   **Gate:** its output has the same gate-D digests as the hand-built files, or the difference is
+   named.
+3. **Control as a tool** · a named intervention (a constant, a rule, a recruitment signal) applied
+   to a model series, read as a paired effect on the same seeds, then a policy against the scripted
+   baseline through PhysiGym driven from here. The reward and `w_dose` stay frozen. **Gate:** one
+   episode of `tme-hot` run through PhysiGym from the laboratory, with gate A on it.
+4. **Calibrate beyond the twin** · `calib/` with CMA-ES and ABC-SMC at an equal budget in calls
+   **and** core-hours, run on `tme-hot` as well as on the twin. `cma`, `botorch` and
+   `uq-physicell` are declared and imported nowhere. **Gate:** a posterior, or the named
+   unidentified parameter ([L4](LAWS.md)).
+5. **MCP, three tools** (`physicell_run`, `physicell_batch`, `physicell_summarize`) · after step 1.
+
 ## Phase 2 — a learned agent model, with PhysiCell as oracle · **deferred**
 
 Open as a question, not as a method: with enough data, can a learned model replace PhysiCell for
@@ -146,6 +172,7 @@ which stays in force there. Keep the two settings separate; never import a concl
 | Decision | Why it is the owner's |
 |---|---|
 | Does this belong in the owner's parent write-up, or is it a separate paper? | The supervisors have not been asked. That project comes first. |
+| Keep R for questions whose answer leaves the model (method, law, agent behaviour), and log model-construction checks in a per-model journal without preregistration? | A change of the registration rule. Today R6–R9 are model construction registered like science. |
 | Contact upstream? | Outward-facing. The proposal would be an issue describing the executor and calibration modules, then small pull requests. Not done. |
 | Real biopsies or synthetic twin first? | Fixes the order of the steps. The recommendation is the synthetic twin, because it depends on no external data access. |
 | Licence of anything linked to upstream code | `physicell-settings` and the agentic system are both GPL-3.0; this repository's `LICENSE` is the Unlicense. Reading a generated XML is not linking; `import physicell_config` is. The plan imports it, so this has to be settled before the first release. |
