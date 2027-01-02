@@ -20,6 +20,7 @@ from agentic_labo.backend.settings import (
     set_max_time,
     set_number,
     set_save_interval,
+    set_secretion_rate,
     set_seed,
     set_user_parameter,
 )
@@ -236,3 +237,51 @@ def test_an_unnamed_initial_condition_is_refused_rather_than_written_empty():
 def test_only_the_named_element_changes():
     written = set_cells_file(XML, "cells_suppressed.csv")
     assert len(written) - len(XML) == len("cells_suppressed.csv") - len("cells.csv")
+
+
+# --------------------------------------------------------------------------------------------
+# Secretion: one rate per substrate per cell type
+# --------------------------------------------------------------------------------------------
+
+
+def _secreting(cell: str, rates: dict[str, str]) -> str:
+    blocks = "".join(
+        f'<substrate name="{name}"><secretion_rate units="1/min">{rate}</secretion_rate>'
+        "<uptake_rate>0</uptake_rate></substrate>"
+        for name, rate in rates.items()
+    )
+    return f'<cell_definition name="{cell}"><secretion>{blocks}</secretion></cell_definition>'
+
+
+SECRETING = (
+    "<cell_definitions>"
+    + _secreting("tumor", {"signal": "0.0", "drug": "0.0"})
+    + _secreting("t_cell", {"signal": "0.0", "drug": "5.0"})
+    + "</cell_definitions>"
+)
+
+
+def test_a_secretion_rate_is_written_for_its_cell_and_its_substrate_only():
+    written = set_secretion_rate(SECRETING, cell_type="tumor", substrate="signal", value=10.0)
+    assert value_of(written, "secretion_rate") == ["10.0", "0.0", "0.0", "5.0"]
+
+
+def test_a_substrate_the_cell_does_not_list_is_refused_with_the_ones_it_lists():
+    with pytest.raises(SettingNotFoundError, match="lists no substrate 'oxygen'.*signal"):
+        set_secretion_rate(SECRETING, cell_type="tumor", substrate="oxygen", value=1.0)
+
+
+def test_an_unknown_cell_type_is_refused_for_secretion_too():
+    with pytest.raises(SettingNotFoundError, match="no cell definition is named 'b_cell'"):
+        set_secretion_rate(SECRETING, cell_type="b_cell", substrate="signal", value=1.0)
+
+
+def test_a_substrate_listed_twice_is_refused_rather_than_guessed():
+    doubled = SECRETING.replace(
+        '<substrate name="drug"',
+        '<substrate name="signal"><secretion_rate>9</secretion_rate>'
+        '</substrate><substrate name="drug"',
+        1,
+    )
+    with pytest.raises(SettingAmbiguousError, match="lists substrate 'signal' 2 times"):
+        set_secretion_rate(doubled, cell_type="tumor", substrate="signal", value=1.0)

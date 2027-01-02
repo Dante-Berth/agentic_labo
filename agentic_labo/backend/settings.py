@@ -138,6 +138,34 @@ def set_cell_parameter(
     )
 
 
+def set_secretion_rate(
+    xml_text: str, *, cell_type: str, substrate: str, value: float | int | str
+) -> str:
+    """Write one cell type's secretion rate of one substrate, and nothing else.
+
+    Every cell type lists every substrate in its `<secretion>` block, so `<secretion_rate>` occurs
+    once per substrate per cell type: writing "the" secretion rate hits the wrong substrate or the
+    wrong cell. The scope is the cell definition, then the `<substrate name="...">` block of that
+    substrate; a substrate the cell type does not list is refused, not created.
+    """
+    start, end = cell_definition_of(xml_text, cell_type)
+    pattern = re.compile(rf'<substrate\s+name="{re.escape(substrate)}"[^>]*>')
+    found = [m for m in pattern.finditer(xml_text, start, end)]
+    if not found:
+        declared = re.findall(r'<substrate\s+name="([^"]+)"', xml_text[start:end])
+        raise SettingNotFoundError(
+            f"cell type {cell_type!r} lists no substrate {substrate!r}; it lists {declared}"
+        )
+    if len(found) > 1:
+        raise SettingAmbiguousError(
+            f"cell type {cell_type!r} lists substrate {substrate!r} {len(found)} times"
+        )
+    closing = xml_text.find("</substrate>", found[0].end(), end)
+    if closing < 0:
+        raise SettingNotFoundError(f"the substrate block {substrate!r} does not close")
+    return set_number(xml_text, "secretion_rate", value, span=(found[0].end(), closing))
+
+
 def set_user_parameter(xml_text: str, *, name: str, value: float | int | str) -> str:
     """Change one `<user_parameters>` entry.
 

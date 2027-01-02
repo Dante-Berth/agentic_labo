@@ -383,3 +383,41 @@ def test_a_study_cannot_write_its_own_gate_block(tmp_path: Path):
     assert "gates" in STAMPED
     with pytest.raises(StudyRefused, match="gates"):
         write_record(a_study(tmp_path), {"gates": {"requested": True}})
+
+
+def _frame(n: int = 4):
+    from agentic_labo.results.microenvironment import Frame
+
+    axis = np.arange(n, dtype=float)
+    x, y = np.meshgrid(axis, axis)
+    return Frame(
+        source="fake",
+        x=x.ravel(),
+        y=y.ravel(),
+        z=np.zeros(n * n),
+        volume=np.ones(n * n),
+        substrates={"signal": np.zeros(n * n)},
+    )
+
+
+def test_a_region_given_as_a_function_is_resolved_against_the_frame():
+    from agentic_labo.study import resolve_region
+
+    frame = _frame()
+    mask = resolve_region(lambda f: f.within(1.0, centre=(0.0, 0.0)), frame)
+    assert mask.dtype == bool and mask.sum() == 3
+
+
+def test_a_region_function_of_the_wrong_length_is_refused_with_both_counts():
+    from agentic_labo.study import resolve_region
+
+    with pytest.raises(StudyRefused, match="returned 5 voxels for a frame of 16"):
+        resolve_region(lambda f: np.ones(5, dtype=bool), _frame())
+
+
+def test_a_static_region_or_none_passes_through_unchanged():
+    from agentic_labo.study import resolve_region
+
+    mask = np.ones(16, dtype=bool)
+    assert resolve_region(mask, _frame()) is mask
+    assert resolve_region(None, _frame()) is None

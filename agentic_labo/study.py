@@ -49,6 +49,7 @@ from agentic_labo.backend.model import (
 from agentic_labo.config import Engine, engine
 from agentic_labo.explore.space import Space, relative_error
 from agentic_labo.results.microenvironment import (
+    Frame,
     microenvironment_frames,
     read_microenvironment,
     substrate_names,
@@ -194,9 +195,7 @@ def open_experiment(
         declaration=declaration,
         report=report,
         files=resolve_files(declaration, engine_root=found.root),
-        variants=tuple(
-            resolve_variants(declaration, engine_root=found.root).values()
-        ),
+        variants=tuple(resolve_variants(declaration, engine_root=found.root).values()),
         work=work,
         record=work / "record",
         out=out,
@@ -266,7 +265,13 @@ def zero_cost_baselines(space: Space, truth: np.ndarray) -> dict:
 
 
 STAMPED = (
-    "registered", "engine", "model", "space", "baselines", "gates", "wall_seconds",
+    "registered",
+    "engine",
+    "model",
+    "space",
+    "baselines",
+    "gates",
+    "wall_seconds",
 )
 
 
@@ -384,8 +389,9 @@ def evaluate(
     for index, point in enumerate(points):
         name = f"{tag}_{offset + index:03d}"
         seed = None if seeds is None else int(seeds[index])
-        written = write_settings(study.settings_xml, study.work / "inputs" / f"{name}.xml",
-                                 point, seed)
+        written = write_settings(
+            study.settings_xml, study.work / "inputs" / f"{name}.xml", point, seed
+        )
         specs.append(
             RunSpec(
                 name=name,
@@ -401,16 +407,14 @@ def evaluate(
         )
         prepared.append((name, written, point, seed))
 
-    report = run_batch(
-        study.engine, specs, workers=workers, timeout=timeout, record=study.record
-    )
+    report = run_batch(study.engine, specs, workers=workers, timeout=timeout, record=study.record)
     out = []
     for entry, (name, written, point, seed) in zip(report.entries, prepared, strict=True):
         value, unreadable = None, None
         if entry.ok:
             try:
                 value = read(Path(entry.result.directory), written)
-            except Exception as failure:          # a run that finished and cannot be read
+            except Exception as failure:  # a run that finished and cannot be read
                 unreadable = str(failure)
                 print(f"  {name}: unreadable ({unreadable})", flush=True)
         out.append(
@@ -447,13 +451,17 @@ class Confirmation:
     def as_dict(self) -> dict:
         """The block that goes into the result record, so the verdict outlives the run tree."""
         return {
-            "repeat": None if self.repeat is None else {
+            "repeat": None
+            if self.repeat is None
+            else {
                 "compared": self.repeat.compared,
                 "identical": len(self.repeat.identical),
                 "provenance_only": len(self.repeat.provenance_only),
                 "differing": len(self.repeat.differing),
             },
-            "dose": None if self.dose is None else {
+            "dose": None
+            if self.dose is None
+            else {
                 "substrate": self.dose.substrate,
                 "voxels": self.dose.voxels,
                 "reached": self.dose.reached,
@@ -466,6 +474,27 @@ class Confirmation:
         }
 
 
+def resolve_region(
+    region: np.ndarray | Callable[[Frame], np.ndarray] | None, frame: Frame
+) -> np.ndarray | None:
+    """A region given as a function of the frame: the voxel order is known only after the run.
+
+    A static mask cannot be written before the engine has produced the mesh; a band of the domain
+    (where the T cells start, say) can, as `lambda f: f.within(100) & ~f.within(70)`. The mask is
+    checked against the frame so a function that returns the wrong shape is refused here, with the
+    voxel counts, rather than broadcast silently.
+    """
+    if region is None or not callable(region):
+        return region
+    mask = np.asarray(region(frame), dtype=bool)
+    if mask.shape != frame.volume.shape:
+        raise StudyRefused(
+            f"the region function returned {mask.shape[0] if mask.ndim else 0} voxels for a frame "
+            f"of {frame.volume.shape[0]}; it must return one boolean per voxel of the frame"
+        )
+    return mask
+
+
 def confirm_gates(
     study: Study,
     point: np.ndarray,
@@ -474,7 +503,7 @@ def confirm_gates(
     seed: int | None = None,
     substrate: str | None = None,
     expect_dose: bool = True,
-    region: np.ndarray | None = None,
+    region: np.ndarray | Callable[[Frame], np.ndarray] | None = None,
     threshold: float = 0.0,
     repeat: bool = True,
     timeout: float | None = None,
@@ -566,7 +595,7 @@ def confirm_gates(
             frame.of(substrate),
             substrate=substrate,
             expect_dose=expect_dose,
-            region=region,
+            region=resolve_region(region, frame),
             threshold=threshold,
         )
 
