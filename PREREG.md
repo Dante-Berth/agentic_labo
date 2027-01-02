@@ -852,3 +852,97 @@ kill fires on ordering, the chemotaxis of this engine erases the layout and a re
 something that is not proximity.
 
 **Override.** Nothing.
+
+### R8 amendment, written before any R8 run and before any file of it was built (2027-01-02)
+
+**This amendment replaces the design of R8 above** (the model change, the control, the validator
+rule as a gate of this study). It is written because the owner asked for the recruitment signal to
+be an **action** rather than a permanent property of the T cell, which is also the reading that keeps
+three phenotypes: with the T cell always attracted, `desert` vanishes in ~20 h. The original block is
+kept above, unedited, so the change is visible. Nothing was run, built or committed beyond
+`cfa4bf9`.
+
+**What the model already has.** The `t_cell` `advanced_chemotaxis` block is enabled, with
+sensitivity 0.3 to `anti_tumoral_factor`. It is the T cell's receptor, and it sees nothing because
+the field is 0 everywhere untreated. So **no change to the T cell is needed**, and the override trap
+above does not arise. `anti_tumoral_factor` has D = 3 µm²/min and decay 0.001 /min, a diffusion
+length √(D/λ) = **54.8 µm**, twelve times the 4.47 µm of `tumor_molecule`, so it spans the 50–100 µm
+gaps of `desert` and `excluded`. Nothing in the seven rules reads it.
+
+**The action.** *Recruitment signal on*: the `tumor` cells secrete `anti_tumoral_factor` at rate `s`
+from t = 0 to the end of the episode (their `secretion_rate` is 0.0 today). It is the analogue of the
+IDEAS.md "chemokine source". It is written by the runner into the run's copy of the settings, the
+way the arm and the seed are, so the model files and gate D's digests are untouched and **this is
+the same model series**. Levels: **off** (`s` = 0, the control), **low** (`s` = 0.1 /min), **high**
+(`s` = 10 /min). Both non-zero levels are **chosen**, two decades apart, with no source. An on/off
+switch at a chosen time needs PhysiGym and is a later step; an episode-long signal is what plain
+settings can express.
+
+**Hypothesis.** With the signal on, each arm's arrival time is different and ordered by the layout
+(`desert` > `excluded` > `suppressed`), while with it off the T cells do not arrive in 48 h. The
+signal turns the phenotype from a position into a time.
+
+**Second claim, separate and unable to rescue or kill the first.** The action is **binary**: the
+engine normalises the direction in `advanced_chemotaxis_function` (`core/PhysiCell_standard_models.cpp:951-970`),
+so a field 100 times stronger steers the cell no harder. Predicted, paired by seed: |`A`(high) −
+`A`(low)| ≤ 2 h in every arm. If true, the amplitude is not a free action dimension and a cost on
+it would have nothing to price.
+
+**Prediction.** Directed travel is 0.6 × 0.1 = 0.06 µm/min, measured net 0.043 for the macrophage
+of R6. From 66.25 and 30.54 µm to 10 µm: 15.6–21.7 h (`desert`) and 5.7–7.9 h (`excluded`), plus up
+to ~5 h for the field to reach the cells (a diffusion time ℓ²/4D, ℓ = 60 µm), so **≈ 16–27 h** and
+**≈ 6–13 h**; `suppressed` starts at 5.19 µm, so 0 h. Off: R7 measured 64.17 and 29.42 µm at 48 h,
+so no arrival.
+
+**Primary quantity (unchanged).** Arrival hour `A`: the first hourly frame at which the mean nearest
+T-cell-to-tumor distance is ≤ 10 µm, per seed, censored at 48 h and counted; mean and sample sd over
+the five seeds (L3).
+
+**Success.** With the signal on (each of the two levels, graded separately), mean `A` is ordered
+`desert` > `excluded` > `suppressed` with adjacent gaps both ≥ 3 h and > 3 pooled seed sd; **and**
+with the signal off `A` is censored in `desert` and `excluded` for all five seeds.
+
+**Kill.** With the signal on, fewer than three of five `desert` seeds arrive within 48 h at either
+level, or any two arms' mean `A` differ by less than 1 h or one pooled seed sd. Before a kill is read
+as "the signal does not recruit", gate C below is consulted: a signal that never reached the cells is
+an untreated run (L2).
+
+**Between.** Anything else is inconclusive and reported with the censored counts.
+
+**Gates.** D on opening (digests unchanged). B on `desert`, signal off, two calls at one thread, 0
+differing files. **C, on the signal and not on the drug:** on one `desert` run at the high level,
+`anti_tumoral_factor` must reach the voxels of the T cells (`expect_dose=True`, substrate
+`anti_tumoral_factor`), and in the control it must stay at 0 (`expect_dose=False`); the gate measures
+the field, never the commanded secretion.
+
+**Design.** 3 levels × 3 arms × 5 seeds = **45 calls** at 48 h, one frame per hour, seeds hashed
+from `R8`, replicate unit = seed; the same five seeds at every level, so levels are paired.
+
+**Reads (fixed).** Per hour, 0–48 h, every level and arm: mean and minimum nearest distance T cell →
+tumor and macrophage → tumor; `tumor_count`; `tumor_radius_of_gyration`; `t_cell_count`;
+`t_cell_contact` at 5 µm and `macrophage_contact` at 10 µm (no clause). At 48 h, **predicted and
+without a clause**: the three arms' mean nearest T-cell distance within 5 µm of each other with the
+signal on, so the end-of-episode score is saturated. Paired by seed at 48 h, exploratory:
+`tumor_count` with the signal on minus off (does arrival kill?).
+
+**Budget.** Estimated, not measured: R7 took 2762 s for 15 calls at 72 h; 45 calls at 48 h is
+3 × (48/72) × 2762 ≈ 5500 s, plus two gate calls (≈ 850 s) and R7's 22 % overrun:
+**≈ 6400–7800 s** on six workers.
+
+**A cost the signal has and this study does not price.** The signal is free here. An optimiser left
+with a free action turns it on at full strength for the whole episode; any future reward that
+includes it must carry a cost term on it ([L6](LAWS.md), [L10](LAWS.md)), and what that cost is, is
+the owner's decision, not this registration's.
+
+**What this does not measure.** Not the timing of the action, not the barrier of `excluded` (its
+macrophage ring is not a wall), not realistic T-cell speed or chemokine range, not beyond 48 h, not
+a treated arm with `drug_1`. The layout is drawn before the seed, so seed spreads are small by
+construction (R6).
+
+**The consequence, stated before the data exist.** If success fires, the signal is a lever that moves
+`desert` from cold to hot within about a day, the quantity a reward can read is *when* the T cells
+arrive and not where they are at the end, and the next registered step is the channel screen on
+arrival time. If the kill fires, the engine's chemotaxis does not open `desert` even with a 55 µm
+field, and the recruitment lever has to come from somewhere other than chemotaxis.
+
+**Override.** Nothing.

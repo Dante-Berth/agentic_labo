@@ -252,3 +252,28 @@ screened.
 that a scalar summary of three numbers carries every noise unit the spatial channels carry. Either
 outcome is a result worth a `CLOSED.md` row, and both are reachable for a cost measured in engine
 calls rather than in training steps.
+
+## 2027-01-02 — A fibroblast barrier and a softening chemical, for the `excluded` phenotype
+
+The owner's idea: a fourth cell type, a fibroblast, forms the physical barrier around the tumor
+that `excluded` stands for, and a chemical makes the tumor (or the barrier) more ductile, so T cells
+cross it. Today `excluded` is a ring of 16 macrophages, which cover about 270 µm of a 180 µm
+circumference and are **not a wall** (`models/tme-cold/README.md`); the engine has no fibroblast and
+no extracellular matrix.
+
+In PhysiCell the barrier would be a non-motile cell type with a large radius, a high adhesion and a
+high repulsion, and the chemical a substrate whose concentration lowers those two through rules
+(`cell, substrate, decreases, adhesion`, `... repulsion`), so the lever has one dimension and a
+readable mechanism. It is a new model (one cell type, one substrate, a few rules, a layout), built
+with `/physicell-model-building` and a constant sourced with `/source-a-parameter` each, and the
+biological choice of it is the owner's.
+
+**What would have to be true.** (1) With the barrier and no chemical, the T cells of the `excluded`
+layout do **not** reach the tumor within the horizon, while the same T cells reach it with the
+barrier removed — otherwise the barrier is decoration. (2) The chemical opens `excluded` and does not
+change `desert` arrival time (it is specific, measurement 3 of the IDEAS.md cold-to-hot plan). (3) The
+arrival time `A` of R8, or whatever R8 shows to replace it, separates the opened from the closed
+barrier by more than three pooled seed sd.
+
+Not registered. It needs R8 first, because a barrier is only a barrier against a T cell that is
+otherwise attracted to the tumor.
