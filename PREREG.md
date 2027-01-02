@@ -946,3 +946,74 @@ arrival time. If the kill fires, the engine's chemotaxis does not open `desert` 
 field, and the recruitment lever has to come from somewhere other than chemotaxis.
 
 **Override.** Nothing.
+
+## R9 — On tme-hot, does the kill path fire, and does the layout still decide the outcome? (registered 2027-01-02, status: open)
+
+First registration on a **new model series**, `models/tme-hot` ([L7](LAWS.md)): `tme-cold` with the
+T cell at 4 µm/min, no bias, and a kill path (`attack_rate` 4e-3 /min, attack of 120 min, a rule
+turning damage into apoptosis). Each constant is sourced or chosen in
+[models/tme-hot/build.py](models/tme-hot/build.py) and [docs/SOURCES.md](docs/SOURCES.md). Nothing
+measured on tme-cold (R6, R7, and R8 as registered) is pooled with this or used as its control. R8
+is not run: its clauses were nearly guaranteed by `A = d0/v` and its speed was a chosen 0.1.
+
+**Hypotheses.** (1) The kill path fires: with the attack on, the tumor count at 24 h is lower than
+with the attack off, in every arm. (2) The layout still decides the outcome at sourced speed: the
+arm where T cells start at the tumor kills more in 24 h than the arm where they start far away.
+
+**Why (2) is a real risk, derived before any run.** A T cell that is not attracted still random-walks:
+persistence 5 min at 4 µm/min gives D = v²τ/2 = 40 µm²/min, so a first passage onto a disc of radius
+20 µm in a 256 µm domain takes about L²·ln(L/R)/(4πD) ≈ 330 min, 5.5 h. Against 24 h that is a fifth
+of the horizon: the three phenotypes may converge once the T cell is fast, which would say the
+phenotype of tme-cold was a product of its 0.1 µm/min. (An estimate, not measured.)
+
+**Design.** Three arms (`desert`, `excluded`, `suppressed`, the tme-cold files) × two conditions
+(`attack on` = the model as built, `attack off` = the same run with `attack_rate` written to 0 in
+the run's copy of the settings) × 5 seeds = **30 calls** at 24 h (1440 min), hourly frames, one
+episode read. The same 5 seeds, hashed from `R9`, at every arm and condition, so on and off are
+paired on the seed. Replicate unit = seed. Untreated, no drug, no signal.
+
+**Success.** Both:
+1. **Kill path.** In every arm, the paired difference `count_on(24 h) − count_off(24 h)` is at most
+   −20 tumor cells as a mean over the 5 seeds, and negative for all 5 seeds.
+2. **Layout.** `mean[count_on(desert) − count_on(suppressed)]` at 24 h, paired on the seed, exceeds 2
+   pooled seed sd of the attack-on counts (pooled sd = √((sd₁² + sd₂²)/2), sample sd, n = 5).
+
+**Kill.**
+- Claim 1 is killed if any arm's mean paired difference is above −5 cells. That is not a biological
+  finding but a fault in the kill path as configured (the constants, or a rule that did not turn
+  damage into death): the reading then diagnoses it (total damage delivered, apoptosis count) before
+  anything is concluded, and R9 is re-registered, not patched.
+- Claim 2 is killed if that desert−suppressed difference is within 1 pooled seed sd of zero, or has
+  the wrong sign: then the three phenotypes no longer differ in outcome at sourced speed, and every
+  study that calls them phenotypes needs a barrier first (IDEAS.md, fibroblasts).
+- Between, on either claim: *inconclusive*, reported as such.
+
+**Control.** `attack off`, same seeds, same arms, same series. The off runs also say how much the
+tumor count moves without a kill path, which tme-cold could not say at this speed.
+
+**Power.** Five seeds floor ([L3](LAWS.md)). R7 measured the tumor count sd at 11–29 cells across
+5 seeds at 72 h on tme-cold (another series: an order of magnitude only). Paired on the seed, an
+effect of −20 cells is resolvable if the paired sd is under about 10; that is a hope, and the
+reading states whether it held. A gap smaller than 2 sd between the arms is not resolved by five
+seeds.
+
+**Gates.** D on opening. A in every call (8 rules loaded, counted against the log line). B on one
+`desert`, attack on, two calls at one thread: a repeat is bit-identical. **C is not used:** there is
+no dose and no secreted signal, so there is no field to measure; that is stated, not skipped.
+A gate for the kill path itself is the paired `attack off` control.
+
+**Reads.** Fixed here; anything else is exploratory. At each hourly frame 0–24: `tumor_count`,
+`t_cell_count`, `macrophage_count`, mean and minimum nearest distance T cell → tumor. The verdict
+reads only `tumor_count` at 24 h. Exploratory, no clause: the first hour at which the mean paired
+difference is below −5, the tumor radius of gyration, the T-cell contact fraction.
+
+**Budget.** Estimated, not measured: tme-cold spent about 65 s of wall per 24 h call (R6, 1103 s for
+17 calls, six workers); 30 calls + 2 for gate B ≈ 2100 s on six workers, likely up to 2700 s since
+R7's estimate was 22 % short. Per-call timeout 7200 s.
+
+**What this does not measure.** Not a calibration of the kill time: the time from contact to death
+is an output here, to be compared afterwards with the sourced 2–18 h, not fitted. Not attraction (no
+signal, bias 0). Not the barrier, which is still a ring of 16 macrophages. Not cell volumes, still
+3 µm³ and still the largest open decision. Not beyond 24 h. The damage-to-death rule and
+`attack_duration` are chosen; a result is conditional on them and a sensitivity on them is the next
+registration, not this one.
